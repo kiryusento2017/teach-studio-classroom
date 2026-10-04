@@ -1,0 +1,11 @@
+{
+  "lessons": [
+    { "id": "phys_g2tx_lec5", "subject": "physics", "subjectName": "物理", "grade": "高二 · 天锡", "title": "第 5 讲　机械振动",
+      "path": "/lessons/phys_g2tx_lec5/index.html", "chapters": ["简谐运动的特征", "振动图与波形图", "单摆", "受迫振动与共振", "真题与收尾"],
+      "note": "28 页 · 4 段真实例子 · 13 道题", "status": "完整" },
+    { "id": "phys_g1tx_lec9_ex1", "subject": "physics", "subjectName": "物理", "grade": "高一 · 天锡", "title": "第 9 讲　例 1 · 蹦极",
+      "path": "/lessons/phys_g1tx_lec9/slides/ex1_bungee.html", "chapters": ["预测", "观察", "解释"], "note": "样题 · 扫码作答", "status": "样题" },
+    { "id": "phys_g1tx_lec9_mod2", "subject": "physics", "subjectName": "物理", "grade": "高一 · 天锡", "title": "第 9 讲　模块 2 · 超重与失重",
+      "path": "/lessons/phys_g1tx_lec9/slides/mod2_weight.html", "chapters": ["电梯模拟", "例 2", "练 2-1", "练 2-2"], "note": "16 步", "status": "样题" }
+  ]
+}

@@ -7,7 +7,7 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 const PORT = Number(process.env.CLASSROOM_PORT || 8765);
 const START = process.argv.find(a => a.startsWith('--open='))?.slice(7)
-  ?? '/lessons/phys_g2tx_lec5/scenes/taipei101/index.html';
+  ?? '/player/index.html';                                 // 打开先进首页选课
 
 app.whenReady().then(() => {
   const win = new BrowserWindow({
