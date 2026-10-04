@@ -15,7 +15,8 @@
     "three": "^0.170.0"
   },
   "devDependencies": {
-    "electron": "^44.5.1"
+    "electron": "^44.5.1",
+    "puppeteer-core": "^24.43.1"
   },
   "main": "main/electron.mjs"
 }
