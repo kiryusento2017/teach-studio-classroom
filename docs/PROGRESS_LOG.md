@@ -22,3 +22,17 @@
 - 小蔡 10-04 定：不用深色底，每科用本科主题色 + 少量点缀（后排看不清）
 - 例 1 解析来源 ai:claude-opus-5.5，待老师审
 - 工作台 master 上原有 `app/main.js`、`requirements.txt` 改动与两个未跟踪文件不是本任务的，不碰
+
+## 2026-10-04 晚 · 第五讲整讲制作中（新会话交接点 · 从这里接）
+
+**已完成**（lessons/phys_g2tx_lec5）：
+- 13 道题题图：分层抠图（tools/fig_layers.py，静止合成与原图逐像素一致）+ 线稿长成立体 + 动起来 + 公式卡片栏（编号对照）
+- 画面：cover、map、kpForce、kpCircle（参考圆，课本外）、kpEnergy、kpPaper（斯科特记振仪，课本外）、filmT101（二自由度方程真算三次试调）
+- 共用：scenes/kit.js（filmScene 按语音时长排旁白时间轴；kpPage 知识点版式；stepper）
+
+**下一步**：filmQuake → kpWave → filmClock → kpPend → kpGeff → filmBridge → kpResonance → ending；首页 player/index.html + Electron 默认开首页。
+
+**关键状态**：
+- 起服务：`node main/server.mjs`（Electron 关了服务也停）；截图 `node tools/shot.mjs lessons/phys_g2tx_lec5/index.html _tmp/shots/x "page=<id>&sub=<步>&t=<秒>"`
+- 版面硬线：内容不低于约 830px（字幕区），知识点页模型区 1180×780
+- 提交到 4ec3be7（feat/classroom）

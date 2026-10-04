@@ -146,3 +146,17 @@
 .f-cond p { grid-column:1 / 4; margin:14px 0 0; text-align:center; font:500 26px var(--sans); color:var(--ink2); }
 .f-ask { position:absolute; left:1040px; top:260px; width:760px; padding:40px 44px; border-radius:28px; background:rgba(255,255,255,.9); box-shadow:0 24px 70px rgba(94,27,34,.14); font:700 64px var(--serif); line-height:1.35; color:var(--ink); opacity:0; }
 .f-ask span { display:block; margin-top:22px; font:700 40px var(--sans); color:var(--accent); }
+.f-same { position:absolute; left:0; right:0; top:448px; text-align:center; font:600 32px var(--sans); color:var(--ink2); opacity:0; }
+.f-same b { color:var(--accent); }
+
+/* 两张图的辨析 */
+.kw-svg { position:absolute; left:40px; top:90px; overflow:visible; }
+.kw-lab { position:absolute; width:560px; padding:20px 26px; border-radius:18px; background:#fff; box-shadow:0 12px 34px rgba(94,27,34,.10);
+  font:400 28px var(--sans); color:var(--ink2); line-height:1.6; opacity:0; }
+.kw-lab b { display:block; font:700 36px var(--serif); color:var(--ink); }
+.kw-lab i { font-family:var(--math); color:var(--accent); font-size:1.15em; }
+.kw-rule { position:absolute; left:1270px; top:410px; width:560px; padding:20px 26px; border-radius:18px; background:rgba(194,124,14,.10);
+  border-left:6px solid var(--gold); font:500 30px var(--sans); color:var(--ink); line-height:1.55; opacity:0; }
+.kw-rule b { color:var(--gold); }
+.kw-eq { position:absolute; left:1270px; top:400px; width:560px; font-size:64px; color:var(--accent); opacity:0; }
+.kw-eq small { display:block; font:500 28px var(--sans); color:var(--ink2); margin-top:8px; }
