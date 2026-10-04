@@ -23,7 +23,7 @@
 - 例 1 解析来源 ai:claude-opus-5.5，待老师审
 - 工作台 master 上原有 `app/main.js`、`requirements.txt` 改动与两个未跟踪文件不是本任务的，不碰
 
-## 2026-10-04 晚 · 第五讲整讲制作中（新会话交接点 · 从这里接）
+## 2026-10-04 晚 · 第五讲整讲制作（上一个交接点，已被下一节取代）
 
 **已完成**（lessons/phys_g2tx_lec5）：
 - 13 道题题图：分层抠图（tools/fig_layers.py，静止合成与原图逐像素一致）+ 线稿长成立体 + 动起来 + 公式卡片栏（编号对照）
@@ -36,3 +36,10 @@
 - 起服务：`node main/server.mjs`（Electron 关了服务也停）；截图 `node tools/shot.mjs lessons/phys_g2tx_lec5/index.html _tmp/shots/x "page=<id>&sub=<步>&t=<秒>"`
 - 版面硬线：内容不低于约 830px（字幕区），知识点页模型区 1180×780
 - 提交到 4ec3be7（feat/classroom）
+
+## 2026-10-04 深夜 · 第五讲整讲完成（新会话交接点 · 从这里接）
+
+**已完成**：28 页全部有画面（4 段片子、9 个知识点页、13 道题、开篇/路线图/收尾）；首页选课 player/index.html + catalog.json；Electron 默认开首页。
+**验证**：`node tools/check_lesson.mjs lessons/phys_g2tx_lec5`（需服务在跑）——全部步骤冻结帧零报错；播放模式翻 91 次到收尾、后退正常。
+**下一步**（等小蔡看过再定）：小蔡真机过一遍挑问题；片子音效；scenes/ 下旧版 opening/ style_city/ taipei101/ why_shm/ 是否删除（未引用，等小蔡定）；Windows/mac 打包。
+**关键状态**：提交到 feat/classroom；起法 `cd classroom && npm start`。
