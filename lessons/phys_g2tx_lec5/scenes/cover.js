@@ -62,7 +62,7 @@ export default {
 };
 
 // 线条图标（以 (0,0) 为中心，约 120×120）
-function icon(g, kind, acc) {
+export function icon(g, kind, acc) {
   const P = (d, extra = {}) => el('path', { d, ...extra }, g);
   if (kind === 'tower') {
     P('M-22,60 L-16,-30 L16,-30 L22,60 Z'); P('M-16,-30 L-10,-60 L10,-60 L16,-30');

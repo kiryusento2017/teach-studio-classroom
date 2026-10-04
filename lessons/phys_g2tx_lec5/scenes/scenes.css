@@ -200,3 +200,29 @@
 .br-stamp small { display:block; font:600 28px var(--sans); letter-spacing:0; }
 .br-ok { top:200px; font:700 54px var(--sans); letter-spacing:0; padding:20px 40px; border-width:5px; }
 .br-ok b { color:var(--ink); }
+
+/* 受迫振动与共振 */
+.rs-chip { display:flex; flex-direction:column; gap:10px; font:500 28px var(--sans); color:var(--ink2); }
+.rs-chip .r { color:var(--accent); font-weight:700; } .rs-chip .katex { font-size:1.1em; }
+.rs-chip p { margin:6px 0 0; font:600 28px var(--sans); color:var(--ink); }
+.rs-note { padding:16px 22px; border-radius:16px; background:rgba(194,124,14,.10); border-left:5px solid var(--gold); font:600 28px var(--sans); color:var(--ink); line-height:1.5; }
+.kp-text .book + .book { margin-top:14px; }
+.kp-text .book:has(+ .book), .kp-text .book + .book { font-size:24px; line-height:1.95; padding:16px 22px; }
+
+/* 收尾 */
+.ed-title { position:absolute; left:0; right:0; top:110px; text-align:center; font:500 40px var(--serif); color:var(--ink2); opacity:0; }
+.ed-title b { display:block; margin-top:8px; font:700 64px var(--serif); color:var(--ink); }
+.ed-card { position:absolute; width:380px; text-align:center; font:500 26px var(--sans); color:var(--ink2); line-height:1.5; opacity:0; }
+.ed-card b { display:block; font:700 32px var(--sans); color:var(--ink); margin-bottom:6px; }
+.ed-card .katex { font-size:1.05em; color:var(--accent); }
+.ed-forms { position:absolute; left:220px; right:220px; top:330px; display:grid; grid-template-columns:1fr 1fr; gap:40px; opacity:0; }
+.ed-forms > div { font-size:30px; background:#fff; border-radius:26px; padding:30px 36px; box-shadow:0 18px 50px rgba(94,27,34,.10); text-align:center; }
+.ed-forms span { font:700 34px var(--sans); color:var(--ink); }
+.ed-forms span i { font:600 22px var(--sans); font-style:normal; color:var(--gold); background:rgba(194,124,14,.12); padding:2px 10px; border-radius:8px; margin-left:8px; vertical-align:4px; }
+.ed-forms .katex-display { margin:18px 0; } .ed-forms .katex { font-size:2.1em; color:var(--accent); }
+.ed-forms p { margin:0; font:500 26px var(--sans); color:var(--ink2); }
+.ed-check { position:absolute; left:260px; right:260px; top:300px; padding:30px 44px; border-radius:26px; background:#fff; box-shadow:0 18px 50px rgba(94,27,34,.10); opacity:0; }
+.ed-check h3 { margin:0 0 14px; font:700 36px var(--serif); color:var(--accent); }
+.ed-check ol { margin:0; padding-left:44px; columns:2; column-gap:50px; }
+.ed-check li { font:500 28px var(--sans); color:var(--ink); line-height:1.5; margin:8px 0; break-inside:avoid; }
+.ed-check small { display:block; margin-top:10px; text-align:right; font:18px var(--sans); color:var(--ink3); }
