@@ -485,6 +485,7 @@ if (STILL) {                                         // 截图：直接跳到 T_
   // 互动段：先空跑几个周期让幅值读数稳定
 } else {
   $('bGo').onclick = () => { audioInit(); $('start').classList.add('off'); setPlay(true); last = performance.now(); };
+  if (/Electron/.test(navigator.userAgent)) setTimeout(() => $('bGo').click(), 2000);   // 软件里：标题停 2 秒后自动开始，声音直接出
   last = performance.now();
   requestAnimationFrame(frame);
 }
