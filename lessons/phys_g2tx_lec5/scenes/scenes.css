@@ -190,3 +190,13 @@
 .pd-calc { display:flex; flex-direction:column; gap:18px; font:500 30px var(--sans); color:var(--ink); }
 .pd-calc .katex { font-size:1.15em; } .pd-calc b { font:700 40px var(--serif); color:var(--accent); }
 .ge-eq { font:500 32px var(--sans); color:var(--ink); } .ge-eq .katex { font-size:1.15em; color:var(--accent); }
+
+/* 千禧桥片子 */
+.br-loop { position:absolute; left:0; right:0; top:820px; display:flex; justify-content:center; align-items:center; gap:18px; opacity:0; }
+.br-loop span { padding:12px 22px; border-radius:16px; background:#fff; box-shadow:0 10px 30px rgba(94,27,34,.10); font:600 30px var(--sans); color:var(--ink); }
+.br-loop i { font-style:normal; font:700 36px var(--sans); color:var(--accent); }
+.br-stamp { position:absolute; left:960px; top:510px; transform:translate(-50%,-50%); padding:18px 54px; border:8px solid var(--accent); border-radius:18px;
+  font:900 120px var(--sans); color:var(--accent); background:rgba(255,255,255,.75); opacity:0; text-align:center; letter-spacing:.2em; }
+.br-stamp small { display:block; font:600 28px var(--sans); letter-spacing:0; }
+.br-ok { top:200px; font:700 54px var(--sans); letter-spacing:0; padding:20px 40px; border-width:5px; }
+.br-ok b { color:var(--ink); }
