@@ -1,0 +1,256 @@
+{
+  "meta": {
+    "source": "/Users/finiverse/claude_code_workspace/edu_book_template/manual_edit/books/phys_g1a_tx/lec9/work.html",
+    "sourceSha256": "fc01d0b64b48310bf35c9bd0db7b30cdb43472f407e631332eaadcafc9fe4d94",
+    "extractedAt": "2026-10-04T06:58:32.481Z",
+    "count": 16
+  },
+  "items": [
+    {
+      "label": "例 1",
+      "bodyHtml": "蹦极（BungeeJumping）是一项户外休闲活动．跳跃者站在约40米以上高度的位置，用橡皮绳固定住后跳下，落地前弹起．下图为蹦极运动的示意图，弹性绳的一端固定在O点，另一端和运动员相连．运动员从O点自由下落，至B点弹性绳自然伸直，经过合力为零的C点到达最低点D，然后弹起．整个过程中忽略空气阻力．分析这一过程，下列表述正确的是<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span> ①经过B点时，运动员的速率最大 ②经过C点时，运动员的速率最大 ③从C点到D点，运动员的加速度增大 ④从C点到D点，运动员的加速度不变",
+      "optsHtml": "<span>A．①③</span><span>B．②③</span><span>C．①④</span><span>D．②④</span>",
+      "optsClass": "opts c4",
+      "images": [
+        {
+          "file": "img/835ef61f221a.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure class=\"bimg\" style=\"width:65px\">"
+        }
+      ]
+    },
+    {
+      "label": "练 1-1",
+      "bodyHtml": "（多选）如图所示，在粗糙水平地面上弹簧左端固定，右端自由伸长到O点并系住物体m．现将弹簧压缩到A点，然后释放，物体一直可以运动到B点，如果物体受到的摩擦力恒定，则<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．物体从A到O先加速后减速</span><span>B．物体从O到B加速，从O到A减速</span><span>C．物体在A、O间某点时所受合力为零</span><span>D．物体运动到O点所受的合力为零</span></div>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/82d58e1d9603.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure style=\"width:244px\" class=\"bimg\">"
+        }
+      ]
+    },
+    {
+      "label": "练 1-2",
+      "bodyHtml": "（多选）如图所示，劲度系数为k的轻弹簧的一端固定在墙上，另一端与置于水平面上质量为m的物体A连接（另有一个完全相同的物体B紧贴着A，不粘连），弹簧水平且无形变。用水平力F缓慢推动物体B，在弹性限度内弹簧长度被压缩了<span class=\"tex\" data-tex=\"x_0\"><span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding=\"application/x-tex\">x_0</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height: 0.5806em; vertical-align: -0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">x</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.3011em;\"><span class=\"\" style=\"top: -2.55em; margin-left: 0em; margin-right: 0.05em;\"><span class=\"pstrut\" style=\"height: 2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">0</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.15em;\"><span class=\"\"></span></span></span></span></span></span></span></span></span></span>，此时物体A、B静止。撤去F后，物体A、B开始向左运动，已知重力加速度为g，物体A、B与水平面间的动摩擦因数为μ。则<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．撤去F瞬间，物体A、B的加速度大小为（<span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0574em;vertical-align:-0.686em;\"></span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3714em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">2</span><span class=\"mord mathnormal\">m</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.0315em;\">k</span><span class=\"mord\"><span class=\"mord\"><span class=\"mord mathnormal\">x</span></span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3011em;\"><span style=\"top:-2.55em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">0</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span><span class=\"mord\">−</span></span></span></span></span>μg）</span><span>B．撤去F后，物体A和B先做匀加速运动，再做匀减速运动</span><span>C．物体A、B一起向左运动距离（<span class=\"tex\" data-tex=\"x_0\"><span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding=\"application/x-tex\">x_0</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height: 0.5806em; vertical-align: -0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">x</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.3011em;\"><span class=\"\" style=\"top: -2.55em; margin-left: 0em; margin-right: 0.05em;\"><span class=\"pstrut\" style=\"height: 2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">0</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.15em;\"><span class=\"\"></span></span></span></span></span></span></span></span></span></span><span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0074em;vertical-align:-0.686em;\"></span><span class=\"mord\">−</span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3214em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.0315em;\">k</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">2</span><span class=\"mord mathnormal\">μ</span><span class=\"mord mathnormal\">m</span><span class=\"mord mathnormal\" style=\"margin-right:0.0359em;\">g</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span></span></span></span></span>）时获得最大速度</span><span>D．若物体A、B向左运动要分离，则分离时向左运动距离为（<span class=\"tex\" data-tex=\"x_0\"><span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding=\"application/x-tex\">x_0</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height: 0.5806em; vertical-align: -0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">x</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.3011em;\"><span class=\"\" style=\"top: -2.55em; margin-left: 0em; margin-right: 0.05em;\"><span class=\"pstrut\" style=\"height: 2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">0</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.15em;\"><span class=\"\"></span></span></span></span></span></span></span></span></span></span><span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0074em;vertical-align:-0.686em;\"></span><span class=\"mord\">−</span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3214em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.0315em;\">k</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">2</span><span class=\"mord mathnormal\">μ</span><span class=\"mord mathnormal\">m</span><span class=\"mord mathnormal\" style=\"margin-right:0.0359em;\">g</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span></span></span></span></span>）</span></div>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/5de075b41b4e.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure style=\"width:180px\" class=\"bimg\">"
+        }
+      ]
+    },
+    {
+      "label": "例 2",
+      "bodyHtml": "在如图所示中，A为电磁铁，C为胶木秤盘，A和C（包括支架）的总质量为M，铁片B的质量为m，整个装置用轻绳悬挂于O点。当电磁铁通电，在铁片被吸引上升的过程中，轻绳上的拉力F的大小为<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．F＝Mg</span><span>B．Mg＜F＜（M+m）g</span><span>C．F＝（M+m）g</span><span>D．F＞（M+m）g</span></div>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/41c9d4829cec.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure style=\"width:175px\" class=\"bimg brow\">"
+        },
+        {
+          "file": "img/8fa604377a7d.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": null
+        }
+      ]
+    },
+    {
+      "label": "练 2-1",
+      "bodyHtml": "如图所示为杂技“顶竿”表演，一人站在地上，肩上扛一质量为M的竖直竹竿，竿上有一质量为m的人可以看成质点，当此人沿着竖直竿以加速度a加速下滑时，竿对地面上的人的压力大小为<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．（M+m）g﹣ma</span><span>B．（M+m）g+ma</span><span>C．（M+m）g</span><span>D．（M﹣m）g</span></div>",
+      "optsClass": "opts c2",
+      "images": []
+    },
+    {
+      "label": "练 2-2",
+      "bodyHtml": "如图所示，质量为M的木箱放在水平面上，木箱中的立杆上套着一个质量为m的小球，开始时小球在杆的顶端，由静止释放，小球沿杆下滑的加速度为a<span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:0.3669em;\"></span><span class=\"mrel\">=</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0074em;vertical-align:-0.686em;\"></span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3214em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">2</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">1</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span></span></span></span></span>g，则在小球下滑的过程中，木箱对地面压力<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．<span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0463em;vertical-align:-0.686em;\"></span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3603em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">2</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">2</span><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">M</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">+</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mord mathnormal\">m</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span><span class=\"mord mathnormal\" style=\"margin-right:0.0359em;\">g</span></span></span></span></span></span><span>B．<span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">(</span><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">M</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">+</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord mathnormal\">m</span><span class=\"mclose\">)</span><span class=\"mord mathnormal\" style=\"margin-right:0.0359em;\">g</span></span></span></span></span></span><span>C．<span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:0.8778em;vertical-align:-0.1944em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">M</span><span class=\"mord mathnormal\" style=\"margin-right:0.0359em;\">g</span></span></span></span></span></span><span>D．<span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0463em;vertical-align:-0.686em;\"></span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3603em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">2</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">2</span><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">M</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mord mathnormal\">m</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span><span class=\"mord mathnormal\" style=\"margin-right:0.0359em;\">g</span></span></span></span></span></span>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/3c1955e7f7a6.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure class=\"bimg nospring\">"
+        }
+      ]
+    },
+    {
+      "label": "例 3",
+      "bodyHtml": "为了节省能量，某商场安装了智能化的电动扶梯。无人乘行时，扶梯运转得很慢；有人站上扶梯时，它会先慢慢加速，再匀速运转。一顾客乘扶梯上楼，恰好经历了这两个过程，如图所示。那么下列说法中正确的是<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．顾客始终受到三个力的作用</span><span>B．顾客始终处于超重状态</span><span>C．顾客对扶梯作用力的方向先指向左下方，再竖直向下</span><span>D．顾客对扶梯作用力的方向先指向右下方，再竖直向下</span></div>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/8ceae92205dc.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure style=\"width:164px\" class=\"bimg\">"
+        }
+      ]
+    },
+    {
+      "label": "练 3-1",
+      "bodyHtml": "如图所示，倾斜索道与水平面夹角为37°，当载人车厢沿钢索匀加速向上运动时，车厢里的人对厢底的压力为其重量的1.25倍，那么车厢对人的摩擦力为其体重的<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．<span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0074em;vertical-align:-0.686em;\"></span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3214em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">4</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">1</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span></span></span></span></span>倍</span><span>B．<span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0074em;vertical-align:-0.686em;\"></span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3214em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">3</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">1</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span></span></span></span></span>倍</span><span>C．<span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0074em;vertical-align:-0.686em;\"></span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3214em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">4</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">5</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span></span></span></span></span>倍</span><span>D．<span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0074em;vertical-align:-0.686em;\"></span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3214em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">3</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">4</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span></span></span></span></span>倍</span></div>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/21addecc7fb6.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure style=\"width:154px\" class=\"bimg\">"
+        }
+      ]
+    },
+    {
+      "label": "练 3-2",
+      "bodyHtml": "（多选）如图所示，物体A与斜面B保持相对静止一起沿水平面向右做匀加速运动，当加速度的大小由a增大为a′时，后一状态与前一状态相比，B对A的弹力N、摩擦力f的大小将<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．N增大，f可能减小</span><span>B．N增大，f可能不变</span><span>C．N增大，f可能增大</span><span>D．N不变，f可能减小</span></div>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/8bb2e4da4686.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure style=\"width:135px\" class=\"bimg\">"
+        }
+      ]
+    },
+    {
+      "label": "例 4",
+      "bodyHtml": "（多选）15．某大型游乐场内的新型滑梯可以等效为如图所示的物理模型，一个小朋友在AB段的动摩擦因数<span class=\"tex\" data-tex=\"\\mu_1\"><span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub></mrow><annotation encoding=\"application/x-tex\">\\mu_1</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height: 0.625em; vertical-align: -0.1944em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">μ</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.3011em;\"><span class=\"\" style=\"top: -2.55em; margin-left: 0em; margin-right: 0.05em;\"><span class=\"pstrut\" style=\"height: 2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">1</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.15em;\"><span class=\"\"></span></span></span></span></span></span></span></span></span></span>＜tanθ，BC段的动摩擦因数<span class=\"tex\" data-tex=\"\\mu_2\"><span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>μ</mi><mn>2</mn></msub></mrow><annotation encoding=\"application/x-tex\">\\mu_2</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height: 0.625em; vertical-align: -0.1944em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">μ</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.3011em;\"><span class=\"\" style=\"top: -2.55em; margin-left: 0em; margin-right: 0.05em;\"><span class=\"pstrut\" style=\"height: 2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">2</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.15em;\"><span class=\"\"></span></span></span></span></span></span></span></span></span></span>＞tanθ，他从A点开始下滑，滑到C点恰好静止，整个过程中滑梯保持静止状态，则该小朋友从斜面顶端A点滑到底端C点的过程中<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．地面对滑梯的摩擦力方向先水平向左，后水平向右</span><span>B．地面对滑梯始终无摩擦力作用</span><span>C．地面对滑梯的支持力的大小始终等于小朋友和滑梯的总重力的大小</span><span>D．地面对滑梯的支持力的大小先小于、后大于小朋友和滑梯的总重力的大小</span></div>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/962400bbba10.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure style=\"width:160px\" class=\"bimg\">"
+        }
+      ]
+    },
+    {
+      "label": "练 4-1",
+      "bodyHtml": "如图，静止在光滑地面上的小车，由光滑的斜面AB和粗糙的平面BC组成（它们在B处平滑连接），小车右侧与竖直墙壁之间连接着一个力传感器，当传感器受压时，其示数为正值，当传感器被拉时，其示数为负值。一个小滑块从小车A点由静止开始下滑至C点的过程中，传感器记录到的力F随时间t的关系图中可能正确的是<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": null,
+      "optsClass": null,
+      "images": [
+        {
+          "file": "img/dd43936a571d.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure class=\"bimg\" style=\"width:176px\">"
+        },
+        {
+          "file": "img/b1b01f8509c3.png",
+          "figure": 1,
+          "option": null,
+          "bookTag": "<figure style=\"width:86px\">"
+        },
+        {
+          "file": "img/8761d0f65cf0.png",
+          "figure": 2,
+          "option": null,
+          "bookTag": "<figure style=\"width:86px\">"
+        },
+        {
+          "file": "img/91673f494a0c.png",
+          "figure": 3,
+          "option": null,
+          "bookTag": "<figure style=\"width:86px\">"
+        },
+        {
+          "file": "img/5b791884608a.png",
+          "figure": 4,
+          "option": null,
+          "bookTag": "<figure style=\"width:86px\">"
+        }
+      ]
+    },
+    {
+      "label": "练 4-2",
+      "bodyHtml": "如图所示，一倾角为α的斜面体置于固定在光滑水平地面上的物体A、B之间，斜面体恰好与物体A、B接触，一质量为m的物体C恰能沿斜面匀速下滑，此时斜面体与A、B均无作用力，若用平行于斜面的力F沿斜面向下推物体C，使其加速下滑，则下列关于斜面体与物体A、B间的作用力的说法正确的是<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．对物体A、B均无作用力</span><span>B．对物体A有向左的压力，大小为Fcosα</span><span>C．对物体B有向右的压力，大小为mgcosαsinα</span><span>D．对物体A有向左的压力，大小为mgcosαsinα</span></div>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/2153686fc26f.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure style=\"width:168px\" class=\"bimg\">"
+        }
+      ]
+    },
+    {
+      "label": "巩固 1",
+      "bodyHtml": "（多选）如图所示，A、B两物体质量均为m，叠放在轻质弹簧上（弹簧下端固定于地面上）。对A施加一竖直向下、大小为F（F＞2mg）的力，将弹簧再压缩一段距离（弹簧始终处于弹性限度内）而处于平衡状态。现突然撤去力F，设两物体向上运动过程中A、B间的相互作用力大小为<span class=\"tex\" data-tex=\"F_N\"><span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><mi>N</mi></msub></mrow><annotation encoding=\"application/x-tex\">F_N</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height: 0.8333em; vertical-align: -0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right: 0.1389em;\">F</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.3283em;\"><span class=\"\" style=\"top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;\"><span class=\"pstrut\" style=\"height: 2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right: 0.109em;\">N</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.15em;\"><span class=\"\"></span></span></span></span></span></span></span></span></span></span>．不计空气阻力，关于<span class=\"tex\" data-tex=\"F_N\"><span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><mi>N</mi></msub></mrow><annotation encoding=\"application/x-tex\">F_N</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height: 0.8333em; vertical-align: -0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right: 0.1389em;\">F</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.3283em;\"><span class=\"\" style=\"top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;\"><span class=\"pstrut\" style=\"height: 2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right: 0.109em;\">N</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.15em;\"><span class=\"\"></span></span></span></span></span></span></span></span></span></span>的说法正确的是（重力加速度为g）<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．刚撤去力F时，<span class=\"tex\" data-tex=\"F_N\"><span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><mi>N</mi></msub></mrow><annotation encoding=\"application/x-tex\">F_N</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height: 0.8333em; vertical-align: -0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right: 0.1389em;\">F</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.3283em;\"><span class=\"\" style=\"top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;\"><span class=\"pstrut\" style=\"height: 2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right: 0.109em;\">N</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.15em;\"><span class=\"\"></span></span></span></span></span></span></span></span></span></span><span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:0.3669em;\"></span><span class=\"mrel\">=</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0463em;vertical-align:-0.686em;\"></span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3603em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">2</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">m</span><span class=\"mord mathnormal\" style=\"margin-right:0.0359em;\">g</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">+</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">F</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span></span></span></span></span></span><span>B．弹簧弹力大小为F时，<span class=\"tex\" data-tex=\"F_N\"><span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><mi>N</mi></msub></mrow><annotation encoding=\"application/x-tex\">F_N</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height: 0.8333em; vertical-align: -0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right: 0.1389em;\">F</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.3283em;\"><span class=\"\" style=\"top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;\"><span class=\"pstrut\" style=\"height: 2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right: 0.109em;\">N</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.15em;\"><span class=\"\"></span></span></span></span></span></span></span></span></span></span><span class=\"math\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:0.3669em;\"></span><span class=\"mrel\">=</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height:2.0463em;vertical-align:-0.686em;\"></span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.3603em;\"><span style=\"top:-2.314em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">2</span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.677em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">F</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.686em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span></span></span></span></span></span><span>C．A、B的速度最大时，<span class=\"tex\" data-tex=\"F_N\"><span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><mi>N</mi></msub></mrow><annotation encoding=\"application/x-tex\">F_N</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height: 0.8333em; vertical-align: -0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right: 0.1389em;\">F</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.3283em;\"><span class=\"\" style=\"top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;\"><span class=\"pstrut\" style=\"height: 2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right: 0.109em;\">N</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.15em;\"><span class=\"\"></span></span></span></span></span></span></span></span></span></span>＝mg</span><span>D．弹簧恢复原长时，<span class=\"tex\" data-tex=\"F_N\"><span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><mi>N</mi></msub></mrow><annotation encoding=\"application/x-tex\">F_N</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"katex-base\"><span class=\"katex-strut\" style=\"height: 0.8333em; vertical-align: -0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right: 0.1389em;\">F</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.3283em;\"><span class=\"\" style=\"top: -2.55em; margin-left: -0.1389em; margin-right: 0.05em;\"><span class=\"pstrut\" style=\"height: 2.7em;\"></span><span class=\"katex-sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right: 0.109em;\">N</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height: 0.15em;\"><span class=\"\"></span></span></span></span></span></span></span></span></span></span>＝0</span></div>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/e71e67b5c301.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure style=\"width:150px\" class=\"bimg brow\">"
+        },
+        {
+          "file": "img/62cf7468c12e.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": null
+        }
+      ]
+    },
+    {
+      "label": "巩固 2",
+      "bodyHtml": "如图，在水平的箱子内，带异种电荷的小球a、b用绝缘细线分别系于上、下两边，处于静止状态．地面受到的压力为N，球b所受细线的拉力为F．剪断连接球b的细线后，在球b上升过程中地面受到压力<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．小于N</span><span>B．等于N</span><span>C．等于N+F</span><span>D．大于N+F</span></div>",
+      "optsClass": "opts c4",
+      "images": []
+    },
+    {
+      "label": "巩固 3",
+      "bodyHtml": "（多选）一物体放置在倾角为θ的斜面上，斜面固定于加速上升的电梯中，加速度为a，如图所示．在物体始终相对于斜面静止的条件下，下列说法中正确的是<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．当θ一定时，a越大，斜面对物体的正压力越小</span><span>B．当θ一定时，a越大，斜面对物体的摩擦力越大</span><span>C．当a一定时，θ越大，斜面对物体的正压力越小</span><span>D．当a一定时，θ越大，斜面对物体的摩擦力越小</span></div>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/6709689483ea.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure style=\"width:121px\" class=\"bimg nospring al-l\">"
+        }
+      ]
+    },
+    {
+      "label": "巩固 4",
+      "bodyHtml": "如图所示，水平面上放置质量为M的三角形斜劈，斜劈顶端安装光滑的定滑轮，细绳跨过定滑轮分别连接质量为<span class=\"tex\" data-tex=\"m_1\"></span>和<span class=\"tex\" data-tex=\"m_2\"></span>的物块．<span class=\"tex\" data-tex=\"m_1\"></span>在斜面上运动，三角形斜劈保持静止状态．下列说法中正确的是<span class=\"ansbox\">（<span class=\"ansgap\"></span>）</span>",
+      "optsHtml": "<span>A．若<span class=\"tex\" data-tex=\"m_2\"></span>向下运动，则斜劈受到水平面向左摩擦力</span><span>B．若<span class=\"tex\" data-tex=\"m_1\"></span>沿斜面向下加速运动，则斜劈受到水平面向右的摩擦力</span><span>C．若<span class=\"tex\" data-tex=\"m_1\"></span>沿斜面向下运动，则斜劈受到水平面的支持力大于（<span class=\"tex\" data-tex=\"m_1\"></span>+<span class=\"tex\" data-tex=\"m_2\"></span>+M）g</span><span>D．若<span class=\"tex\" data-tex=\"m_2\"></span>向上运动，则轻绳的拉力一定大于<span class=\"tex\" data-tex=\"m_2\"></span>g</span>",
+      "optsClass": "opts",
+      "images": [
+        {
+          "file": "img/753bd0bb64c1.png",
+          "figure": 0,
+          "option": null,
+          "bookTag": "<figure class=\"bimg\" style=\"width:175px\">"
+        }
+      ]
+    }
+  ]
+}
