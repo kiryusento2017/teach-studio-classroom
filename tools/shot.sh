@@ -9,7 +9,7 @@ for s in "$@"; do
   n=$(echo "$s" | tr '&=' '__')
   t=${s#*t=}; [ "$t" = "$s" ] && t=0
   perl -e 'alarm 45; exec @ARGV' "$C" --headless=new --user-data-dir="$(dirname "$0")/../_tmp/chrome" \
-    --disable-gpu --hide-scrollbars --window-size=1920,1080 --timeout=12000 \
+    --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --window-size=1920,1080 --timeout=12000 \
     --screenshot="$out/step_$n.png" "http://localhost:8765/$page?step=${s%%&*}&t=$t" 2>/dev/null
   echo "$out/step_$n.png"
 done
