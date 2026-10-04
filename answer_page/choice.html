@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>课堂作答</title>
+<style>
+  :root { --bg:#0f1115; --ink:#ecebe6; --dim:#8a8f98; --line:#2a2f38; --accent:#5aa9ff; --ok:#3fb950; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; min-height:100%; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { padding:24px 20px; display:flex; flex-direction:column; gap:16px; }
+  h1 { font-size:20px; line-height:1.55; margin:0 0 8px; font-weight:600; }
+  .opt { display:flex; gap:14px; align-items:center; padding:18px; border:2px solid var(--line);
+    border-radius:14px; font-size:18px; line-height:1.5; }
+  .opt b { font-family:"Times New Roman",serif; font-size:24px; width:28px; flex:none; }
+  .opt.on { border-color:var(--accent); background:rgba(90,169,255,.12); }
+  .done { color:var(--ok); text-align:center; font-size:15px; min-height:20px; }
+</style>
+</head>
+<body>
+<h1 id="prompt">加载中…</h1>
+<div id="opts"></div>
+<div class="done" id="done"></div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const cfg = await (await fetch(q.get('cfg'))).json();
+const sid = (() => {
+  try {
+    let s = localStorage.getItem('classroom_sid');
+    if (!s) { s = crypto.randomUUID?.() ?? String(Math.random()).slice(2); localStorage.setItem('classroom_sid', s); }
+    return s;
+  } catch { return String(Math.random()).slice(2); }
+})();
+document.getElementById('prompt').textContent = cfg.prompt;
+const box = document.getElementById('opts'), done = document.getElementById('done');
+for (const o of cfg.options) {
+  const el = document.createElement('div');
+  el.className = 'opt';
+  el.innerHTML = '<b></b><span></span>';
+  el.querySelector('b').textContent = o.key;
+  el.querySelector('span').textContent = o.text;
+  el.style.marginBottom = '12px';
+  el.onclick = async () => {
+    for (const x of box.children) x.classList.remove('on');
+    el.classList.add('on');
+    try {
+      const r = await fetch(`/api/rounds/${cfg.round}`, { method: 'POST',
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sid, value: o.key }) });
+      done.textContent = r.ok ? `已选 ${o.key}。改主意可以直接点别的。` : (await r.json()).error;
+    } catch { done.textContent = '没连上，请检查手机和教室电脑是不是同一个 Wi-Fi'; }
+  };
+  box.appendChild(el);
+}
+</script>
+</body>
+</html>

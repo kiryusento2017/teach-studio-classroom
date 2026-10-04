@@ -1,98 +1,27 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-subject="physics">
 <head>
 <meta charset="UTF-8">
 <title>例 1 · 蹦极</title>
+<link rel="stylesheet" href="../../../player/deck.css">
 <style>
-  :root {
-    --bg:#0e1013; --panel:#15181d; --line:#262b33; --ink:#ecebe6; --ink2:#a9adb5; --ink3:#6b717b;
-    --red:#ff5a4e; --blue:#5aa9ff; --gold:#f2c14e; --green:#46c27a; --paper:#f4f0e6; --paperink:#1a1a18;
-    --sans:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-    --serif:"Songti SC","Source Han Serif SC","Noto Serif SC","SimSun",serif;
-    --math:"Times New Roman","STIX Two Text",serif;
-  }
-  * { box-sizing:border-box; }
-  html,body { margin:0; height:100%; background:var(--bg); overflow:hidden; }
-  #stage { position:absolute; width:1920px; height:1080px; left:50%; top:50%; transform-origin:0 0;
-    color:var(--ink); font-family:var(--sans); }
-  .var { font-family:var(--math); font-style:italic; }
-
-  /* 顶栏 */
-  .top { position:absolute; left:64px; right:64px; top:36px; display:flex; justify-content:space-between;
-    align-items:baseline; font-size:22px; color:var(--ink3); letter-spacing:.04em; }
-  .top b { color:var(--ink2); font-weight:500; }
-  .segs { display:flex; gap:28px; }
-  .segs span { transition:color .4s; }
-  .segs span.on { color:var(--ink); }
-  .segs span.on::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%;
-    background:var(--red); margin-right:10px; vertical-align:middle; }
-
-  /* 右侧文字区 */
-  .side { position:absolute; left:1180px; top:150px; width:680px; }
-  .eyebrow { font-size:22px; color:var(--ink3); letter-spacing:.12em; margin-bottom:22px; }
-  .big { font-family:var(--serif); font-size:60px; line-height:1.35; font-weight:600; margin:0; }
-  .mid { font-size:32px; line-height:1.6; color:var(--ink2); margin:28px 0 0; }
-  .fade { transition:opacity .6s, transform .6s; }
-  .hide, [data-show]:not(.show) { opacity:0; transform:translateY(12px); pointer-events:none; }
-  .layer { position:absolute; inset:0; }
-
-  .qr { display:flex; gap:36px; align-items:center; margin-top:56px; }
-  .qr img { width:240px; height:240px; background:#fff; border-radius:16px; padding:10px; }
-  .qr .n { font-family:var(--math); font-size:120px; line-height:1; color:var(--ink); }
-  .qr .l { font-size:24px; color:var(--ink3); }
-  .addr { margin-top:14px; font-size:18px; color:var(--ink3); font-family:ui-monospace,Menlo,monospace; }
-
   .stat { display:grid; grid-template-columns:auto 1fr; gap:18px 26px; margin-top:44px; font-size:30px; align-items:baseline; }
   .stat .k { font-family:var(--math); font-size:64px; color:var(--blue); text-align:right; }
   .stat .t { color:var(--ink2); }
-
   .readout { display:grid; grid-template-columns:150px 1fr; row-gap:18px; margin-top:36px; align-items:baseline; }
   .readout .lab { font-size:26px; color:var(--ink3); }
   .readout .val { font-family:var(--math); font-size:56px; font-variant-numeric:tabular-nums; }
   .bars { margin-top:44px; }
   .bar { display:grid; grid-template-columns:150px 1fr 120px; align-items:center; margin:14px 0; font-size:24px; color:var(--ink3); }
-  .bar .track { height:18px; background:var(--line); border-radius:9px; position:relative; overflow:hidden; }
+  .bar .track { height:18px; background:var(--tint); border-radius:9px; position:relative; overflow:hidden; }
   .bar .fill { position:absolute; left:0; top:0; bottom:0; border-radius:9px; }
   .bar .num { text-align:right; font-family:var(--math); font-size:28px; color:var(--ink2); }
-
   .phase { display:grid; grid-template-columns:14px 1fr; gap:6px 22px; margin-top:40px; }
   .phase i { border-radius:7px; }
   .phase h3 { margin:0; font-size:30px; font-weight:600; }
   .phase p { margin:4px 0 26px; font-size:26px; color:var(--ink2); line-height:1.55; }
-
-  /* 结论卡 */
-  .card { position:absolute; left:260px; right:260px; top:220px; }
-  .card .item { display:grid; grid-template-columns:260px 1fr; gap:40px; padding:34px 0; border-top:1px solid var(--line); }
-  .card .item:last-of-type { border-bottom:1px solid var(--line); }
-  .card .kw { font-family:var(--serif); font-size:44px; font-weight:600; color:var(--gold); }
-  .card .tx { font-family:var(--serif); font-size:44px; line-height:1.5; }
-  .card .src { margin-top:22px; font-size:20px; color:var(--ink3); }
-  .card .eq { margin-top:70px; text-align:center; font-family:var(--math); font-size:72px; }
-  .card .eq .arrow { color:var(--ink3); margin:0 34px; font-style:normal; }
-
-  /* 原题（纸面） */
-  .paper { position:absolute; left:120px; top:150px; width:1060px; background:var(--paper); color:var(--paperink);
-    border-radius:6px; padding:48px 56px 44px; box-shadow:0 30px 80px rgba(0,0,0,.45);
-    font-family:var(--serif); font-size:30px; line-height:1.75; }
-  .paper .lab { display:inline-block; background:#b81d2c; color:#fff; font-family:var(--sans); font-size:22px;
-    padding:2px 14px; border-radius:4px; margin-right:12px; vertical-align:3px; }
-  .paper .body { text-align:justify; }
-  .paper .opts { display:flex; gap:64px; margin-top:16px; }
-  .paper .fig { position:absolute; right:-150px; top:40px; width:118px; background:#fff; padding:10px; border-radius:4px; }
+  .paper .fig { position:absolute; right:-150px; top:40px; width:118px; background:#fff; padding:10px; border-radius:4px; border:1px solid var(--tint); }
   .paper .fig img { width:100%; display:block; }
-  .paper .from { position:absolute; right:56px; bottom:-40px; font-family:var(--sans); font-size:18px; color:var(--ink3); }
-  .judge { position:absolute; left:1380px; top:150px; width:480px; }
-  .judge .row { display:grid; grid-template-columns:56px 1fr; gap:12px; margin-bottom:30px; }
-  .judge .no { font-family:var(--serif); font-size:40px; }
-  .judge .ok { color:var(--green); } .judge .bad { color:var(--red); }
-  .judge .why { font-size:25px; color:var(--ink2); line-height:1.55; }
-  .judge .why b { font-size:30px; margin-right:8px; }
-  .answer { margin-top:20px; font-family:var(--serif); font-size:56px; }
-  .answer span { color:var(--gold); }
-
-  svg text { font-family:var(--sans); }
-  .still * { transition:none !important; }
-  .hint { position:absolute; right:64px; bottom:30px; font-size:18px; color:var(--ink3); }
 </style>
 </head>
 <body>
@@ -126,7 +55,7 @@
     <div class="readout">
       <div class="lab">下落</div><div class="val" id="ry">0.0 m</div>
       <div class="lab">速度</div><div class="val" id="rv">0.0 m/s</div>
-      <div class="lab">加速度</div><div class="val" id="ra" style="color:var(--red)">10.0 ↓</div>
+      <div class="lab">加速度</div><div class="val" id="ra" style="color:var(--accent)">10.0 ↓</div>
     </div>
     <div class="bars">
       <div class="bar"><span>重力 <span class="var">mg</span></span><div class="track"><div class="fill" id="bg" style="background:var(--ink2)"></div></div><span class="num" id="ng">600 N</span></div>
@@ -140,7 +69,7 @@
     <div class="phase">
       <i style="background:var(--ink3)"></i><div><h3><span class="var">O → B</span>　绳子还没绷直</h3><p>只受重力，加速度就是 <span class="var">g</span>，一直在加速。</p></div>
       <i style="background:var(--blue)"></i><div><h3><span class="var">B → C</span>　弹力还小于重力</h3><p>合力仍然向下，<b>仍在加速</b>，只是加得越来越慢。</p></div>
-      <i style="background:var(--red)"></i><div><h3><span class="var">C → D</span>　弹力超过重力</h3><p>合力掉头向上，人还在往下走，却已经在减速；越往下，弹力越大，减速越猛。</p></div>
+      <i style="background:var(--accent)"></i><div><h3><span class="var">C → D</span>　弹力超过重力</h3><p>合力掉头向上，人还在往下走，却已经在减速；越往下，弹力越大，减速越猛。</p></div>
     </div>
   </div>
 
@@ -176,6 +105,8 @@
 
 <script type="module">
 import { P, KEY, forcesAt, speedAt, stateAt } from '../sims/bungee.mjs';
+import { palette } from '../../../player/deck.js';
+const K = palette();
 
 const POLL = '../polls/ex1_predict.json';
 const ITEMS = '../items/items.json';
@@ -208,17 +139,17 @@ const el = (tag, attrs = {}, parent = svg) => {
 
 // 底层：跳台、虚线轨迹、刻度
 const gBase = el('g');
-el('line', { x1: X - 70, y1: Y0, x2: X + 70, y2: Y0, stroke: '#a9adb5', 'stroke-width': 3 }, gBase);
-for (let i = -60; i <= 60; i += 12) el('line', { x1: X + i, y1: Y0, x2: X + i - 10, y2: Y0 - 12, stroke: '#6b717b', 'stroke-width': 2 }, gBase);
-el('line', { x1: X, y1: Y0, x2: X, y2: yPix(40) + 10, stroke: '#262b33', 'stroke-width': 2, 'stroke-dasharray': '6 8' }, gBase);
-function label(y, txt, note, color = '#ecebe6', parent = gBase) {
+el('line', { x1: X - 70, y1: Y0, x2: X + 70, y2: Y0, stroke: K.ink2, 'stroke-width': 3 }, gBase);
+for (let i = -60; i <= 60; i += 12) el('line', { x1: X + i, y1: Y0, x2: X + i - 10, y2: Y0 - 12, stroke: K.ink3, 'stroke-width': 2 }, gBase);
+el('line', { x1: X, y1: Y0, x2: X, y2: yPix(40) + 10, stroke: K.line, 'stroke-width': 2, 'stroke-dasharray': '6 8' }, gBase);
+function label(y, txt, note, color = K.ink, parent = gBase) {
   const g = el('g', {}, parent);
   el('circle', { cx: X, cy: yPix(y), r: 7, fill: color }, g);
   const t = el('text', { x: X - 26, y: yPix(y) + (y === 0 ? 46 : 11), 'text-anchor': 'end', fill: color,
     'font-size': 34, 'font-style': 'italic', style: 'font-family:var(--math)' }, g);
   t.textContent = txt;
   if (note) {
-    const n = el('text', { x: X - 70, y: yPix(y) + 9, 'text-anchor': 'end', fill: '#6b717b', 'font-size': 22, class: 'note' }, g);
+    const n = el('text', { x: X - 70, y: yPix(y) + 9, 'text-anchor': 'end', fill: K.ink3, 'font-size': 22, class: 'note' }, g);
     n.textContent = note;
   }
   return g;
@@ -231,15 +162,15 @@ label(40, 'D', '最低点');
 const gDots = el('g');
 // 速度曲线层（绳的右侧，与绳共用竖直坐标）
 const gCurve = el('g');
-el('line', { x1: VX, y1: Y0, x2: VX, y2: yPix(40), stroke: '#262b33', 'stroke-width': 2 }, gCurve);
-const vAxis = el('text', { x: VX + 4, y: Y0 - 18, fill: '#6b717b', 'font-size': 22 }, gCurve);
+el('line', { x1: VX, y1: Y0, x2: VX, y2: yPix(40), stroke: K.line, 'stroke-width': 2 }, gCurve);
+const vAxis = el('text', { x: VX + 4, y: Y0 - 18, fill: K.ink3, 'font-size': 22 }, gCurve);
 vAxis.textContent = '速度 →';
-const curve = el('path', { fill: 'none', stroke: '#f2c14e', 'stroke-width': 4, 'stroke-linejoin': 'round' }, gCurve);
+const curve = el('path', { fill: 'none', stroke: K.gold, 'stroke-width': 4, 'stroke-linejoin': 'round' }, gCurve);
 // C 点与解释层
 const gExplain = el('g');
-el('line', { x1: 440, y1: yPix(KEY.yC), x2: VX + 320, y2: yPix(KEY.yC), stroke: '#f2c14e', 'stroke-width': 2, 'stroke-dasharray': '10 8' }, gExplain);
-label(KEY.yC, 'C', '', '#f2c14e', gExplain);
-const segs = [[0, 20, '#6b717b'], [20, KEY.yC, '#5aa9ff'], [KEY.yC, 40, '#ff5a4e']];
+el('line', { x1: 440, y1: yPix(KEY.yC), x2: VX + 320, y2: yPix(KEY.yC), stroke: K.gold, 'stroke-width': 2, 'stroke-dasharray': '10 8' }, gExplain);
+label(KEY.yC, 'C', '', K.gold, gExplain);
+const segs = [[0, 20, K.ink3], [20, KEY.yC, K.blue], [KEY.yC, 40, K.accent]];
 for (const [a, b, c] of segs) el('line', { x1: X - 8, y1: yPix(a) + 9, x2: X - 8, y2: yPix(b) - 9, stroke: c, 'stroke-width': 6, 'stroke-linecap': 'round', opacity: .85 }, gExplain);
 // 沿途的加速度箭头（红色 a，主线符号）：过 C 之后掉头
 function arrow(parent, x, y, len, color, w = 5) {
@@ -252,13 +183,13 @@ function arrow(parent, x, y, len, color, w = 5) {
   el('line', { x1: x, y1: y, x2: x, y2: tip - dir * 12, stroke: color, 'stroke-width': w, 'stroke-linecap': 'round' }, parent);
   el('path', { d: `M${x - 11},${tip - dir * 16} L${x},${tip} L${x + 11},${tip - dir * 16} Z`, fill: color }, parent);
 }
-for (const y of [6, 14, 22.5, KEY.yC, 30, 36]) arrow(gExplain, X + 30, yPix(y), forcesAt(y).a * 3, '#ff5a4e', 4);
+for (const y of [6, 14, 22.5, KEY.yC, 30, 36]) arrow(gExplain, X + 30, yPix(y), forcesAt(y).a * 3, K.accent, 4);
 
 // 人与绳
 const gMan = el('g');
-const rope = el('path', { fill: 'none', stroke: '#ecebe6', 'stroke-width': 3 }, gMan);
+const rope = el('path', { fill: 'none', stroke: K.ink, 'stroke-width': 3 }, gMan);
 const manA = el('g', {}, gMan);
-const man = el('circle', { cx: X, r: 16, fill: '#ecebe6', stroke: '#0e1013', 'stroke-width': 4 }, gMan);
+const man = el('circle', { cx: X, r: 16, fill: K.ink, stroke: K.bg, 'stroke-width': 4 }, gMan);
 
 // 由 0 画到 y 的速度曲线
 function curvePath(yEnd) {
@@ -276,7 +207,7 @@ function drawMan(s) {
     ? `M${X},${Y0} Q${X + slack * 4},${(Y0 + y) / 2 + slack * 6} ${X},${y - 16}`
     : `M${X},${Y0} L${X},${y - 16}`);
   manA.replaceChildren();
-  if (step !== 3) arrow(manA, X + 44, y, s.a * 6, '#ff5a4e', 6);
+  if (step !== 3) arrow(manA, X + 44, y, s.a * 6, K.accent, 6);
   // 读数
   document.getElementById('ry').textContent = s.y.toFixed(1) + ' m';
   document.getElementById('rv').textContent = Math.abs(s.v).toFixed(1) + ' m/s';
@@ -312,7 +243,7 @@ function drawDots() {
     const b = Math.round(v);
     const k = bins.get(b) ?? 0;
     bins.set(b, k + 1);
-    el('circle', { cx: X - 72 - k * 15, cy: yPix(b), r: 6, fill: '#5aa9ff', opacity: .9 }, gDots);
+    el('circle', { cx: X - 72 - k * 15, cy: yPix(b), r: 6, fill: K.blue, opacity: .9 }, gDots);
   }
   const n = values.length;
   const near = (lo, hi) => values.filter(v => v >= lo && v <= hi).length;
