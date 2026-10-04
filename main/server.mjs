@@ -1,0 +1,102 @@
+// 课堂局域网服务：给大屏和学生手机发页面，收学生的作答，写诊断记录。
+// 只用 Node 内置模块 + qrcode。路径一律从本文件位置推导（工作台铁则 9 细则 2）。
+import http from 'node:http';
+import os from 'node:os';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { join, normalize, extname, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import QRCode from 'qrcode';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const RECORDS = join(ROOT, 'userdata', 'records');
+const PORT = Number(process.env.CLASSROOM_PORT || 8765);
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+};
+
+// 学生端要连的地址：取第一块非回环的 IPv4 网卡
+function lanAddress() {
+  for (const list of Object.values(os.networkInterfaces())) {
+    for (const n of list ?? []) if (n.family === 'IPv4' && !n.internal) return n.address;
+  }
+  return '127.0.0.1';
+}
+
+// 每一轮作答：sid（手机本地随机号，不含姓名）→ 值；同一部手机重交会覆盖
+const rounds = new Map();
+function roundOf(id) {
+  if (!rounds.has(id)) rounds.set(id, { open: true, answers: new Map(), startedAt: new Date().toISOString() });
+  return rounds.get(id);
+}
+
+async function saveRecord(id, r) {
+  await mkdir(RECORDS, { recursive: true });
+  const day = r.startedAt.slice(0, 10).replaceAll('-', '');
+  const file = join(RECORDS, `${day}_${id}.json`);
+  const body = { round: id, startedAt: r.startedAt, open: r.open, count: r.answers.size,
+    values: [...r.answers.values()] };
+  await writeFile(file, JSON.stringify(body, null, 2));
+}
+
+const json = (res, code, obj) => {
+  res.writeHead(code, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
+  res.end(JSON.stringify(obj));
+};
+
+async function readBody(req) {
+  let s = '';
+  for await (const c of req) { s += c; if (s.length > 10_000) throw new Error('body too large'); }
+  return JSON.parse(s || '{}');
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname;
+  try {
+    if (p === '/api/info') return json(res, 200, { lan: `http://${lanAddress()}:${PORT}` });
+
+    if (p === '/api/qr') {
+      const target = `http://${lanAddress()}:${PORT}${url.searchParams.get('path') || '/'}`;
+      const svg = await QRCode.toString(target, { type: 'svg', margin: 1, color: { dark: '#111111', light: '#ffffff' } });
+      res.writeHead(200, { 'content-type': TYPES['.svg'], 'cache-control': 'no-store' });
+      return res.end(svg);
+    }
+
+    const m = p.match(/^\/api\/rounds\/([\w-]+)(\/(close|reset))?$/);
+    if (m) {
+      const r = roundOf(m[1]);
+      if (req.method === 'GET') return json(res, 200, { open: r.open, count: r.answers.size, values: [...r.answers.values()] });
+      if (m[3] === 'close') { r.open = false; await saveRecord(m[1], r); return json(res, 200, { ok: true }); }
+      if (m[3] === 'reset') { rounds.delete(m[1]); return json(res, 200, { ok: true }); }
+      if (req.method === 'POST') {
+        if (!r.open) return json(res, 409, { error: '已截止' });
+        const { sid, value } = await readBody(req);
+        if (typeof sid !== 'string' || sid.length > 64 || value === undefined) return json(res, 400, { error: '格式不对' });
+        r.answers.set(sid, value);
+        await saveRecord(m[1], r);
+        return json(res, 200, { ok: true, count: r.answers.size });
+      }
+    }
+
+    // 静态文件：只发播放器、课件包、作答页三个目录
+    let rel = normalize(decodeURIComponent(p)).replace(/^[/\\]+/, '');
+    if (rel === '' || rel === '.') rel = 'player/index.html';
+    if (!/^(player|lessons|answer_page)[/\\]/.test(rel)) return json(res, 403, { error: 'forbidden' });
+    const file = join(ROOT, rel);
+    const data = await readFile(file);
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    res.end(data);
+  } catch (e) {
+    if (e.code === 'ENOENT') return json(res, 404, { error: 'not found' });
+    console.error(e);
+    json(res, 500, { error: String(e.message || e) });
+  }
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`课堂服务已启动：大屏 http://localhost:${PORT}/  学生端 http://${lanAddress()}:${PORT}/`);
+});

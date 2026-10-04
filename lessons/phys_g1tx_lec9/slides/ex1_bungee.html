@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>例 1 · 蹦极</title>
+<style>
+  :root {
+    --bg:#0e1013; --panel:#15181d; --line:#262b33; --ink:#ecebe6; --ink2:#a9adb5; --ink3:#6b717b;
+    --red:#ff5a4e; --blue:#5aa9ff; --gold:#f2c14e; --green:#46c27a; --paper:#f4f0e6; --paperink:#1a1a18;
+    --sans:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    --serif:"Songti SC","Source Han Serif SC","Noto Serif SC","SimSun",serif;
+    --math:"Times New Roman","STIX Two Text",serif;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); overflow:hidden; }
+  #stage { position:absolute; width:1920px; height:1080px; left:50%; top:50%; transform-origin:0 0;
+    color:var(--ink); font-family:var(--sans); }
+  .var { font-family:var(--math); font-style:italic; }
+
+  /* 顶栏 */
+  .top { position:absolute; left:64px; right:64px; top:36px; display:flex; justify-content:space-between;
+    align-items:baseline; font-size:22px; color:var(--ink3); letter-spacing:.04em; }
+  .top b { color:var(--ink2); font-weight:500; }
+  .segs { display:flex; gap:28px; }
+  .segs span { transition:color .4s; }
+  .segs span.on { color:var(--ink); }
+  .segs span.on::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%;
+    background:var(--red); margin-right:10px; vertical-align:middle; }
+
+  /* 右侧文字区 */
+  .side { position:absolute; left:1180px; top:150px; width:680px; }
+  .eyebrow { font-size:22px; color:var(--ink3); letter-spacing:.12em; margin-bottom:22px; }
+  .big { font-family:var(--serif); font-size:60px; line-height:1.35; font-weight:600; margin:0; }
+  .mid { font-size:32px; line-height:1.6; color:var(--ink2); margin:28px 0 0; }
+  .fade { transition:opacity .6s, transform .6s; }
+  .hide, [data-show]:not(.show) { opacity:0; transform:translateY(12px); pointer-events:none; }
+  .layer { position:absolute; inset:0; }
+
+  .qr { display:flex; gap:36px; align-items:center; margin-top:56px; }
+  .qr img { width:240px; height:240px; background:#fff; border-radius:16px; padding:10px; }
+  .qr .n { font-family:var(--math); font-size:120px; line-height:1; color:var(--ink); }
+  .qr .l { font-size:24px; color:var(--ink3); }
+  .addr { margin-top:14px; font-size:18px; color:var(--ink3); font-family:ui-monospace,Menlo,monospace; }
+
+  .stat { display:grid; grid-template-columns:auto 1fr; gap:18px 26px; margin-top:44px; font-size:30px; align-items:baseline; }
+  .stat .k { font-family:var(--math); font-size:64px; color:var(--blue); text-align:right; }
+  .stat .t { color:var(--ink2); }
+
+  .readout { display:grid; grid-template-columns:150px 1fr; row-gap:18px; margin-top:36px; align-items:baseline; }
+  .readout .lab { font-size:26px; color:var(--ink3); }
+  .readout .val { font-family:var(--math); font-size:56px; font-variant-numeric:tabular-nums; }
+  .bars { margin-top:44px; }
+  .bar { display:grid; grid-template-columns:150px 1fr 120px; align-items:center; margin:14px 0; font-size:24px; color:var(--ink3); }
+  .bar .track { height:18px; background:var(--line); border-radius:9px; position:relative; overflow:hidden; }
+  .bar .fill { position:absolute; left:0; top:0; bottom:0; border-radius:9px; }
+  .bar .num { text-align:right; font-family:var(--math); font-size:28px; color:var(--ink2); }
+
+  .phase { display:grid; grid-template-columns:14px 1fr; gap:6px 22px; margin-top:40px; }
+  .phase i { border-radius:7px; }
+  .phase h3 { margin:0; font-size:30px; font-weight:600; }
+  .phase p { margin:4px 0 26px; font-size:26px; color:var(--ink2); line-height:1.55; }
+
+  /* 结论卡 */
+  .card { position:absolute; left:260px; right:260px; top:220px; }
+  .card .item { display:grid; grid-template-columns:260px 1fr; gap:40px; padding:34px 0; border-top:1px solid var(--line); }
+  .card .item:last-of-type { border-bottom:1px solid var(--line); }
+  .card .kw { font-family:var(--serif); font-size:44px; font-weight:600; color:var(--gold); }
+  .card .tx { font-family:var(--serif); font-size:44px; line-height:1.5; }
+  .card .src { margin-top:22px; font-size:20px; color:var(--ink3); }
+  .card .eq { margin-top:70px; text-align:center; font-family:var(--math); font-size:72px; }
+  .card .eq .arrow { color:var(--ink3); margin:0 34px; font-style:normal; }
+
+  /* 原题（纸面） */
+  .paper { position:absolute; left:120px; top:150px; width:1060px; background:var(--paper); color:var(--paperink);
+    border-radius:6px; padding:48px 56px 44px; box-shadow:0 30px 80px rgba(0,0,0,.45);
+    font-family:var(--serif); font-size:30px; line-height:1.75; }
+  .paper .lab { display:inline-block; background:#b81d2c; color:#fff; font-family:var(--sans); font-size:22px;
+    padding:2px 14px; border-radius:4px; margin-right:12px; vertical-align:3px; }
+  .paper .body { text-align:justify; }
+  .paper .opts { display:flex; gap:64px; margin-top:16px; }
+  .paper .fig { position:absolute; right:-150px; top:40px; width:118px; background:#fff; padding:10px; border-radius:4px; }
+  .paper .fig img { width:100%; display:block; }
+  .paper .from { position:absolute; right:56px; bottom:-40px; font-family:var(--sans); font-size:18px; color:var(--ink3); }
+  .judge { position:absolute; left:1380px; top:150px; width:480px; }
+  .judge .row { display:grid; grid-template-columns:56px 1fr; gap:12px; margin-bottom:30px; }
+  .judge .no { font-family:var(--serif); font-size:40px; }
+  .judge .ok { color:var(--green); } .judge .bad { color:var(--red); }
+  .judge .why { font-size:25px; color:var(--ink2); line-height:1.55; }
+  .judge .why b { font-size:30px; margin-right:8px; }
+  .answer { margin-top:20px; font-family:var(--serif); font-size:56px; }
+  .answer span { color:var(--gold); }
+
+  svg text { font-family:var(--sans); }
+  .still * { transition:none !important; }
+  .hint { position:absolute; right:64px; bottom:30px; font-size:18px; color:var(--ink3); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="top">
+    <div><b>第九讲</b>　压弹簧模型 · 例 1</div>
+    <div class="segs" id="segs"><span>预测</span><span>观察</span><span>解释</span><span>结论</span><span>原题</span></div>
+  </div>
+
+  <!-- 场景：绳、人、全班预测、速度曲线 -->
+  <svg id="scene" class="layer fade" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+
+  <!-- 0 预测 -->
+  <div class="side fade" data-show="0">
+    <div class="eyebrow">先猜，再看</div>
+    <p class="big">从 <span class="var">O</span> 点跳下，<br>下落到哪个位置时，<br>人的速度最大？</p>
+    <div class="qr"><img id="qr" alt=""><div><div class="n" id="count">0</div><div class="l">人已作答</div></div></div>
+    <div class="addr" id="addr"></div>
+  </div>
+
+  <!-- 1 全班的预测 -->
+  <div class="side fade" data-show="1">
+    <div class="eyebrow">全班的预测</div>
+    <p class="big">每个蓝点，<br>是一个人的直觉。</p>
+    <div class="stat" id="stat"></div>
+  </div>
+
+  <!-- 2 观察 -->
+  <div class="side fade" data-show="2">
+    <div class="eyebrow">让它自己跑一遍</div>
+    <div class="readout">
+      <div class="lab">下落</div><div class="val" id="ry">0.0 m</div>
+      <div class="lab">速度</div><div class="val" id="rv">0.0 m/s</div>
+      <div class="lab">加速度</div><div class="val" id="ra" style="color:var(--red)">10.0 ↓</div>
+    </div>
+    <div class="bars">
+      <div class="bar"><span>重力 <span class="var">mg</span></span><div class="track"><div class="fill" id="bg" style="background:var(--ink2)"></div></div><span class="num" id="ng">600 N</span></div>
+      <div class="bar"><span>弹力 <span class="var">F</span></span><div class="track"><div class="fill" id="bf" style="background:var(--blue)"></div></div><span class="num" id="nf">0 N</span></div>
+    </div>
+  </div>
+
+  <!-- 3 解释 -->
+  <div class="side fade" data-show="3">
+    <div class="eyebrow">速度最大的点，叫 <span class="var" style="color:var(--gold)">C</span></div>
+    <div class="phase">
+      <i style="background:var(--ink3)"></i><div><h3><span class="var">O → B</span>　绳子还没绷直</h3><p>只受重力，加速度就是 <span class="var">g</span>，一直在加速。</p></div>
+      <i style="background:var(--blue)"></i><div><h3><span class="var">B → C</span>　弹力还小于重力</h3><p>合力仍然向下，<b>仍在加速</b>，只是加得越来越慢。</p></div>
+      <i style="background:var(--red)"></i><div><h3><span class="var">C → D</span>　弹力超过重力</h3><p>合力掉头向上，人还在往下走，却已经在减速；越往下，弹力越大，减速越猛。</p></div>
+    </div>
+  </div>
+
+  <!-- 4 结论卡 -->
+  <div class="card fade" data-show="4">
+    <div class="eyebrow">结论</div>
+    <div class="item"><div class="kw">速度最大处</div><div class="tx">合力为零的地方速度最大，不在压得最狠的地方</div></div>
+    <div class="item"><div class="kw">过了零点</div><div class="tx">合力掉头之后物体还在往前走，只是开始减速</div></div>
+    <div class="src">—— 本讲概念快查 · P56</div>
+    <div class="eq"><span><span class="var">k x</span><sub class="var">C</sub> = <span class="var">mg</span></span><span class="arrow">⟹</span><span><span class="var">x</span><sub class="var">C</sub> = <span style="display:inline-block;vertical-align:middle;text-align:center;line-height:1.1"><span class="var" style="display:block;border-bottom:3px solid var(--ink);padding:0 8px">mg</span><span class="var" style="display:block">k</span></span></span></div>
+  </div>
+
+  <!-- 5、6 原题 -->
+  <div class="fade" data-show="5,6">
+    <div class="paper">
+      <div class="body"><span class="lab" id="qlab"></span><span id="qbody"></span></div>
+      <div class="opts" id="qopts"></div>
+      <div class="fig"><img id="qimg" alt=""></div>
+      <div class="from">原书第九讲 P55 · 例 1（原文）</div>
+    </div>
+  </div>
+  <div class="judge fade" data-show="6">
+    <div class="row"><div class="no bad">①</div><div class="why"><b class="bad">✗</b>到 <span class="var">B</span> 点弹力才刚从零开始，合力仍向下，还在加速。</div></div>
+    <div class="row"><div class="no ok">②</div><div class="why"><b class="ok">✓</b><span class="var">C</span> 点合力为零，加速到此为止。</div></div>
+    <div class="row"><div class="no ok">③</div><div class="why"><b class="ok">✓</b><span class="var">C → D</span> 伸长越来越大，弹力越来越大，向上的合力越来越大。</div></div>
+    <div class="row"><div class="no bad">④</div><div class="why"><b class="bad">✗</b>同上，加速度在变大，不是不变。</div></div>
+    <div class="answer">答案 <span>B</span></div>
+    <div style="margin-top:18px;font-size:18px;color:var(--ink3)">解析来源：ai:claude-opus-5.5 · 待老师审</div>
+  </div>
+
+  <div class="hint" id="hint">→ 下一步　← 上一步</div>
+</div>
+
+<script type="module">
+import { P, KEY, forcesAt, speedAt, stateAt } from '../sims/bungee.mjs';
+
+const POLL = '../polls/ex1_predict.json';
+const ITEMS = '../items/items.json';
+const q = new URLSearchParams(location.search);
+const STILL = q.has('t');                       // 截图用：冻结在给定时刻、关掉过渡
+if (STILL) document.documentElement.classList.add('still');
+const LAST = 6;
+let step = Math.min(LAST, Math.max(0, +q.get('step') || 0));
+
+// ── 适配任意屏幕：1920×1080 设计稿整体缩放 ──
+const stageEl = document.getElementById('stage');
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stageEl.style.transform = `scale(${s}) translate(-50%,-50%)`;
+}
+fit(); addEventListener('resize', fit);
+
+// ── 场景几何：绳在 x=760，O 在 y=150，每米 20px ──
+const X = 760, Y0 = 150, PX = 20;
+const yPix = y => Y0 + y * PX;
+const VX = 880, VPX = 12;                      // 速度曲线：横向每 m/s 13px
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('scene');
+const el = (tag, attrs = {}, parent = svg) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  parent.appendChild(e);
+  return e;
+};
+
+// 底层：跳台、虚线轨迹、刻度
+const gBase = el('g');
+el('line', { x1: X - 70, y1: Y0, x2: X + 70, y2: Y0, stroke: '#a9adb5', 'stroke-width': 3 }, gBase);
+for (let i = -60; i <= 60; i += 12) el('line', { x1: X + i, y1: Y0, x2: X + i - 10, y2: Y0 - 12, stroke: '#6b717b', 'stroke-width': 2 }, gBase);
+el('line', { x1: X, y1: Y0, x2: X, y2: yPix(40) + 10, stroke: '#262b33', 'stroke-width': 2, 'stroke-dasharray': '6 8' }, gBase);
+function label(y, txt, note, color = '#ecebe6', parent = gBase) {
+  const g = el('g', {}, parent);
+  el('circle', { cx: X, cy: yPix(y), r: 7, fill: color }, g);
+  const t = el('text', { x: X - 26, y: yPix(y) + (y === 0 ? 46 : 11), 'text-anchor': 'end', fill: color,
+    'font-size': 34, 'font-style': 'italic', style: 'font-family:var(--math)' }, g);
+  t.textContent = txt;
+  if (note) {
+    const n = el('text', { x: X - 70, y: yPix(y) + 9, 'text-anchor': 'end', fill: '#6b717b', 'font-size': 22, class: 'note' }, g);
+    n.textContent = note;
+  }
+  return g;
+}
+label(0, 'O', '');
+label(20, 'B', '绳子刚好伸直');
+label(40, 'D', '最低点');
+
+// 预测点层（绳的左侧，向左堆叠）
+const gDots = el('g');
+// 速度曲线层（绳的右侧，与绳共用竖直坐标）
+const gCurve = el('g');
+el('line', { x1: VX, y1: Y0, x2: VX, y2: yPix(40), stroke: '#262b33', 'stroke-width': 2 }, gCurve);
+const vAxis = el('text', { x: VX + 4, y: Y0 - 18, fill: '#6b717b', 'font-size': 22 }, gCurve);
+vAxis.textContent = '速度 →';
+const curve = el('path', { fill: 'none', stroke: '#f2c14e', 'stroke-width': 4, 'stroke-linejoin': 'round' }, gCurve);
+// C 点与解释层
+const gExplain = el('g');
+el('line', { x1: 440, y1: yPix(KEY.yC), x2: VX + 320, y2: yPix(KEY.yC), stroke: '#f2c14e', 'stroke-width': 2, 'stroke-dasharray': '10 8' }, gExplain);
+label(KEY.yC, 'C', '', '#f2c14e', gExplain);
+const segs = [[0, 20, '#6b717b'], [20, KEY.yC, '#5aa9ff'], [KEY.yC, 40, '#ff5a4e']];
+for (const [a, b, c] of segs) el('line', { x1: X - 8, y1: yPix(a) + 9, x2: X - 8, y2: yPix(b) - 9, stroke: c, 'stroke-width': 6, 'stroke-linecap': 'round', opacity: .85 }, gExplain);
+// 沿途的加速度箭头（红色 a，主线符号）：过 C 之后掉头
+function arrow(parent, x, y, len, color, w = 5) {
+  if (Math.abs(len) < 2) {
+    const t = el('text', { x: x - 6, y: y - 16, fill: color, 'font-size': 26, style: 'font-family:var(--math);font-style:italic' }, parent);
+    t.textContent = 'a = 0';
+    return;
+  }
+  const dir = Math.sign(len), tip = y + len;
+  el('line', { x1: x, y1: y, x2: x, y2: tip - dir * 12, stroke: color, 'stroke-width': w, 'stroke-linecap': 'round' }, parent);
+  el('path', { d: `M${x - 11},${tip - dir * 16} L${x},${tip} L${x + 11},${tip - dir * 16} Z`, fill: color }, parent);
+}
+for (const y of [6, 14, 22.5, KEY.yC, 30, 36]) arrow(gExplain, X + 30, yPix(y), forcesAt(y).a * 3, '#ff5a4e', 4);
+
+// 人与绳
+const gMan = el('g');
+const rope = el('path', { fill: 'none', stroke: '#ecebe6', 'stroke-width': 3 }, gMan);
+const manA = el('g', {}, gMan);
+const man = el('circle', { cx: X, r: 16, fill: '#ecebe6', stroke: '#0e1013', 'stroke-width': 4 }, gMan);
+
+// 由 0 画到 y 的速度曲线
+function curvePath(yEnd) {
+  let d = '';
+  for (let y = 0; y <= yEnd + 1e-9; y += 0.25) d += (d ? 'L' : 'M') + (VX + speedAt(y) * VPX).toFixed(1) + ',' + yPix(y).toFixed(1);
+  return d;
+}
+
+function drawMan(s) {
+  const y = yPix(s.y);
+  man.setAttribute('cy', y);
+  // 绳：没绷直时是松垂的弧，绷直后是直线
+  const slack = Math.max(0, P.L0 - s.y);
+  rope.setAttribute('d', slack > 0
+    ? `M${X},${Y0} Q${X + slack * 4},${(Y0 + y) / 2 + slack * 6} ${X},${y - 16}`
+    : `M${X},${Y0} L${X},${y - 16}`);
+  manA.replaceChildren();
+  if (step !== 3) arrow(manA, X + 44, y, s.a * 6, '#ff5a4e', 6);
+  // 读数
+  document.getElementById('ry').textContent = s.y.toFixed(1) + ' m';
+  document.getElementById('rv').textContent = Math.abs(s.v).toFixed(1) + ' m/s';
+  document.getElementById('ra').textContent = Math.abs(s.a).toFixed(1) + (Math.abs(s.a) < 0.05 ? '' : s.a > 0 ? ' ↓' : ' ↑');
+  const max = 2400;
+  document.getElementById('bg').style.width = (s.G / max * 100) + '%';
+  document.getElementById('bf').style.width = (Math.min(s.F, max) / max * 100) + '%';
+  document.getElementById('ng').textContent = s.G.toFixed(0) + ' N';
+  document.getElementById('nf').textContent = s.F.toFixed(0) + ' N';
+}
+
+// ── 全班预测 ──
+let poll, values = [];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function api(path, opt) { const r = await fetch(path, opt); return r.json(); }
+async function setupPoll() {
+  poll = await (await fetch(POLL)).json();
+  const path = `/answer_page/position.html?cfg=${encodeURIComponent(new URL(POLL, location.href).pathname)}`;
+  document.getElementById('qr').src = `/api/qr?path=${encodeURIComponent(path)}`;
+  try { document.getElementById('addr').textContent = (await api('/api/info')).lan + path.split('?')[0]; } catch {}
+}
+async function refreshCount() {
+  try {
+    const r = await api(`/api/rounds/${poll.round}`);
+    values = r.values;
+    document.getElementById('count').textContent = r.count;
+  } catch {}
+}
+function drawDots() {
+  gDots.replaceChildren();
+  const bins = new Map();
+  for (const v of values) {
+    const b = Math.round(v);
+    const k = bins.get(b) ?? 0;
+    bins.set(b, k + 1);
+    el('circle', { cx: X - 72 - k * 15, cy: yPix(b), r: 6, fill: '#5aa9ff', opacity: .9 }, gDots);
+  }
+  const n = values.length;
+  const near = (lo, hi) => values.filter(v => v >= lo && v <= hi).length;
+  const rows = [
+    [near(18, 22), '人标在 <span class="var">B</span> 点附近（绳子刚绷直）'],
+    [near(0, 17.9), '人标在 <span class="var">B</span> 点之前'],
+    [near(22.1, 40), '人标在 <span class="var">B</span> 点之后'],
+  ];
+  document.getElementById('stat').innerHTML = `<div class="k">${n}</div><div class="t">人作答</div>` +
+    rows.map(([k, t]) => `<div class="k">${k}</div><div class="t">${t}</div>`).join('');
+}
+
+// ── 原题（原文由 items.json 原样提供）──
+async function setupQuestion() {
+  const { items } = await (await fetch(ITEMS)).json();
+  const it = items.find(i => i.label === '例 1');
+  document.getElementById('qlab').textContent = it.label;
+  document.getElementById('qbody').innerHTML = it.bodyHtml;
+  document.getElementById('qopts').innerHTML = it.optsHtml;
+  document.getElementById('qimg').src = '../items/' + it.images[0].file;
+}
+
+// ── 动画 ──
+let raf = 0;
+const SPEED = 0.45;                               // 慢放倍率
+function play() {
+  cancelAnimationFrame(raf);
+  const t0 = performance.now();
+  const tick = now => {
+    const t = Math.min(KEY.tD, (now - t0) / 1000 * SPEED);
+    const s = stateAt(t);
+    drawMan(s);
+    curve.setAttribute('d', curvePath(s.y));
+    if (t < KEY.tD) raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+
+// ── 拖动人（观察、解释两步可用）：老师停在任意位置讲 ──
+svg.addEventListener('pointerdown', e => {
+  if (step !== 2 && step !== 3) return;
+  cancelAnimationFrame(raf);
+  const toY = ev => {
+    const r = svg.getBoundingClientRect();
+    const y = ((ev.clientY - r.top) / r.height * 1080 - Y0) / PX;
+    return Math.min(40, Math.max(0, y));
+  };
+  const show = ev => { const y = toY(ev); drawMan({ y, v: speedAt(y), ...forcesAt(y) }); };
+  show(e);
+  const mv = ev => show(ev), up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
+
+// ── 步骤切换 ──
+const SEG = [0, 0, 1, 2, 3, 4, 4];
+let polling = 0;
+async function go(n) {
+  step = Math.min(LAST, Math.max(0, n));
+  for (const e of document.querySelectorAll('[data-show]')) {
+    e.classList.toggle('show', e.dataset.show.split(',').map(Number).includes(step));
+  }
+  [...document.getElementById('segs').children].forEach((s, i) => s.classList.toggle('on', i === SEG[step]));
+  svg.classList.toggle('hide', step >= 4);
+  gDots.style.display = step >= 1 ? '' : 'none';
+  for (const n of svg.querySelectorAll('.note')) n.style.display = step === 0 ? '' : 'none';
+  gCurve.style.display = step >= 2 ? '' : 'none';
+  gExplain.style.display = step === 3 ? '' : 'none';
+  gMan.style.display = step >= 2 ? '' : 'none';
+  clearInterval(polling);
+  if (step === 0) { refreshCount(); polling = setInterval(refreshCount, 800); }
+  if (step === 1) {
+    if (!STILL) await api(`/api/rounds/${poll.round}/close`, { method: 'POST' }).catch(() => {});
+    await refreshCount(); drawDots();
+  }
+  if (step === 2) {
+    if (STILL) { const s = stateAt(+q.get('t')); drawMan(s); curve.setAttribute('d', curvePath(s.y)); }
+    else play();
+  }
+  if (step === 3) {
+    cancelAnimationFrame(raf);
+    const s = stateAt(KEY.tD); drawMan({ ...s, y: KEY.yC, v: speedAt(KEY.yC), ...forcesAt(KEY.yC) });
+    curve.setAttribute('d', curvePath(40));
+  }
+}
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)) { e.preventDefault(); go(step === 2 && e.key === 'Enter' ? 2 : step + 1); }
+  if (['ArrowLeft', 'PageUp', 'ArrowUp'].includes(e.key)) { e.preventDefault(); go(step - 1); }
+  if (e.key === 'r' && step === 2) play();
+});
+
+await Promise.all([setupPoll(), setupQuestion()]);
+go(step);
+</script>
+</body>
+</html>

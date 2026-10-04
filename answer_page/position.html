@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>课堂作答</title>
+<style>
+  :root { --bg:#0f1115; --ink:#ecebe6; --dim:#8a8f98; --line:#2a2f38; --accent:#5aa9ff; --ok:#3fb950; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { display:flex; flex-direction:column; padding:20px 20px 24px; gap:14px; }
+  h1 { font-size:20px; line-height:1.5; margin:0; font-weight:600; }
+  .hint { color:var(--dim); font-size:14px; margin:0; }
+  .stage { flex:1; position:relative; touch-action:none; user-select:none; min-height:300px; }
+  .rail { position:absolute; left:50%; top:16px; bottom:16px; border-left:2px dashed var(--line); }
+  .mark { position:absolute; left:50%; transform:translateY(-50%); display:flex; align-items:center; gap:10px; }
+  .mark i { width:10px; height:10px; border-radius:50%; background:var(--ink); margin-left:-6px; }
+  .mark b { font-family:"Times New Roman",serif; font-style:italic; font-size:20px; font-weight:400; }
+  .mark span { color:var(--dim); font-size:13px; }
+  .anchor { position:absolute; left:calc(50% - 40px); width:80px; top:4px; height:6px;
+    background:repeating-linear-gradient(90deg,var(--dim) 0 2px,transparent 2px 6px); }
+  .pin { position:absolute; left:50%; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:50%;
+    background:var(--accent); box-shadow:0 0 0 8px rgba(90,169,255,.18); }
+  .pin::after { content:"你"; position:absolute; right:56px; top:50%; transform:translateY(-50%);
+    color:var(--accent); font-size:14px; white-space:nowrap; }
+  button { height:52px; border:0; border-radius:12px; font-size:18px; font-weight:600;
+    background:var(--accent); color:#06121f; }
+  button:disabled { background:var(--line); color:var(--dim); }
+  .done { color:var(--ok); text-align:center; font-size:15px; min-height:20px; }
+</style>
+</head>
+<body>
+<h1 id="prompt">加载中…</h1>
+<p class="hint" id="hint"></p>
+<div class="stage" id="stage"><div class="anchor"></div><div class="rail"></div><div class="pin" id="pin"></div></div>
+<button id="send">提交</button>
+<div class="done" id="done"></div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const cfg = await (await fetch(q.get('cfg'))).json();
+const sid = (() => {
+  try {
+    let s = localStorage.getItem('classroom_sid');
+    if (!s) { s = crypto.randomUUID?.() ?? String(Math.random()).slice(2); localStorage.setItem('classroom_sid', s); }
+    return s;
+  } catch { return String(Math.random()).slice(2); }
+})();
+
+document.getElementById('prompt').textContent = cfg.prompt;
+document.getElementById('hint').textContent = cfg.hint ?? '';
+const stage = document.getElementById('stage'), pin = document.getElementById('pin');
+const { min, max } = cfg.track;
+const PAD = 16;
+const toY = v => PAD + (v - min) / (max - min) * (stage.clientHeight - 2 * PAD);
+const toV = y => min + (y - PAD) / (stage.clientHeight - 2 * PAD) * (max - min);
+
+for (const m of cfg.marks) {
+  const el = document.createElement('div');
+  el.className = 'mark';
+  el.innerHTML = `<i></i><b></b><span></span>`;
+  el.querySelector('b').textContent = m.label;
+  el.querySelector('span').textContent = m.note ?? '';
+  el.dataset.at = m.at;
+  stage.appendChild(el);
+}
+let value = cfg.start ?? (min + max) / 2;
+function layout() {
+  for (const el of stage.querySelectorAll('.mark')) el.style.top = toY(+el.dataset.at) + 'px';
+  pin.style.top = toY(value) + 'px';
+}
+layout();
+addEventListener('resize', layout);
+
+function move(e) {
+  const r = stage.getBoundingClientRect();
+  value = Math.min(max, Math.max(min, toV(e.clientY - r.top)));
+  layout();
+  document.getElementById('done').textContent = '';
+}
+stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); move(e); });
+stage.addEventListener('pointermove', e => { if (e.buttons) move(e); });
+
+document.getElementById('send').onclick = async () => {
+  const btn = document.getElementById('send'), done = document.getElementById('done');
+  btn.disabled = true;
+  try {
+    const r = await fetch(`/api/rounds/${cfg.round}`, { method: 'POST',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sid, value: Math.round(value * 10) / 10 }) });
+    done.textContent = r.ok ? '已提交。改主意可以再拖动、再提交。' : (await r.json()).error;
+  } catch { done.textContent = '没连上，请检查手机和教室电脑是不是同一个 Wi-Fi'; }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>
