@@ -3,9 +3,13 @@ import question from './question.js';
 import cover from './cover.js';
 import map from './map.js';
 import kpForce from './kpForce.js';
+import kpCircle from './kpCircle.js';
+import kpEnergy from './kpEnergy.js';
+import kpPaper from './kpPaper.js';
+import filmT101 from './filmT101.js';
 import { h } from '../../../player/lib.js';
 
 // 还没做好的画面先放占位，翻页不报错
 const todo = { async build(root, { page }) { h('div', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 48px var(--serif);color:var(--ink3)' }, root, page.title + '（制作中）'); return {}; } };
 
-export const scenes = new Proxy({ question, cover, map, kpForce }, { get: (o, k) => o[k] ?? todo });
+export const scenes = new Proxy({ question, cover, map, kpForce, kpCircle, kpEnergy, kpPaper, filmT101 }, { get: (o, k) => o[k] ?? todo });
