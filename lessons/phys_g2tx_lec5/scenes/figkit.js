@@ -13,7 +13,7 @@ export function shade(hex, k) {
 }
 export const tex = s => window.katex.renderToString(s, { throwOnError: false });
 
-export function kit(svg, scale, K) {
+export function kit(svg, scale, K, rail = null) {
   const px = n => n / scale;
   const defs = el('defs', {}, svg);
   const nid = p => `${p}${++uid}`;
@@ -122,25 +122,40 @@ export function kit(svg, scale, K) {
         if (dotXY) { dot.setAttribute('cx', dotXY[0]); dot.setAttribute('cy', dotXY[1]); dot.setAttribute('r', px(13) * a); }
       } };
     },
-    // 公式卡片：锚在一点，引线连过去，内容用 KaTeX
+    // 公式卡片：锚在一点，引线连过去，内容用 KaTeX。
+    // 有卡片栏（rail）时：每张卡建出来就领一个固定格子（宽图在图下方横排，方图在图右侧竖排），永远不压图、不互相叠；
+    // 引线从特殊点连到卡片边框上最近的点。没有卡片栏时按调用方给的 (cx, cy) 摆。
     card(parent, color = K.accent, cw = 560, fs = 29) {
-      const g = el('g', { opacity: 0 }, parent);
-      const ln = el('path', { fill: 'none', stroke: color, 'stroke-width': px(2.2) }, g);
+      const g = el('g', { opacity: 0, class: 'fcg' }, parent);
+      const ln = el('path', { fill: 'none', stroke: color, 'stroke-width': px(2.2), 'stroke-dasharray': `${px(6)} ${px(5)}` }, g);
       const pin = el('circle', { r: px(7), fill: color, stroke: '#fff', 'stroke-width': px(2.5) }, g);
-      const fo = el('foreignObject', { width: px(cw), height: px(280) }, g);
+      const slot = rail ? rail.take() : -1;
+      // 有卡片栏时不拉长引线（会横穿整张图），改成编号对照：特殊点上一个带号圆标，卡片上同号
+      const tag = slot >= 0 ? el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#fff', 'font-size': px(19),
+        'font-weight': 700, 'font-family': '-apple-system,PingFang SC,sans-serif' }, g) : null;
+      if (tag) { tag.textContent = slot + 1; pin.setAttribute('r', px(15)); }
+      const fo = el('foreignObject', { width: px(cw), height: px(320) }, g);
       const div = document.createElement('div');
       div.className = 'fcard';
       div.style.cssText = `font-size:${px(fs)}px;border-left:${px(5)}px solid ${color};padding:${px(8)}px ${px(14)}px ${px(9)}px;border-radius:${px(10)}px;`;
       fo.appendChild(div);
       let html = '', vis = -1;
       return { g, set(on, ax, ay, cx, cy, h) {
-        if (h !== html) { div.innerHTML = h; html = h; }
+        if (h !== html) {
+          div.innerHTML = (tag && ax !== null ? `<i class="fnum" style="background:${color}">${slot + 1}</i>` : '') + h; html = h;
+        }
         if (+on !== vis) { g.style.transition = 'opacity .3s'; g.setAttribute('opacity', on ? 1 : 0); vis = +on; }
+        if (slot >= 0) { const r = rail.at(slot); cx = r.x; cy = r.y; fo.setAttribute('width', r.w); fo.setAttribute('height', r.h); }
         fo.setAttribute('x', cx); fo.setAttribute('y', cy);
         ln.style.display = pin.style.display = ax === null ? 'none' : '';
+        if (tag) tag.style.display = ax === null ? 'none' : '';
         if (ax === null) return;
-        const ex = cx > ax ? cx : cx + Math.min(px(cw), div.offsetWidth / (svg.getScreenCTM()?.a || 1) * 1);
-        ln.setAttribute('d', `M${ax},${ay} L${ex},${cy + px(24)}`);
+        // foreignObject 里 1 个 CSS 像素就是 1 个原图像素，卡片实际宽高直接读
+        const w = div.offsetWidth || px(cw), hh = div.offsetHeight || px(150);
+        const ex = Math.max(cx, Math.min(ax, cx + w)), ey = Math.max(cy, Math.min(ay, cy + hh));
+        ln.style.display = tag || (ex === ax && ey === ay) ? 'none' : '';
+        if (tag) { tag.setAttribute('x', ax); tag.setAttribute('y', ay); }
+        ln.setAttribute('d', `M${ax},${ay} L${ex},${ey}`);
         pin.setAttribute('cx', ax); pin.setAttribute('cy', ay);
       } };
     },

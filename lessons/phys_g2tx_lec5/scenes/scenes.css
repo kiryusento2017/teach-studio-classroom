@@ -21,7 +21,9 @@
   background:#fff; border-radius:20px; border:1px solid var(--tint); box-shadow:0 18px 50px rgba(94,27,34,.08); overflow:hidden;
   transition:left .62s cubic-bezier(.32,.72,0,1), top .62s cubic-bezier(.32,.72,0,1), width .62s cubic-bezier(.32,.72,0,1), height .62s cubic-bezier(.32,.72,0,1), box-shadow .6s; }
 .qfig[data-mode="focus"] { box-shadow:0 40px 120px rgba(94,27,34,.22); }
-.qfig .wrap { position:relative; transition:width .62s cubic-bezier(.32,.72,0,1), height .62s cubic-bezier(.32,.72,0,1); }
+.qfig .wrap { position:absolute; transition:width .62s cubic-bezier(.32,.72,0,1), height .62s cubic-bezier(.32,.72,0,1), left .62s cubic-bezier(.32,.72,0,1), top .62s cubic-bezier(.32,.72,0,1); }
+/* 公式卡片只在放大时出现（缩到右上角时字太小，留着只是噪声） */
+.qfig:not([data-mode="focus"]) .fcg { visibility:hidden; }
 .still .qfig, .still .qfig .wrap { transition:none; }
 .qpaper { transition:opacity .5s, filter .5s; }
 .qpaper.dim { opacity:.28; filter:blur(2px); }
@@ -70,3 +72,5 @@
   box-shadow:0 4px 16px rgba(94,27,34,.14); font-family:-apple-system,"PingFang SC",sans-serif; }
 .fcard b { display:block; font-weight:700; }
 .fcard .katex { font-size:1.05em; }
+.fcard .fnum { float:left; font-style:normal; color:#fff; font:700 .72em -apple-system,"PingFang SC",sans-serif; width:1.45em; height:1.45em;
+  line-height:1.45em; text-align:center; border-radius:50%; margin:.12em .45em 0 0; }

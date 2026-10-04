@@ -36,11 +36,20 @@ export default {
         await img.decode().catch(() => {});
         W = img.naturalWidth; H = img.naturalHeight;
       }
-      const fitS = ([, , bw, bh]) => Math.min((bw - 48) / W, (bh - 48) / H);
+      // 放大到中央时给公式卡片留一条栏：宽图栏在图下方，其余在图右侧。图和栏的位置都在这里一次算好
+      const RAIL = W / H >= 1.9 ? 'bottom' : 'right', RB = 230, RW = 440, PAD = 24;
+      const fitS = ([, , bw, bh], mode) => mode === 'focus'
+        ? (RAIL === 'bottom' ? Math.min((bw - 2 * PAD) / W, (bh - 2 * PAD - RB) / H) : Math.min((bw - 2 * PAD - RW) / W, (bh - 2 * PAD) / H))
+        : Math.min((bw - 48) / W, (bh - 48) / H);
+      const origin = (mode, s) => {
+        const [, , bw, bh] = BOX[mode];
+        if (mode !== 'focus') return [(bw - W * s) / 2, (bh - H * s) / 2];
+        return RAIL === 'bottom' ? [(bw - W * s) / 2, PAD] : [PAD + (bw - 2 * PAD - RW - W * s) / 2, (bh - H * s) / 2];
+      };
       sizeTo = mode => {
-        const [x, y, bw, bh] = BOX[mode], s = fitS(BOX[mode]);
+        const [x, y, bw, bh] = BOX[mode], s = fitS(BOX[mode], mode), [lx, ly] = origin(mode, s);
         Object.assign(figBox.style, { left: x + 'px', top: y + 'px', width: bw + 'px', height: bh + 'px' });
-        Object.assign(wrap.style, { width: W * s + 'px', height: H * s + 'px' });
+        Object.assign(wrap.style, { width: W * s + 'px', height: H * s + 'px', left: lx + 'px', top: ly + 'px' });
         figBox.dataset.mode = mode;
       };
       sizeTo('slot');
@@ -52,9 +61,22 @@ export default {
       const ly = LY[page.fig];
       const part = name => ly?.parts?.[name] ? 'items/' + ly.parts[name].file : null;
       // 线宽、卡片字号按「放大到中央」时的比例换算（动画主要在那时看）
-      const sf = fitS(BOX.focus);
+      const sf = fitS(BOX.focus, 'focus'), [fx, fy] = origin('focus', sf);
       const spare = { y: ((BOX.focus[3] - 24) / sf - H) / 2, x: ((BOX.focus[2] - 24) / sf - W) / 2 };   // 放大后图四周的空白（原图像素）
-      if (fig) anim = fig.build({ svg: ov, img, W, H, scale: sf, cal: C, K, part, spare });
+      // 卡片栏（原图像素坐标）：每张卡建出来时 take() 领一个格子，at(i) 按领到的总数均分栏位
+      const [bw, bh] = BOX.focus.slice(2);
+      const railBox = RAIL === 'bottom'
+        ? { x: PAD, y: fy + H * sf + 16, w: bw - 2 * PAD, h: bh - PAD - (fy + H * sf + 16) }
+        : { x: bw - PAD - RW, y: PAD, w: RW, h: bh - 2 * PAD };
+      let taken = 0;
+      const rail = { take: () => taken++, at(i) {
+        const n = Math.max(taken, RAIL === 'bottom' ? 3 : 3), gap = 14;
+        const r = RAIL === 'bottom'
+          ? { x: railBox.x + i * (railBox.w + gap) / n, y: railBox.y, w: (railBox.w + gap) / n - gap, h: railBox.h }
+          : { x: railBox.x, y: railBox.y + i * (railBox.h + gap) / n, w: railBox.w, h: (railBox.h + gap) / n - gap };
+        return { x: (r.x - fx) / sf, y: (r.y - fy) / sf, w: r.w / sf, h: r.h / sf };
+      } };
+      if (fig) anim = fig.build({ svg: ov, img, W, H, scale: sf, cal: C, K, part, spare, rail });
       // 动起来：原图换成「部件已移走」的底图，部件由动画层接管（起点与原图逐像素一致）
       if (anim) anim.toBase = on => { if (img && ly) img.src = 'items/' + (on ? ly.base : ly.img); };
     } else figBox.style.display = 'none';

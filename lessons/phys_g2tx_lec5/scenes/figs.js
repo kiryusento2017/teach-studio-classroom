@@ -56,7 +56,7 @@ export const FIGS = {
   // ─────────────── 例 1：x = 2cos(πt/2) cm，ω = π/2 rad/s，T = 4 s ───────────────
   // vmax = ωA = π cm/s；amax = ω²A = π²/2 cm/s²
   ex1: { build(ctx) {
-    const c = ctx.cal.ex1, K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const c = ctx.cal.ex1, K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const f = t => 2 * Math.cos(PI * t / 2);
     const sp = sprites(ctx, ['curve']), V = vecLayer(ctx);
     const ink = k.curve(V.g, { color: '#151515', stroke: 7 }), cv = k.curve(V.g, { color: K.accent, stroke: 7 });
@@ -95,7 +95,7 @@ export const FIGS = {
 
   // ─────────────── 例 1 变式 1：x = −10sin(2.5πt) cm（向上为正），T = 0.8 s；vmax = ωA = 25π cm/s ───────────────
   toy: { build(ctx) {
-    const c = ctx.cal.toy, K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const c = ctx.cal.toy, K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const f = t => -10 * Math.sin(2 * PI * t / 0.8);
     const sp = sprites(ctx, ['block', 'spring', 'curve']), V = vecLayer(ctx);
     const spr = k.spring(V.g, { n: 9, amp: 11, stroke: 2.4 });
@@ -124,7 +124,7 @@ export const FIGS = {
 
   // ─────────────── 例 1 变式 2：挂上 c，从原位置释放。释放瞬间合力 = m_c g（原来弹力已平衡 m_b g）───────────────
   abc: { build(ctx) {
-    const K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const sp = sprites(ctx, ['spring', 'b', 'rod', 'c']), V = vecLayer(ctx);
     const lbl = sprites(ctx, ['lb', 'lc']);
     const lines = el('g', {}, V.g);
@@ -157,7 +157,7 @@ export const FIGS = {
   // ─────────────── 例 2：y(x,t) = 4sin(πx/4 + πt/2) cm，沿 −x 传，λ = 8 m，T = 4 s，v = 2 m/s ───────────────
   // Q（x = 8）：y = 4sin(0.5πt)；P（x = 4）：y = −4sin(0.5πt)
   ex2: { build(ctx) {
-    const a = ctx.cal.ex2a, b = ctx.cal.ex2b, K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const a = ctx.cal.ex2a, b = ctx.cal.ex2b, K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const sp = sprites(ctx, ['wave', 'P', 'Q', 'curveB']), V = vecLayer(ctx);
     const y = (x, tt) => 4 * Math.sin(PI * x / 4 + PI * tt / 2);
     const wave = k.curve(V.g, { color: '#C64886', stroke: 5 });
@@ -190,7 +190,7 @@ export const FIGS = {
   // ─────────────── 例 2 变式 1：t = 0.1 s 的波形 y = −2sin(πx/2)，沿 −x 传，λ = 4 m，T = 0.8 s，v = 5 m/s ───────────────
   // y(x,t) = −2sin[π(x + 5(t − 0.1))/2]；P 在 x = 2.5 m：y_P = 2sin(2.5πt) cm
   w1: { build(ctx) {
-    const a = ctx.cal.w1a, b = ctx.cal.w1b, K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const a = ctx.cal.w1a, b = ctx.cal.w1b, K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const sp = sprites(ctx, ['wave', 'P', 'curveB']), V = vecLayer(ctx);
     const y = (x, tt) => -2 * Math.sin(PI * (x + 5 * (tt - 0.1)) / 2);
     const wave = k.curve(V.g, { color: '#151515', stroke: 5 });
@@ -220,7 +220,7 @@ export const FIGS = {
   // ─────────────── 例 2 变式 2：t = 0.5 s 的波形 y = 10sin(2πx/80)，沿 +x 传，λ = 80 cm，T = 1.2 s ───────────────
   // M 在 x = λ/12 ≈ 6.7 cm：y_M = 10sin(5πt/3)；N 在 x = 2λ/3：t = 1.4 s 时 y = −5 cm，向 −y
   w2: { build(ctx) {
-    const a = ctx.cal.w2a, b = ctx.cal.w2b, K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const a = ctx.cal.w2a, b = ctx.cal.w2b, K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const sp = sprites(ctx, ['wave', 'M', 'N', 'curveB']), V = vecLayer(ctx);
     const v0 = 80 / 1.2, y = (x, tt) => 10 * Math.sin(2 * PI * (x - v0 * (tt - 0.5)) / 80);
     const wave = k.curve(V.g, { color: '#C64886', stroke: 5 });
@@ -230,7 +230,7 @@ export const FIGS = {
     const head = k.card(V.g, K.ink2), card = k.card(V.g), cM = k.card(V.g, K.blue, 400);
     const fullB = path(b, fB, 0, 1.2);
     const xM = 80 / 12, xN = 160 / 3;
-    const EV = [[0.9, '<b>T/4 内路程最小</b>：关于最大位移对称<br>' + tex('s=2A(1-\\cos45^\\circ)=(20-10\\sqrt2)\\,\\text{cm}'), 'M'],
+    const EV = [[0.9, '<b>T/4 内路程最小</b>关于最大位移对称<br>' + tex('s=2A(1-\\cos45^\\circ)=(20-10\\sqrt2)\\,\\text{cm}'), 'M'],
       [1.4, '<b>t = 1.4 s</b>　' + tex('y_N=-5\\,\\text{cm}') + '，向 −y 运动<br>→ 选项 C 错', 'N']];
     return { frame(t) {
       const { m, tau, on } = frameOf(t);
@@ -250,7 +250,7 @@ export const FIGS = {
 
   // ─────────────── 例 3：力传感器下的单摆，T = 1.6 s；最高点 F_min = mg cosθ₀，最低点 F_max = mg(3 − 2cosθ₀) ───────────────
   ex3: { build(ctx) {
-    const c = ctx.cal.ex3, K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const c = ctx.cal.ex3, K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const sp = sprites(ctx, ['pend', 'curve']), V = vecLayer(ctx);
     const fF = tt => -Math.cos(2 * PI * (tt - 0.1) / 0.8);
     const cv = k.curve(V.g, { color: '#151515', stroke: 5 });
@@ -279,7 +279,7 @@ export const FIGS = {
 
   // ─────────────── 例 3 变式 1：甲 x = 2sin(πt/2)（T = 4 s），乙 x = sin(πt/4)（T = 8 s）→ L甲 : L乙 = 1 : 4 ───────────────
   twin: { build(ctx) {
-    const A = ctx.cal.twinA, B = ctx.cal.twinB, K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const A = ctx.cal.twinA, B = ctx.cal.twinB, K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const sp = sprites(ctx, ['curveA', 'curveB']), V = vecLayer(ctx);
     const fa = tt => 2 * Math.sin(PI * tt / 2), fb = tt => Math.sin(PI * tt / 4);
     const ca = k.curve(V.g, { color: '#151515', stroke: 6 }), cb = k.curve(V.g, { color: '#151515', stroke: 6 });
@@ -309,7 +309,7 @@ export const FIGS = {
   // ─────────────── 例 3 变式 2：碰钉单摆 + 频闪；T₁/4 = 3Δt，T₂/4 = 2Δt → L₂ = 4L/9，OP = 5L/9 ───────────────
   // 短摆长按题目结论取 4L/9（书上示意图画得略短），这样频闪恰好落在 2 个间隔上
   peg: { build(ctx) {
-    const K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const veil = el('rect', { x: 0, y: 0, width: ctx.W, height: ctx.H, fill: '#fff', opacity: 0 }, ctx.svg);
     const V = vecLayer(ctx);
     const O = [485, 35], Pg = [485, 418], L1 = 633, L2 = 4 / 9 * L1;
@@ -339,14 +339,14 @@ export const FIGS = {
       const [hx, hy] = corner(ctx, 'right', 560);
       head.set(m >= 1 && u >= span - 0.01, null, null, hx, hy, tex('\\tfrac{T_1}{4}=3\\Delta t,\\;\\tfrac{T_2}{4}=2\\Delta t\\Rightarrow\\tfrac{T_2}{T_1}=\\tfrac23') + '<br>' +
         tex('T\\propto\\sqrt L\\Rightarrow L_2=\\tfrac49L,\\;OP=\\tfrac59L') + '　→ 选项 C');
-      info.set(m >= 1 && u < span - 0.01, null, null, hx, hy, u < T1 / 4 ? '<b>长摆 L</b>：最高点 → 最低点<br>频闪拍下 3 个间隔' : '<b>碰到钉子 P，摆长变短</b><br>最低点 → 最高点：2 个间隔');
+      info.set(m >= 1 && u < span - 0.01, null, null, hx, hy, u < T1 / 4 ? '<b>长摆 L</b>最高点 → 最低点<br>频闪拍下 3 个间隔' : '<b>碰到钉子 P，摆长变短</b><br>最低点 → 最高点：2 个间隔');
     } };
   } },
 
   // ─────────────── 例 4：平板左右振动驱动三根杆。稳定后频率都等于驱动频率 ───────────────
   // A 杆短、固有频率高（驱动 < 固有）：同相小幅；B 共振：振幅最大，相位落后 90°；C 杆长、固有频率低（驱动 > 固有）：反相小幅
   rods: { build(ctx) {
-    const K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const sp = sprites(ctx, ['plate', 'A', 'B', 'C']), V = vecLayer(ctx);
     const lbl = sprites(ctx, ['lA', 'lB', 'lC']);
     const plate = k.rod(V.g, 5);
@@ -373,13 +373,13 @@ export const FIGS = {
       });
       const [hx, hy] = corner(ctx, 'right', 560);
       head.set(m >= 1 && tau > 1, null, null, hx, hy, '稳定后三个球都按 <b>驱动力的频率</b> 振动<br>' + tex('f_A=f_B=f_C=f_{\\text{驱}}') + '　→ 选项 A 对');
-      cB.set(m >= 1 && tau > 3.5, 678, 225, 120, 300, '<b>B 振幅最大</b>：' + tex('f_{\\text{驱}}\\approx f_{B\\text{固}}') + '<br>C 杆最长，固有频率最低<br>再增大 ' + tex('f_{\\text{驱}}') + '，离它更远，C 振幅变小<br>→ 选项 D 错');
+      cB.set(m >= 1 && tau > 3.5, 678, 225, 120, 300, '<b>B 振幅最大</b>' + tex('f_{\\text{驱}}\\approx f_{B\\text{固}}') + '<br>C 杆最长，固有频率最低<br>再增大 ' + tex('f_{\\text{驱}}') + '，离它更远，C 振幅变小<br>→ 选项 D 错');
     } };
   } },
 
   // ─────────────── 例 4 变式 1（原题无图）：浮漂从平衡位置向上开始振动，y = A sin(2πt/T) ───────────────
   float: { noImage: true, w: 1000, h: 560, note: '示意图（原题无图）', build(ctx) {
-    const K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px, g = ctx.svg;
+    const K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px, g = ctx.svg;
     const sea = el('path', { fill: '#D7ECF7', stroke: '#151515', 'stroke-width': px(2.5) }, g);
     const fl = el('g', {}, g);
     el('rect', { x: -24, y: -64, width: 48, height: 84, rx: 22, fill: '#fff', stroke: '#151515', 'stroke-width': px(3) }, fl);
@@ -416,7 +416,7 @@ export const FIGS = {
 
   // ─────────────── 例 4 变式 2：T = 2t₀，L = gt₀²/π²，f₀ = 1/(2t₀)，m = (F_max + 2F_min)/(3g) ───────────────
   fres: { build(ctx) {
-    const c = ctx.cal.fres, K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const c = ctx.cal.fres, K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const sp = sprites(ctx, ['pend', 'curve']), V = vecLayer(ctx);
     const fF = tt => -Math.cos(2 * PI * tt);
     const cv = k.curve(V.g, { color: '#151515', stroke: 5 });
@@ -445,14 +445,14 @@ export const FIGS = {
 
   // ─────────────── 真题 3：v-t 图，T = 0.6π s；速度为零 = 最高点；g = 4π²l/T² ───────────────
   real: { build(ctx) {
-    const c = ctx.cal.real, K = ctx.K, k = kit(ctx.svg, ctx.scale, K), px = k.px;
+    const c = ctx.cal.real, K = ctx.K, k = kit(ctx.svg, ctx.scale, K, ctx.rail), px = k.px;
     const sp = sprites(ctx, ['curve']), V = vecLayer(ctx);
     const fv = tt => Math.sin(2 * PI * tt / (0.6 * PI));
     const cv = k.curve(V.g, { color: '#C64886', stroke: 5 });
     const zs = el('g', {}, V.g);
     const head = k.card(V.g, K.ink2, 660), card = k.card(V.g);
     const full = path(c, fv, 0, 1.2 * PI);
-    const EV = [[0.3 * PI, '<b>v = 0</b>：摆球在一侧最高点'], [0.6 * PI, '<b>又过半个周期，另一侧最高点</b><br>一个完整周期 ' + tex('T=0.6\\pi\\,\\text{s}')]];
+    const EV = [[0.3 * PI, '<b>v = 0</b>摆球在一侧最高点'], [0.6 * PI, '<b>又过半个周期，另一侧最高点</b><br>一个完整周期 ' + tex('T=0.6\\pi\\,\\text{s}')]];
     return { frame(t) {
       const { m, tau, on } = frameOf(t);
       sp.set(on, m); V.set(on, m);
