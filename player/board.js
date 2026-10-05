@@ -16,6 +16,7 @@ export function board({ root, content, title = '' }) {
   stage.className = 'bd-stage'; root.appendChild(stage);
   const cv = document.createElement('canvas'); stage.appendChild(cv);
   const ctx = cv.getContext('2d');
+  const mathLayer = document.createElement('div'); mathLayer.className = 'bd-math'; stage.appendChild(mathLayer);   // 公式层：KaTeX 排好的文字贴在画布上面
   const ui = document.createElement('div'); ui.className = 'bd-ui'; stage.appendChild(ui);
   let scale = 1, dpr = 1, ox = 0, oy = 0, vw = W, vh = H;
   function fit() {
@@ -42,6 +43,32 @@ export function board({ root, content, title = '' }) {
   const eraBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 4l5 5-9 9H6l-3-3 12-11z M10 18h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>板擦</span>'); eraBtn.title = '板擦：点一下，下一笔划过哪里就擦哪里';
   const menu = div('bd-menu off', ui);
   const toast = div('bd-toast', ui);
+  // 文字里 $…$ 之间是公式（LaTeX），用 KaTeX 排；其余照原样
+  const UIFONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const texCache = new Map();
+  function texHTML(str) {
+    if (texCache.has(str)) return texCache.get(str);
+    const k = window.katex;
+    const html = String(str).split(/(\$[^$]+\$)/).map(seg => seg.length > 2 && seg[0] === '$' && seg.at(-1) === '$'
+      ? (k ? k.renderToString(seg.slice(1, -1), { throwOnError: false }) : esc(seg.slice(1, -1))) : esc(seg)).join('');
+    texCache.set(str, html); return html;
+  }
+  // 内容在 render 里调用：位置、缩放、透明度都从 ctx 当前的变换里读，和画布上的东西对齐
+  let texUsed = new Map();
+  const texEls = new Map();
+  function tex(c, str, x, y, { size = 22, color = '#5E4A47', weight = 500, align = 'left', alpha = 1, font } = {}) {
+    const a = c.globalAlpha * alpha; if (a <= 0.01) return;
+    const m = c.getTransform(), px = (m.a * x + m.c * y + m.e) / dpr, py = (m.b * x + m.d * y + m.f) / dpr, sc = m.a / dpr;
+    let n = 0, key; do key = str + '\u0000' + n++; while (texUsed.has(key));
+    let el = texEls.get(key);
+    if (!el) { el = document.createElement('div'); el.className = 'bd-tex'; el.innerHTML = texHTML(str); mathLayer.appendChild(el); texEls.set(key, el); }
+    const ax = align === 'center' ? -50 : align === 'right' ? -100 : 0;
+    const st = `${px.toFixed(1)}|${py.toFixed(1)}|${sc.toFixed(4)}|${size}|${color}|${weight}|${ax}|${a.toFixed(3)}|${font}`;
+    if (el._st !== st) { el._st = st; el.style.cssText = `font:${weight} ${size}px ${font ?? UIFONT};color:${color};opacity:${a};transform:translate(${px}px,${py}px) scale(${sc}) translate(${ax}%,-0.92em)`; }
+    texUsed.set(key, el);
+  }
+  function texSweep() { for (const [k, el] of texEls) if (!texUsed.has(k)) { el.remove(); texEls.delete(k); } texUsed = new Map(); }
   function div(cls, parent, html = '') { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; parent.appendChild(d); return d; }
 
   // ── 时间与步骤 ──
@@ -63,7 +90,7 @@ export function board({ root, content, title = '' }) {
   function refreshUI() {
     chip.innerHTML = `<b>${title}</b>　${acts[a].name}`;
     const st = cur();
-    note.innerHTML = st ? `<small>第 ${a + 1} 幕 · 第 ${s + 1} 步</small><b>${st.hint}</b>${st.note ? `<p>${st.note}</p>` : ''}<i>忘了就按翻页笔「下一步」，黑板替你做</i>` : '<b>这一段讲完了</b>';
+    note.innerHTML = st ? `<small>第 ${a + 1} 幕 · 第 ${s + 1} 步</small><b>${texHTML(st.hint)}</b>${st.note ? `<p>${texHTML(st.note)}</p>` : ''}<i>忘了就按翻页笔「下一步」，黑板替你做</i>` : '<b>这一段讲完了</b>';
     note.classList.toggle('on', practice);
   }
   refreshUI();
@@ -105,46 +132,41 @@ export function board({ root, content, title = '' }) {
   // ── 翻页笔「下一步」：黑板替老师做当前这一步 ──
   // ── 板书区（黑板右侧一栏）：动画演示完，老师点一下，结论才一字一字写出来 ──
   const NX = content.notesX ?? 1450, NW = 1880 - NX, NFONT = '"Kaiti SC","STKaiti","KaiTi","楷体",serif';
-  let notes = [];                                              // { T, text, n }
+  let notes = [];                                              // { T, text, n, el }
+  const notesEl = document.createElement('div'); notesEl.className = 'bd-notes'; notesEl.style.width = NW + 'px'; notesEl.style.fontFamily = NFONT; mathLayer.appendChild(notesEl);
   function writeNote() {
     const st = cur(); if (!st || st.kind !== 'write') return;
     notes.push({ T, text: st.write, n: notes.length + 1 });
     lastAction = T; done(st.id);
   }
-  function wrapLines(text, width, font) {
-    ctx.save(); ctx.font = font; const out = []; let line = '';
-    for (const ch of [...text]) { if (ch === '\n') { out.push(line); line = ''; continue; }
-      if (ctx.measureText(line + ch).width > width && line && !'，。；：、）」”！？》'.includes(ch)) { out.push(line); line = ch; } else line += ch; }   // 句末标点不放行首
-    if (line) out.push(line); ctx.restore(); return out;
-  }
   function drawNotes() {
     ctx.save();
     ctx.strokeStyle = 'rgba(184,29,44,.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(NX - 24, 70); ctx.lineTo(NX - 24, 1030); ctx.stroke();
     ctx.font = `600 22px ${NFONT}`; ctx.fillStyle = 'rgba(151,129,124,.9)'; ctx.fillText('板书', NX, 100);
-    // 先量一遍总高度：写满了就整体等比缩小，保证板书全部留在屏幕里
-    const layout = sc => { let h = 0; const out = [];
-      for (const nt of notes) { if (nt.T > T) continue;
-        const size = 28 * sc, font = `600 ${size}px ${NFONT}`;
+    // 板书排在公式层里（汉字楷体，公式 KaTeX）：一个字一个字（一个公式算几个字）地写出来；写满了整体等比缩小
+    notesEl.style.transform = `translate(${ox + NX * scale}px,${oy + 122 * scale}px) scale(${scale})`;
+    for (const nt of notes) {
+      if (!nt.el) {
         const head = String.fromCharCode(0x2460 + nt.n - 1) + ' ';
-        const lines = wrapLines(head + nt.text, NW, font);
-        out.push({ nt, size, font, lines }); h += lines.length * size * 1.42 + 12 * sc; }
-      return { out, h }; };
-    let L = layout(1); const avail = 1000 - 150 - 60;
-    if (L.h > avail) L = layout(Math.max(0.62, avail / L.h));
-    let y = 150;
-    for (const { nt, size, font, lines } of L.out) {
-      const total = lines.reduce((p, q) => p + [...q].length, 0), shown = Math.min(total, Math.floor((T - nt.T) / 0.055));
-      let left = shown;
-      ctx.font = font; ctx.fillStyle = '#2E1519';
-      for (const ln of lines) {
-        const chars = [...ln], k = Math.max(0, Math.min(chars.length, left)); left -= chars.length;
-        const str = chars.slice(0, k).join('');
-        ctx.fillText(str, NX, y);
-        if (k > 0 && k < chars.length) { const w = ctx.measureText(str).width; ctx.fillStyle = 'rgba(184,29,44,.8)'; ctx.beginPath(); ctx.arc(NX + w + 6, y - size * 0.35, 4, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#2E1519'; }
-        y += size * 1.42;
+        const toks = [head, ...String(nt.text).split(/(\$[^$]+\$)/).flatMap(seg => seg.length > 2 && seg[0] === '$' && seg.at(-1) === '$' ? [seg] : [...seg])];
+        nt.el = document.createElement('div'); nt.el.className = 'bd-note-line';
+        nt.el.innerHTML = toks.map(t => `<span>${texHTML(t)}</span>`).join('');
+        nt.spans = [...nt.el.children]; nt.cost = toks.map(t => t[0] === '$' ? Math.ceil(t.length / 4) : 1); nt.shown = -1;
       }
-      y += 12;
+      const vis = nt.T <= T;
+      if (vis && nt.el.parentNode !== notesEl) notesEl.appendChild(nt.el);
+      if (!vis && nt.el.parentNode) { nt.el.remove(); nt.shown = -1; }
+      if (!vis) continue;
+      let budget = Math.floor((T - nt.T) / 0.055), k = 0;
+      while (k < nt.spans.length && budget >= nt.cost[k]) { budget -= nt.cost[k]; k++; }
+      if (k !== nt.shown) { nt.spans.forEach((sp, i) => sp.style.visibility = i < k ? 'visible' : 'hidden'); nt.shown = k; }
     }
+    for (const el of [...notesEl.children]) if (!notes.some(nt => nt.el === el)) el.remove();
+    const avail = 1000 - 150 - 60;
+    notesEl.style.fontSize = '28px';
+    const h1 = notesEl.offsetHeight;
+    if (h1 > avail) notesEl.style.fontSize = (28 * Math.max(0.62, avail / h1)).toFixed(2) + 'px';
+    let y = 122 + notesEl.offsetHeight + 40;
     // 下一行要写的位置：一支淡淡的笔在等老师点
     const st = cur();
     if (st && st.kind === 'write') {
@@ -273,7 +295,7 @@ export function board({ root, content, title = '' }) {
   }
 
   // ── 主循环 ──
-  const api = { done, say, setHold: v => { hold = v; }, get held() { return hold; }, view: () => ({ ox, oy, scale }), get stepId() { return cur()?.id; }, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
+  const api = { done, say, tex, texHTML, setHold: v => { hold = v; }, get held() { return hold; }, view: () => ({ ox, oy, scale }), get stepId() { return cur()?.id; }, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
   content.attach?.(api);
   let last = performance.now();
   function frame(now) {
@@ -297,7 +319,7 @@ export function board({ root, content, title = '' }) {
     ctx.fillStyle = content.dot ?? 'rgba(184,29,44,.07)';
     for (let x = 40 - Math.ceil((40 - vx) / 48) * 48; x < vx + vW; x += 48) for (let y = 40 - Math.ceil((40 - vy) / 48) * 48; y < vy + vH; y += 48) ctx.fillRect(x, y, 2, 2);
     content.render(ctx, T, { hint: !rew && !wipe && cur() && T - lastAction > 6 ? (T - lastAction - 6) : 0, a, s, rewinding: !!rew });
-    drawNotes(); drawInk(); drawFx(dt);
+    drawNotes(); texSweep(); drawInk(); drawFx(dt);
     requestAnimationFrame(frame);
   }
   function drawInk() {                                        // 手指划过的粉笔痕（识别后由内容决定变成什么；没识别的自己淡掉）

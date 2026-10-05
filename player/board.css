@@ -6,6 +6,14 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
 .bd-ui { position:absolute; inset:0; pointer-events:none; font-family:var(--sans); }
 .bd-ui > * { pointer-events:auto; }
 
+/* 公式层：KaTeX 排好的文字贴在画布上面，不挡手指 */
+.bd-math { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.bd-tex { position:absolute; left:0; top:0; transform-origin:0 0; white-space:nowrap; line-height:1.2; }
+.bd-tex .katex, .bd-notes .katex { font-size:1.08em; }
+.bd-notes { position:absolute; left:0; top:0; transform-origin:0 0; color:#2E1519; font-weight:600; line-height:1.42; }
+.bd-note-line { margin-bottom:0.43em; }
+.bd-note .katex { font-size:1em; }
+
 /* 左上角：目录按钮 + 课名 */
 .bd-bar { position:absolute; left:calc(18px * var(--s)); top:calc(16px * var(--s)); display:flex; align-items:center; gap:14px;
   transform:scale(var(--s)); transform-origin:0 0; }

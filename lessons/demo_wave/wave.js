@@ -304,7 +304,7 @@ export function waveBoard() {
   }
   function text(ctx, s, x, y, { size = 30, color = C.ink2, weight = 500, align = 'left', alpha = 1 } = {}) {
     if (alpha <= 0.01) return;
-    ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = color; ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.fillText(s, x, y); ctx.restore();
+    api.tex(ctx, s, x, y, { size, color, weight, align, alpha, font: FONT });     // 交给引擎的公式层：$…$ 里是 LaTeX
   }
   function zig(ctx, x0, y0, x1, y1) {
     const L = Math.hypot(x1 - x0, y1 - y0); if (L < 2) return;
@@ -395,8 +395,8 @@ export function waveBoard() {
     ctx.fillStyle = 'rgba(232,240,246,.9)'; ctx.fillRect(SX0 - 10, 330, SB - SX0 + 10, 460);
     ctx.fillStyle = 'rgba(191,219,236,.75)'; ctx.fillRect(SB, 330, SX1 - SB, 460);
     ctx.strokeStyle = '#6E9BB8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(SB, 320); ctx.lineTo(SB, 800); ctx.stroke();
-    text(ctx, '空气', SX0 + 6, 372, { size: 30, color: C.ink, weight: 700 }); text(ctx, '约 340 m/s', SX0 + 80, 372, { size: 24, color: C.ink2 });
-    text(ctx, '水', SB + 20, 372, { size: 30, color: '#1E4E6E', weight: 700 }); text(ctx, '约 1500 m/s', SB + 60, 372, { size: 24, color: '#1E4E6E' });
+    text(ctx, '空气', SX0 + 6, 372, { size: 30, color: C.ink, weight: 700 }); text(ctx, '约 $340\\,\\mathrm{m/s}$', SX0 + 80, 372, { size: 24, color: C.ink2 });
+    text(ctx, '水', SB + 20, 372, { size: 30, color: '#1E4E6E', weight: 700 }); text(ctx, '约 $1500\\,\\mathrm{m/s}$', SB + 60, 372, { size: 24, color: '#1E4E6E' });
     text(ctx, '（演示时按比例放慢）', SX1 - 10, 372, { size: 20, color: C.ink3, align: 'right' });
     ctx.fillStyle = '#5E4A47'; ctx.beginPath(); ctx.moveTo(60, SYC - 22); ctx.lineTo(84, SYC - 22); ctx.lineTo(122, SYC - 56); ctx.lineTo(122, SYC + 56); ctx.lineTo(84, SYC + 22); ctx.lineTo(60, SYC + 22); ctx.closePath(); ctx.fill();
     const on = last('spk', T);
@@ -406,19 +406,19 @@ export function waveBoard() {
     if (on) text(ctx, '红线是图像：表示质点偏离平衡位置的位移，不是声音的样子', (SX0 + SX1) / 2, 770, { size: 22, color: C.ink3, align: 'center' });
     const crest = (xa, xb) => { const c = []; let p2 = soundY(xa - 2, T), p1 = soundY(xa, T); for (let x = xa + 2; x < xb; x += 2) { const y = soundY(x, T); if (p1 > p2 && p1 >= y && p1 > SA * 0.6) c.push(x - 2); p2 = p1; p1 = y; } return c; };
     const lam = (c, col, lab) => { if (c.length < 2) return; const [p, q] = c.slice(-2), y = SYC - SA - 26; arrow(ctx, p, y, q, y, col, 3, 12); arrow(ctx, q, y, p, y, col, 3, 12); text(ctx, lab, (p + q) / 2, y - 12, { size: 26, color: col, weight: 700, align: 'center' }); };
-    lam(crest(SX0 + 40, SB - 10), C.ink, 'λ空气'); lam(crest(SB + 10, SX1 - 10), '#1E4E6E', 'λ水');
+    lam(crest(SX0 + 40, SB - 10), C.ink, '$\\lambda_{\\text{空气}}$'); lam(crest(SB + 10, SX1 - 10), '#1E4E6E', '$\\lambda_{\\text{水}}$');
     for (const pr of ev.filter(e => e.type === 'probe' && e.t <= T)) {
       const y = SYC - soundY(pr.x, T), f = soundF(pr.x, T), g = sp(T - pr.t, 0.4);
       drawSphere(ctx, pr.x, y, 13, '#F2B84B', '#8A5A12', g);
       card(ctx, pr.x - 110, 640, 220, 70, g);
-      text(ctx, f ? `每秒振 ${f.toFixed(1)} 次` : '还没振起来', pr.x, 686, { size: 26, color: C.ink, weight: 700, align: 'center', alpha: g });
+      text(ctx, f ? `每秒振 $${f.toFixed(1)}$ 次` : '还没振起来', pr.x, 686, { size: 26, color: C.ink, weight: 700, align: 'center', alpha: g });
       ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(194,124,14,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pr.x, y + 14); ctx.lineTo(pr.x, 640); ctx.stroke(); ctx.setLineDash([]);
     }
     if (on) {
       const ang = (snd.f - 1.0) / 1.3 * 2.4;
       ctx.fillStyle = '#fff'; ctx.strokeStyle = C.ink3; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(300, 900, 46, 0, 2 * PI); ctx.fill(); ctx.stroke();
       arrow(ctx, 300, 900, 300 + 36 * Math.sin(ang), 900 - 36 * Math.cos(ang), C.accent, 5, 14);
-      text(ctx, `音调　每秒 ${snd.f.toFixed(1)} 次`, 366, 910, { size: 26, color: C.ink, weight: 600 });
+      text(ctx, `音调　每秒 $${snd.f.toFixed(1)}$ 次`, 366, 910, { size: 26, color: C.ink, weight: 600 });
       text(ctx, '上下拖动旋钮换音调', 366, 944, { size: 20, color: C.ink3 });
     }
   }
@@ -435,7 +435,7 @@ export function waveBoard() {
           ctx.save(); ctx.globalAlpha *= g;
           text(ctx, lab, x0 + 24, 600, { size: 28, color: C.ink, weight: 700 });
           arrow(ctx, x0 + 40, 730, x0 + 570, 730, C.ink, 2.5, 14); arrow(ctx, x0 + 60, 840, x0 + 60, 610, C.ink, 2.5, 14);
-          text(ctx, axl, x0 + 574, 760, { size: 30, color: C.accent, weight: 700 }); text(ctx, 'y', x0 + 72, 622, { size: 26, color: C.ink });
+          text(ctx, `$${axl}$`, x0 + 574, 760, { size: 30, color: C.accent, weight: 700 }); text(ctx, '$y$', x0 + 72, 622, { size: 26, color: C.ink });
           ctx.strokeStyle = C.accent; ctx.lineWidth = 5; curvePath(ctx, x => 730 - 80 * Math.sin((x - x0 - 60) / 500 * 4 * PI), x0 + 60, x0 + 560); ctx.stroke();
           ctx.restore();
         }
@@ -446,7 +446,7 @@ export function waveBoard() {
       card(ctx, 70, GY1 - 110, XR - 70 + 60, 220, g);
       ctx.save(); ctx.globalAlpha *= g;
       text(ctx, '波形图', 96, GY1 - 74, { size: 30, color: C.ink, weight: 700 }); text(ctx, '同一时刻，所有点', 206, GY1 - 74, { size: 22, color: C.ink3 });
-      arrow(ctx, 90, GY1, XR + 50, GY1, C.ink, 2.5, 14); text(ctx, '位置 x', XR + 50, GY1 + 36, { size: 24, color: C.ink, align: 'right' });
+      arrow(ctx, 90, GY1, XR + 50, GY1, C.ink, 2.5, 14); text(ctx, '位置 $x$', XR + 50, GY1 + 36, { size: 24, color: C.ink, align: 'right' });
       ctx.strokeStyle = C.accent; ctx.lineWidth = 5; ctx.beginPath();
       for (let f = 0; f <= NB - 1; f += 0.25) { const [bx, by] = beadXY(f, sn.t), yg = GY1 - beadU(f, sn.t)[1] * GS, yy = by + (yg - by) * g; f ? ctx.lineTo(bx, yy) : ctx.moveTo(bx, yy); }
       ctx.stroke();
@@ -458,7 +458,7 @@ export function waveBoard() {
       card(ctx, 70, GY2 - 110, XR - 70 + 60, 220, g);
       ctx.save(); ctx.globalAlpha *= g;
       text(ctx, '振动图', 96, GY2 - 74, { size: 30, color: C.ink, weight: 700 }); text(ctx, '一个点（金色那个），所有时刻', 206, GY2 - 74, { size: 22, color: C.ink3 });
-      arrow(ctx, 90, GY2, XR + 50, GY2, C.ink, 2.5, 14); text(ctx, '时间 t', XR + 50, GY2 + 36, { size: 24, color: C.ink, align: 'right' });
+      arrow(ctx, 90, GY2, XR + 50, GY2, C.ink, 2.5, 14); text(ctx, '时间 $t$', XR + 50, GY2 + 36, { size: 24, color: C.ink, align: 'right' });
       const span = 8, x0 = 100, x1 = XR + 20, grow = Math.min(1, (T - vE.t) / 0.8);
       ctx.save(); ctx.beginPath(); ctx.rect(x0, GY2 - 110, x1 - x0, 220); ctx.clip();
       ctx.strokeStyle = C.gold; ctx.lineWidth = 5; ctx.beginPath();
@@ -486,7 +486,7 @@ export function waveBoard() {
       ctx.strokeStyle = isRow ? C.accent : '#8E6A4A'; ctx.lineWidth = isRow ? 4 : 2.5; ctx.beginPath();
       for (let f = 0; f <= NB - 1; f += 0.25) { const x = xOf(f), y = q.y - beadU(f, q.tn)[1] * q.sc; f ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
       ctx.stroke();
-      if (q.p >= 1) text(ctx, `${(q.tn - filmE(T).t).toFixed(2)}s`, XR + 22, q.y + 6, { size: 15, color: isRow ? C.accent : C.ink3 });
+      if (q.p >= 1) text(ctx, `$${(q.tn - filmE(T).t).toFixed(2)}\\,\\mathrm{s}$`, XR + 22, q.y + 6, { size: 15, color: isRow ? C.accent : C.ink3 });
       ctx.restore();
     }
     if (rowE) {                                                         // 选中的那一行
@@ -505,7 +505,7 @@ export function waveBoard() {
       const g = sp(T - rdE.t, 0.5), pts = [];
       for (const q of ph) { if (q.p < 1) continue; const i = rdE.i + V * (q.tn - rdE.tn) / GAP; if (i < 0 || i > NB - 1) continue; pts.push([xOf(i), q.y - beadU(i, q.tn)[1] * q.sc]); }
       ctx.save(); ctx.globalAlpha *= g; ctx.strokeStyle = '#2f9e5f'; ctx.lineWidth = 5; ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore();
-      text(ctx, '斜纹：每晚拍一张，波峰往右挪一点——越斜，波跑得越快（v = Δx / Δt）', 740, WY0 + NROW * RH - 4, { size: 22, color: '#2f9e5f', weight: 700, align: 'center', alpha: g });
+      text(ctx, '斜纹：每晚拍一张，波峰往右挪一点——越斜，波跑得越快（$v=\\Delta x/\\Delta t$）', 740, WY0 + NROW * RH - 4, { size: 22, color: '#2f9e5f', weight: 700, align: 'center', alpha: g });
     }
     // 底部两张图：左边振动图（金色那一列放平），右边波形图（红色那一行留下来）
     if (colE) {
@@ -514,7 +514,7 @@ export function waveBoard() {
       ctx.save(); ctx.globalAlpha *= g;
       text(ctx, '振动图（金色那一列放平）', PVB.x0, PVB.y - 50, { size: 20, color: C.gold, weight: 700 });
       ctx.strokeStyle = 'rgba(46,21,25,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(PVB.x0, PVB.y); ctx.lineTo(PVB.x1, PVB.y); ctx.stroke();
-      text(ctx, 't', PVB.x1 + 8, PVB.y + 8, { size: 20, color: C.ink });
+      text(ctx, '$t$', PVB.x1 + 8, PVB.y + 8, { size: 20, color: C.ink });
       const span = (NROW - 1) * DTW;
       ctx.strokeStyle = C.gold; ctx.lineWidth = 3.5; ctx.beginPath();
       for (let q = 0; q <= 200; q++) { const tt = T - DTW - span * (1 - q / 200), x = PVB.x0 + (PVB.x1 - PVB.x0) * q / 200, y = PVB.y - beadU(colE.i, tt)[1] * 0.4; q ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
@@ -528,7 +528,7 @@ export function waveBoard() {
       ctx.save(); ctx.globalAlpha *= g;
       text(ctx, '波形图（红色那一行留了下来）', PW.x0, PW.y - 50, { size: 20, color: C.accent, weight: 700 });
       ctx.strokeStyle = 'rgba(46,21,25,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(PW.x0, PW.y); ctx.lineTo(PW.x1, PW.y); ctx.stroke();
-      text(ctx, 'x', PW.x1 + 8, PW.y + 8, { size: 20, color: C.ink });
+      text(ctx, '$x$', PW.x1 + 8, PW.y + 8, { size: 20, color: C.ink });
       const shE = last('shift', T), sh = shE && shE.ok ? sp(T - shE.t, 0.4) * (PW.x1 - PW.x0) / (NB - 1) * 1.2 : 0;
       if (sh > 0) { ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(184,29,44,.45)'; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 0; i <= NB - 1; i += 0.25) { const x = wx(i) + sh; if (x > PW.x1) break; i ? ctx.lineTo(x, wy(i)) : ctx.moveTo(x, wy(i)); } ctx.stroke(); ctx.setLineDash([]); }
       ctx.strokeStyle = C.accent; ctx.lineWidth = 3.5; ctx.beginPath(); for (let i = 0; i <= NB - 1; i += 0.25) i ? ctx.lineTo(wx(i), wy(i)) : ctx.moveTo(wx(i), wy(i)); ctx.stroke();
@@ -597,20 +597,20 @@ export function waveBoard() {
     { name: '横波与纵波', steps: [
       { id: 'long', hint: '抓住红球，左右抖', note: '振动方向和传播方向在一条线上：纵波。', auto: (c, T) => shakeX(T) },
       { id: 'trans', hint: '再抓住红球，上下抖', note: '振动方向和传播方向垂直：横波。', auto: (c, T) => shakeY(T) },
-      Wr('w3', '横波：振动方向 ⊥ 传播方向；纵波：振动方向 ∥ 传播方向（声波是纵波）。'),
+      Wr('w3', '横波：振动方向 $\\perp$ 传播方向；纵波：振动方向 $\\parallel$ 传播方向（声波是纵波）。'),
     ] },
     { name: '波速、频率、波长', steps: [
       { id: 'speaker', hint: '点左边的喇叭，让它发声', note: '「声音从空气传进水里，会发生什么？」红线是图像，不是声音的样子。', auto: () => tapAt(95, SYC) },
       { id: 'probes', hint: '在空气里点一处，再在水里点一处', note: '两处各显示「每秒振几次」——一样多。', auto: () => [...tapAt(420, SYC), ...tapAt(1050, SYC).map(q => ({ ...q, at: q.at + 0.6 }))] },
-      { id: 'knob', hint: '按住下面的旋钮往上拖，换个音调', note: '空气里的数先变，等新的声音传到水里，水里的数也变成一样——频率由喇叭决定。两边速度不变，λ 跟着变。', auto: () => path(q => [300, 900 - 120 * q], 0.8) },
-      Wr('w4', 'v = λf。波速由介质决定；频率由波源决定，进入新介质频率不变，波长随之改变。'),
+      { id: 'knob', hint: '按住下面的旋钮往上拖，换个音调', note: '空气里的数先变，等新的声音传到水里，水里的数也变成一样——频率由喇叭决定。两边速度不变，$\\lambda$ 跟着变。', auto: () => path(q => [300, 900 - 120 * q], 0.8) },
+      Wr('w4', '$v=\\lambda f$。波速由介质决定；频率由波源决定，进入新介质频率不变，波长随之改变。'),
     ] },
     { name: '波形图与振动图', steps: [
       { id: 'conflict', hint: '在黑板上点一下', note: '「这两张图，是一回事吗？」——先让学生说。', auto: () => tapAt(740, 640) },
       { id: 'snap', hint: '一笔圈住整根绳子（拍照）', note: '「咔」——这一瞬间所有点的位置。', auto: (c, T) => { const ry = ropeY(T); return path(q => [730 + 700 * Math.cos(2 * PI * q + PI), ry + 200 * Math.sin(2 * PI * q + PI)], 1.0); } },
-      Wr('w5', '波形图：同一时刻、所有质点；横轴是位置 x，读 λ、A。'),
+      Wr('w5', '波形图：同一时刻、所有质点；横轴是位置 $x$，读 $\\lambda$、$A$。'),
       { id: 'vg', hint: '在绳上某一点正下方，往下竖着划一笔', note: '跟住这一个点，记下它每一刻的位置。', auto: (c, T) => { const x = xOf(24), ry = ropeY(T); return path(q => [x, ry + 190 + 140 * q], 0.4); } },
-      Wr('w6', '振动图：一个质点、所有时刻；横轴是时间 t，读 T、A。'),
+      Wr('w6', '振动图：一个质点、所有时刻；横轴是时间 $t$，读 $T$、$A$。'),
     ] },
     { name: '两张图是同一个东西', steps: [
       { id: 'film', hint: '再圈一次绳子：开始连拍', note: '每隔一小会儿拍一张，照片从绳上落下来，一直往下流。按住画面不放可以定格。', auto: (c, T) => { const ry = ropeY(T); return path(q => [730 + 700 * Math.cos(2 * PI * q + PI), ry + 150 * Math.sin(2 * PI * q + PI)], 1.0); } },
@@ -621,7 +621,7 @@ export function waveBoard() {
           const q = photos(T).find(q => q.p > 3 && q.p < 4) ?? photos(T)[3]; let bi = 10, by = -1e9;
           for (let f = 6; f < 20; f += 0.1) { const u = beadU(f, q.tn)[1]; if (u > by) { by = u; bi = f; } }
           return [{ at: 0, type: 'down', x: xOf(bi), y: q.y - by * RS }, { at: 0.08, type: 'up', x: xOf(bi), y: q.y - by * RS }]; } },
-      Wr('w8', 'v = λ / T：λ 从波形图读，T 从振动图读。'),
+      Wr('w8', '$v=\\lambda/T$：$\\lambda$ 从波形图读，$T$ 从振动图读。'),
     ] },
     { name: '判断振动方向', steps: [
       { id: 'ask', hint: '在右下角的波形图上点一个点', note: '「这一点此刻往哪振？」——先让学生猜。', auto: () => tapAt(PW.x0 + (PW.x1 - PW.x0) * 0.42, PW.y) },
