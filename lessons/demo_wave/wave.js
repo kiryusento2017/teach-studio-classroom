@@ -313,7 +313,7 @@ export function waveBoard() {
     for (let k = 1; k <= n; k++) { const q = lead + (L - 2 * lead) * (k - 0.5) / n, s = k % 2 ? 5 : -5; ctx.lineTo(x0 + ux * q + nx * s, y0 + uy * q + ny * s); }
     ctx.lineTo(x1 - ux * lead, y1 - uy * lead); ctx.stroke();
   }
-  const card = (ctx, x, y, w, h, alpha = 1) => { if (alpha <= 0.01) return; ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.strokeStyle = C.tint; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.fill(); ctx.stroke(); ctx.restore(); };
+  const card = (ctx, x, y, w, h, alpha = 1) => { if (alpha <= 0.01) return; ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.strokeStyle = C.tint; ctx.lineWidth = 2; ctx.shadowColor = 'rgba(46,21,25,.08)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; ctx.beginPath(); ctx.roundRect(x, y, w, h, 20); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.stroke(); ctx.restore(); };   // 和例题同一种卡片材质
   function curvePath(ctx, f, x0, x1, step = 3) { ctx.beginPath(); for (let x = x0; x <= x1; x += step) { const y = f(x); x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } }
 
   function render(ctx, T, { hint, a }) {
@@ -371,7 +371,7 @@ export function waveBoard() {
       ctx.restore();
     }
     drawSphere(ctx, pts[0][0], pts[0][1], 22, '#E0485A', '#7A0E1A', Math.min(1, age * 4));
-    text(ctx, '波源', pts[0][0] - 18, Math.max(pts[0][1], ropeY(T)) + 66, { size: 24, color: C.accent, weight: 700, alpha: settle });
+    text(ctx, '波源', pts[0][0] - 18, Math.max(pts[0][1], ropeY(T)) + 66, { size: 24, color: C.accent, weight: 700, alpha: settle * (1 - k5) });
     // 当幕的小标注（结论都写在板书区）
     if (pE && a === 0) {
       const px = xOf(pE.i), g = sp(T - pE.t, 0.5), y0 = ropeY(T) - 200;
@@ -392,12 +392,12 @@ export function waveBoard() {
 
   // 声音从空气传入水中
   function drawSound(ctx, T) {
-    ctx.fillStyle = 'rgba(232,240,246,.9)'; ctx.fillRect(SX0 - 10, 330, SB - SX0 + 10, 460);
-    ctx.fillStyle = 'rgba(191,219,236,.75)'; ctx.fillRect(SB, 330, SX1 - SB, 460);
-    ctx.strokeStyle = '#6E9BB8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(SB, 320); ctx.lineTo(SB, 800); ctx.stroke();
-    text(ctx, '空气', SX0 + 6, 372, { size: 30, color: C.ink, weight: 700 }); text(ctx, '约 $340\\,\\mathrm{m/s}$', SX0 + 80, 372, { size: 24, color: C.ink2 });
-    text(ctx, '水', SB + 20, 372, { size: 30, color: '#1E4E6E', weight: 700 }); text(ctx, '约 $1500\\,\\mathrm{m/s}$', SB + 60, 372, { size: 24, color: '#1E4E6E' });
-    text(ctx, '（演示时按比例放慢）', SX1 - 10, 372, { size: 20, color: C.ink3, align: 'right' });
+    ctx.save(); ctx.beginPath(); ctx.roundRect(SX0 - 10, 330, SX1 - SX0 + 20, 460, 26); ctx.shadowColor = 'rgba(46,21,25,.08)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.clip();
+    ctx.fillStyle = 'rgba(214,232,244,.9)'; ctx.fillRect(SB, 330, SX1 - SB + 20, 460); ctx.restore();
+    ctx.strokeStyle = 'rgba(110,155,184,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(SB, 330); ctx.lineTo(SB, 790); ctx.stroke();
+    text(ctx, '空气', SX0 + 20, 380, { size: 32, color: C.ink, weight: 800 }); text(ctx, '约 $340\\,\\mathrm{m/s}$', SX0 + 96, 380, { size: 26, color: C.ink2 });
+    text(ctx, '水', SB + 24, 380, { size: 32, color: '#1E4E6E', weight: 800 }); text(ctx, '约 $1500\\,\\mathrm{m/s}$', SB + 68, 380, { size: 26, color: '#1E4E6E' });
+    text(ctx, '演示时按比例放慢', SX1 - 20, 380, { size: 22, color: C.ink3, align: 'right' });
     ctx.fillStyle = '#5E4A47'; ctx.beginPath(); ctx.moveTo(60, SYC - 22); ctx.lineTo(84, SYC - 22); ctx.lineTo(122, SYC - 56); ctx.lineTo(122, SYC + 56); ctx.lineTo(84, SYC + 22); ctx.lineTo(60, SYC + 22); ctx.closePath(); ctx.fill();
     const on = last('spk', T);
     if (on) for (let r = 0; r < 3; r++) { const ph = ((T - on.t) * snd.f + r / 3) % 1; ctx.strokeStyle = `rgba(184,29,44,${0.5 * (1 - ph)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(122, SYC, 20 + ph * 30, -0.6, 0.6); ctx.stroke(); }
@@ -416,10 +416,11 @@ export function waveBoard() {
     }
     if (on) {
       const ang = (snd.f - 1.0) / 1.3 * 2.4;
+      card(ctx, 230, 840, 470, 120);
       ctx.fillStyle = '#fff'; ctx.strokeStyle = C.ink3; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(300, 900, 46, 0, 2 * PI); ctx.fill(); ctx.stroke();
       arrow(ctx, 300, 900, 300 + 36 * Math.sin(ang), 900 - 36 * Math.cos(ang), C.accent, 5, 14);
       text(ctx, `音调　每秒 $${snd.f.toFixed(1)}$ 次`, 366, 910, { size: 26, color: C.ink, weight: 600 });
-      text(ctx, '上下拖动旋钮换音调', 366, 944, { size: 20, color: C.ink3 });
+      text(ctx, '上下拖动旋钮换音调', 366, 944, { size: 22, color: C.ink3 });
     }
   }
 
@@ -466,7 +467,7 @@ export function waveBoard() {
       ctx.stroke(); ctx.restore();
       const yNow = GY2 - beadU(vE.i, T)[1] * GS;
       ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(x1, yNow, 9, 0, 2 * PI); ctx.fill();
-      text(ctx, '最新一刻 →', x1 - 14, GY2 + 96, { size: 20, color: C.gold, align: 'right' });
+      text(ctx, '最新一刻 →', x1 - 14, GY2 + 96, { size: 22, color: C.gold, align: 'right' });
       ctx.setLineDash([5, 7]); ctx.strokeStyle = 'rgba(194,124,14,.6)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(xp, ropeY(T) - beadU(vE.i, T)[1] + 18); ctx.lineTo(xp, GY1 - 110); ctx.stroke(); ctx.setLineDash([]);
       ctx.restore();
@@ -478,7 +479,7 @@ export function waveBoard() {
     ctx.save(); ctx.globalAlpha = k6;
     const ph = photos(T), rowE = last('row', T), colE = last('col', T), rdE = last('ridge', T);
     if (!filmE(T)) text(ctx, '再圈一次绳子，开始连拍', 740, 600, { size: 30, color: C.ink3, align: 'center' });
-    text(ctx, '↓ 越往下越早拍的', 70, WY0 - 36, { size: 22, color: C.ink3 });
+    text(ctx, '越往下越早拍的 ↓', XR + 70, WY0 - 36, { size: 22, color: C.ink3, align: 'right' });   // 放右边、挨着时刻那一列，不压波源
     for (const q of ph) {                                               // 一张张照片（最下面的先画）
       ctx.save(); ctx.globalAlpha *= q.alpha;
       const isRow = rowE && Math.abs(q.tn - rowE.tn) < 1e-6;
@@ -512,9 +513,9 @@ export function waveBoard() {
       const g = sp(T - colE.t - 0.3, 0.7);
       card(ctx, PVB.x0 - 30, PVB.y - 80, PVB.x1 - PVB.x0 + 70, 160, g);
       ctx.save(); ctx.globalAlpha *= g;
-      text(ctx, '振动图（金色那一列放平）', PVB.x0, PVB.y - 50, { size: 20, color: C.gold, weight: 700 });
+      text(ctx, '振动图（金色那一列放平）', PVB.x0, PVB.y - 50, { size: 22, color: C.gold, weight: 700 });
       ctx.strokeStyle = 'rgba(46,21,25,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(PVB.x0, PVB.y); ctx.lineTo(PVB.x1, PVB.y); ctx.stroke();
-      text(ctx, '$t$', PVB.x1 + 8, PVB.y + 8, { size: 20, color: C.ink });
+      text(ctx, '$t$', PVB.x1 + 8, PVB.y + 8, { size: 22, color: C.ink });
       const span = (NROW - 1) * DTW;
       ctx.strokeStyle = C.gold; ctx.lineWidth = 3.5; ctx.beginPath();
       for (let q = 0; q <= 200; q++) { const tt = T - DTW - span * (1 - q / 200), x = PVB.x0 + (PVB.x1 - PVB.x0) * q / 200, y = PVB.y - beadU(colE.i, tt)[1] * 0.4; q ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
@@ -526,9 +527,9 @@ export function waveBoard() {
       const g = sp(T - rowE.t - 0.3, 0.7), wx = i => PW.x0 + (PW.x1 - PW.x0) * i / (NB - 1), wy = i => PW.y - beadU(i, rowE.tn)[1] * 0.4;
       card(ctx, PW.x0 - 30, PW.y - 80, PW.x1 - PW.x0 + 60, 160, g);
       ctx.save(); ctx.globalAlpha *= g;
-      text(ctx, '波形图（红色那一行留了下来）', PW.x0, PW.y - 50, { size: 20, color: C.accent, weight: 700 });
+      text(ctx, '波形图（红色那一行留了下来）', PW.x0, PW.y - 50, { size: 22, color: C.accent, weight: 700 });
       ctx.strokeStyle = 'rgba(46,21,25,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(PW.x0, PW.y); ctx.lineTo(PW.x1, PW.y); ctx.stroke();
-      text(ctx, '$x$', PW.x1 + 8, PW.y + 8, { size: 20, color: C.ink });
+      text(ctx, '$x$', PW.x1 + 8, PW.y + 8, { size: 22, color: C.ink });
       const shE = last('shift', T), sh = shE && shE.ok ? sp(T - shE.t, 0.4) * (PW.x1 - PW.x0) / (NB - 1) * 1.2 : 0;
       if (sh > 0) { ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(184,29,44,.45)'; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 0; i <= NB - 1; i += 0.25) { const x = wx(i) + sh; if (x > PW.x1) break; i ? ctx.lineTo(x, wy(i)) : ctx.moveTo(x, wy(i)); } ctx.stroke(); ctx.setLineDash([]); }
       ctx.strokeStyle = C.accent; ctx.lineWidth = 3.5; ctx.beginPath(); for (let i = 0; i <= NB - 1; i += 0.25) i ? ctx.lineTo(wx(i), wy(i)) : ctx.moveTo(wx(i), wy(i)); ctx.stroke();
@@ -542,7 +543,7 @@ export function waveBoard() {
           arrow(ctx, x + 20, y, x + 20, y + (up ? -44 : 44), C.blue, 5, 14);
           text(ctx, up ? '向上振' : '向下振', x + 30, y + (up ? -30 : 46), { size: 22, color: C.blue, weight: 700 });
         }
-        if (shE && !shE.ok && shE.t >= askE.t) text(ctx, '要沿传播方向（往右）推', PW.x0 + 10, PW.y + 64, { size: 20, color: C.accent, weight: 600, alpha: Math.max(0, 1 - (T - shE.t) / 2.5) });
+        if (shE && !shE.ok && shE.t >= askE.t) text(ctx, '要沿传播方向（往右）推', PW.x0 + 10, PW.y + 64, { size: 22, color: C.accent, weight: 600, alpha: Math.max(0, 1 - (T - shE.t) / 2.5) });
       }
       ctx.restore();
     }
