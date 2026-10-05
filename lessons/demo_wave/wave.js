@@ -11,7 +11,7 @@ const C = { accent: '#B81D2C', deep: '#8C2A2C', soft: '#D9635C', ink: '#2E1519',
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
 
 // 第一幕
-const BX = 1360, BY = 380, CEIL = 110, BR = 46, W1 = 2 * PI / 1.6, G1 = 0.035;      // 小球的家、天花板、半径、角频率、阻尼
+const BX = 1360, BY = 380, CEIL = 110, BR = 46, W1 = 2 * PI / 1.6, G1 = 0;          // 小球的家、天花板、半径、角频率、阻尼（0：理想的简谐振动，振幅不衰减）
 const SX0 = 140, SX1 = BX - 110, SPX = 120;                                        // 纸带左右端、纸速（像素/秒）
 // 第二幕起
 const RY = 760, RY5 = 300, RX0 = 200, NB = 40, GAP = 38, V = 290, DLY = GAP / V;    // 绳的高度（第五幕上移到 RY5）、左端、球数、间距、波速、相邻两球的延迟
