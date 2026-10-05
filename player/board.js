@@ -81,6 +81,7 @@ export function board({ root, content, title = '' }) {
   }
   function truncateTo(t) {
     content.truncate(t);
+    notes = notes.filter(n => n.T <= t);
     stepLog = stepLog.filter(e => e.T <= t + 1e-9);
     if (!stepLog.length) stepLog = [{ T: 0, a: 0, s: 0 }];
     const e = stepLog[stepLog.length - 1]; a = e.a; s = e.s;
@@ -102,8 +103,62 @@ export function board({ root, content, title = '' }) {
   function say(t) { toast.textContent = t; toast.classList.remove('on'); void toast.offsetWidth; toast.classList.add('on'); }
 
   // ── 翻页笔「下一步」：黑板替老师做当前这一步 ──
+  // ── 板书区（黑板右侧一栏）：动画演示完，老师点一下，结论才一字一字写出来 ──
+  const NX = content.notesX ?? 1450, NW = 1880 - NX, NFONT = '"Kaiti SC","STKaiti","KaiTi","楷体",serif';
+  let notes = [];                                              // { T, text, n }
+  function writeNote() {
+    const st = cur(); if (!st || st.kind !== 'write') return;
+    notes.push({ T, text: st.write, n: notes.length + 1 });
+    lastAction = T; done(st.id);
+  }
+  function wrapLines(text, width, font) {
+    ctx.save(); ctx.font = font; const out = []; let line = '';
+    for (const ch of [...text]) { if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (ctx.measureText(line + ch).width > width && line && !'，。；：、）」”！？》'.includes(ch)) { out.push(line); line = ch; } else line += ch; }   // 句末标点不放行首
+    if (line) out.push(line); ctx.restore(); return out;
+  }
+  function drawNotes() {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(184,29,44,.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(NX - 24, 70); ctx.lineTo(NX - 24, 1030); ctx.stroke();
+    ctx.font = `600 22px ${NFONT}`; ctx.fillStyle = 'rgba(151,129,124,.9)'; ctx.fillText('板书', NX, 100);
+    // 先量一遍总高度：写满了就整体等比缩小，保证板书全部留在屏幕里
+    const layout = sc => { let h = 0; const out = [];
+      for (const nt of notes) { if (nt.T > T) continue;
+        const size = 28 * sc, font = `600 ${size}px ${NFONT}`;
+        const head = String.fromCharCode(0x2460 + nt.n - 1) + ' ';
+        const lines = wrapLines(head + nt.text, NW, font);
+        out.push({ nt, size, font, lines }); h += lines.length * size * 1.42 + 12 * sc; }
+      return { out, h }; };
+    let L = layout(1); const avail = 1000 - 150 - 60;
+    if (L.h > avail) L = layout(Math.max(0.62, avail / L.h));
+    let y = 150;
+    for (const { nt, size, font, lines } of L.out) {
+      const total = lines.reduce((p, q) => p + [...q].length, 0), shown = Math.min(total, Math.floor((T - nt.T) / 0.055));
+      let left = shown;
+      ctx.font = font; ctx.fillStyle = '#2E1519';
+      for (const ln of lines) {
+        const chars = [...ln], k = Math.max(0, Math.min(chars.length, left)); left -= chars.length;
+        const str = chars.slice(0, k).join('');
+        ctx.fillText(str, NX, y);
+        if (k > 0 && k < chars.length) { const w = ctx.measureText(str).width; ctx.fillStyle = 'rgba(184,29,44,.8)'; ctx.beginPath(); ctx.arc(NX + w + 6, y - size * 0.35, 4, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#2E1519'; }
+        y += size * 1.42;
+      }
+      y += 12;
+    }
+    // 下一行要写的位置：一支淡淡的笔在等老师点
+    const st = cur();
+    if (st && st.kind === 'write') {
+      const pulse = 0.5 + 0.5 * Math.sin(T * 3.5);
+      ctx.strokeStyle = `rgba(184,29,44,${0.25 + 0.25 * pulse})`; ctx.setLineDash([6, 8]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(NX, y - 8); ctx.lineTo(NX + NW - 40, y - 8); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = `500 20px ${NFONT}`; ctx.fillStyle = `rgba(184,29,44,${0.4 + 0.4 * pulse})`; ctx.fillText('✎ 点这里写板书', NX, y + 22);
+    }
+    ctx.restore();
+  }
+
   function autoStep() {
     const st = cur(); if (!st || queue.length) return;
+    if (st.kind === 'write') { writeNote(); return; }
     queue = (st.auto?.(content, T) ?? []).map(q => ({ ...q }));
     lastAction = T;
   }
@@ -155,6 +210,7 @@ export function board({ root, content, title = '' }) {
         const dx = p.x - p.x0, dy = p.y - p.y0, len = Math.hypot(dx, dy), dur = T - p.t0;
         if (len < 14 && dur < 0.45) {
           if (cornerTap(p.x0, p.y0)) return;
+          if (cur()?.kind === 'write' && p.x0 >= NX - 40) { writeNote(); return; }
           content.tap?.(p.x0, p.y0, T, a, s);
         } else content.stroke?.(p.path, T, a, s, dur);
       } else if (p.kind === 'multi' && multi && P.size === 0) {
@@ -216,7 +272,7 @@ export function board({ root, content, title = '' }) {
   }
 
   // ── 主循环 ──
-  const api = { done, say, view: () => ({ ox, oy, scale }), get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
+  const api = { done, say, view: () => ({ ox, oy, scale }), get stepId() { return cur()?.id; }, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
   content.attach?.(api);
   let last = performance.now();
   function frame(now) {
@@ -240,7 +296,7 @@ export function board({ root, content, title = '' }) {
     ctx.fillStyle = content.dot ?? 'rgba(184,29,44,.07)';
     for (let x = 40 - Math.ceil((40 - vx) / 48) * 48; x < vx + vW; x += 48) for (let y = 40 - Math.ceil((40 - vy) / 48) * 48; y < vy + vH; y += 48) ctx.fillRect(x, y, 2, 2);
     content.render(ctx, T, { hint: !rew && !wipe && cur() && T - lastAction > 6 ? (T - lastAction - 6) : 0, a, s, rewinding: !!rew });
-    drawInk(); drawFx(dt);
+    drawNotes(); drawInk(); drawFx(dt);
     requestAnimationFrame(frame);
   }
   function drawInk() {                                        // 手指划过的粉笔痕（识别后由内容决定变成什么；没识别的自己淡掉）
