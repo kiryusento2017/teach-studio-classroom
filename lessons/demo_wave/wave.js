@@ -258,17 +258,6 @@ export function waveBoard() {
       if (!src.motor) { const m = { t0: T, A: 95, P: 1.3, ph: 0, axis: 'y' }; src.motor = m; ev.push({ t: T, type: 'motor', ...m }); }   // 绳子回来时波源接着振
     }
   }
-  function erase(path, T, a) {
-    const near = (x, y, r) => path.some(([px, py]) => Math.hypot(px - x, py - y) < r);
-    const ry = ropeY(T), onRope = path.some(([px, py]) => Math.abs(py - ry) < 120 && px > RX0 - 40 && px < XR + 40);
-    const pick = [], e = type => last(type, T);
-    if (a === 0 && e('rope') && onRope) pick.push(e('rope').t);
-    if (a === 1 && e('cut') && onRope) pick.push(e('cut').t);
-    if (a === 3) ev.filter(q => q.type === 'probe' && q.t <= T && near(q.x, SYC, 120)).forEach(q => pick.push(q.t));
-    if (a === 4) { if (e('snap') && path.some(([, py]) => Math.abs(py - GY1) < 130)) pick.push(e('snap').t); if (e('vg') && path.some(([, py]) => Math.abs(py - GY2) < 130)) pick.push(e('vg').t); }
-    if (a === 5 && e('film') && path.some(([px, py]) => inWF(px, py))) pick.push(e('film').t);
-    return pick.length ? Math.min(...pick) : null;
-  }
   function truncate(t) {
     ev = ev.filter(e => e.t <= t);
     srcS = srcS.filter(p => p.t <= t); phS = phS.filter(p => p.t <= t);
@@ -632,7 +621,7 @@ export function waveBoard() {
   ];
 
   return {
-    acts, sim, render, hit, grab, drag, release, tap, stroke, erase, truncate, onStep, notesX: 1460,
+    acts, sim, render, hit, grab, drag, release, tap, stroke, truncate, onStep, notesX: 1460,
     attach(x) { api = x; },
     beadPos: i => beadXY(i, api.T), gapX: () => { const c = last('cut', api.T)?.c ?? 18; return RX0 + (c - 0.5) * GAP + 20; },
   };

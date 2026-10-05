@@ -42,6 +42,5 @@ export function compose(parts, { prefixes = [] } = {}) {
     tap(x, y, T, a, s) { const k = owner(a); parts[k].tap?.(x, y, T, local(a, k), s); },
     stroke(path, T, a, s, dur) { const k = owner(a); parts[k].stroke?.(path, T, local(a, k), s, dur); },
     twoFinger(pts, T, a, s) { const k = owner(a); parts[k].twoFinger?.(pts, T, local(a, k), s); },
-    erase(path, T, a) { const k = owner(a); return parts[k].erase?.(path, T, local(a, k)); },
   };
 }

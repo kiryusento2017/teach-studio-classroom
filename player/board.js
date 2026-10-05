@@ -1,13 +1,15 @@
 // 黑板引擎（学科无关）：画面跟着老师的手走。
-// 职责：舞台缩放、触控/鼠标手势、时间轴（倒带 = 时间倒流）、擦除、按幕按步推进、
+// 职责：舞台缩放、触控/鼠标手势、时间轴（倒带 = 时间倒流）、粉笔与板擦、按幕按步推进、
 //       停顿提示、翻页笔「下一步 = 黑板替老师做这一步」、练习模式（老师提示卡）、隐藏的整幕重来、目录跳转。
-// 内容模块（一节课的具体黑板）提供：sim(dt,T)、render(ctx,T)、gesture 回调、steps、truncate(T)、erase(path,T)。
+// 内容模块（一节课的具体黑板）提供：sim(dt,T)、render(ctx,T)、gesture 回调、steps、truncate(T)。
 //
 // 老师的操作（触控为主，鼠标和翻页笔都能用）：
 //   单指：点、按住拖、划线          两指同时按住：拍照（由内容决定是否响应）
-//   两指一起往左划：倒带一步        三指（或手掌）抹过：擦掉
+//   两指一起往左划：倒带一步        三指（或手掌、笔的橡皮头、右键）抹过：擦粉笔字
+//   左下「粉笔」：打开后手指/笔写什么留什么（黑、深红、深蓝）；「板擦」只擦粉笔字，长按 1 秒清空全部粉笔字
+//   粉笔字不跟着倒带走，一直留着，直到擦掉（和真黑板一样）
 //   翻页笔 →/PageDown：替老师做当前这一步    ←/PageUp 短按：倒带一步，长按 1 秒：整幕重来
-//   右上角连点三下：整幕重来        P：练习模式提示卡        M：目录        E 按住 + 鼠标拖：擦（无触屏时）
+//   右上角连点三下：整幕重来        P：练习模式提示卡        M：目录        E 按住 + 鼠标拖：擦粉笔字（无触屏时）
 export const W = 1920, H = 1080;
 
 export function board({ root, content, title = '' }) {
@@ -17,6 +19,8 @@ export function board({ root, content, title = '' }) {
   const cv = document.createElement('canvas'); stage.appendChild(cv);
   const ctx = cv.getContext('2d');
   const mathLayer = document.createElement('div'); mathLayer.className = 'bd-math'; stage.appendChild(mathLayer);   // 公式层：KaTeX 排好的文字贴在画布上面
+  const inkCv = document.createElement('canvas'); inkCv.className = 'bd-ink'; stage.appendChild(inkCv);   // 粉笔层：写的字盖在公式上面
+  const inkCtx = inkCv.getContext('2d');
   const ui = document.createElement('div'); ui.className = 'bd-ui'; stage.appendChild(ui);
   let scale = 1, dpr = 1, ox = 0, oy = 0, vw = W, vh = H;
   function fit() {
@@ -25,6 +29,7 @@ export function board({ root, content, title = '' }) {
     dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
     cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
+    inkCv.width = cv.width; inkCv.height = cv.height; inkCv.style.width = cv.style.width; inkCv.style.height = cv.style.height;
     document.documentElement.style.setProperty('--s', Math.max(0.8, Math.min(2.4, scale)).toFixed(3));   // 按钮跟着屏幕等比放大
   }
   fit(); addEventListener('resize', fit);
@@ -39,6 +44,10 @@ export function board({ root, content, title = '' }) {
   const note = div('bd-note', ui);
   // 左下角：倒带、板擦，竖着贴住屏幕左边缘
   const dock = div('bd-dock', ui);
+  const chalkBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 20l3-1 11-11-2-2L5 17l-1 3z M14 6l2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>粉笔</span>'); chalkBtn.title = '粉笔：打开后写什么留什么';
+  const colors = div('bd-colors', ui);
+  const CHALK = [['#211416', '黑'], ['#A0141F', '深红'], ['#1C3F9E', '深蓝']];
+  colors.innerHTML = CHALK.map(([c, n], i) => `<button data-i="${i}" title="${n}" style="--c:${c}"></button>`).join('');
   const backBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg><span>倒带</span>'); backBtn.title = '倒带一步（←）';
   const eraBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 4l5 5-9 9H6l-3-3 12-11z M10 18h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>板擦</span>'); eraBtn.title = '板擦：点一下，下一笔划过哪里就擦哪里';
   const menu = div('bd-menu off', ui);
@@ -121,11 +130,25 @@ export function board({ root, content, title = '' }) {
     const start = stepLog.find(e => e.a === a && e.s === 0) ?? stepLog[0];
     wipe = { t: 0, to: start.T };
   }
-  function eraseAlong(path) {
-    const t0 = content.erase?.(path, T, a);                   // 内容返回：被擦掉的东西是什么时候画出来的
-    for (const [x, y] of path) for (let k = 0; k < 3; k++) dust.push({ x: x + rand(-30, 30), y: y + rand(-20, 20), vx: rand(-40, 40), vy: rand(20, 120), life: 0.9 });
-    if (t0 !== undefined && t0 !== null) truncateTo(Math.max(0, t0 - 1e-3));
+  // ── 粉笔：写的字不跟时间走（倒带不撤），只有板擦能擦 ──
+  let chalk = [], chalkOn = false, chalkColor = CHALK[0][0];     // chalk：[{ color, pts: [[x,y]…] }]
+  const ER = 30;                                               // 板擦半径（黑板坐标）
+  function eraseAlong(path) {                                  // 板擦只擦粉笔字：经过的点去掉，一笔被擦断就拆成几段
+    let hit = false;
+    const out = [];
+    for (const st of chalk) {
+      let seg = [];
+      for (const q of st.pts) {
+        if (path.some(([x, y]) => Math.hypot(q[0] - x, q[1] - y) < ER)) { hit = true; if (seg.length > 1) out.push({ color: st.color, pts: seg }); seg = []; }
+        else seg.push(q);
+      }
+      if (seg.length > 1) out.push({ color: st.color, pts: seg });
+    }
+    chalk = out;
+    if (hit) for (const [x, y] of path) for (let k = 0; k < 2; k++) dust.push({ x: x + rand(-20, 20), y: y + rand(-15, 15), vx: rand(-40, 40), vy: rand(20, 120), life: 0.7 });
   }
+  function setChalk(v) { chalkOn = v; chalkBtn.classList.toggle('on', v); colors.classList.toggle('on', v); if (v) setEraseOnce(false); }
+  function pickColor(i) { chalkColor = CHALK[i][0]; colors.querySelectorAll('button').forEach((b, j) => b.classList.toggle('sel', j === i)); }
   const rand = (p, q) => p + Math.random() * (q - p);
   function say(t) { toast.textContent = t; toast.classList.remove('on'); void toast.offsetWidth; toast.classList.add('on'); }
 
@@ -213,12 +236,13 @@ export function board({ root, content, title = '' }) {
       const p = { x, y, x0: x, y0: y, t0: T, path: [[x, y]], kind: null, grab: null };
       P.set(id, p);
       if (n >= 3 || eraseKey || eraseOnce) { p.kind = 'erase'; return; }
+      if (chalkOn && id !== 'auto' && P.size === 1) { p.kind = 'chalk'; p.stroke = { color: chalkColor, pts: [[x, y]] }; chalk.push(p.stroke); return; }
       if (P.size === 2 && id !== 'auto') {                     // 两指：先记下，抬起时看是「拍照」（按住）还是「倒带」（往左划）
         multi = { t0: T, pts: [...P.values()].map(q => [q.x, q.y]) };
-        for (const q of P.values()) { if (q.grab) content.release?.(q.grab, T); q.grab = null; q.kind = 'multi'; }
+        for (const q of P.values()) { if (q.grab) content.release?.(q.grab, T); if (q.stroke) chalk = chalk.filter(c => c !== q.stroke); q.grab = null; q.stroke = null; q.kind = 'multi'; }
         return;
       }
-      if (P.size >= 3) { for (const q of P.values()) q.kind = 'erase'; multi = null; return; }
+      if (P.size >= 3) { for (const q of P.values()) { if (q.stroke) chalk = chalk.filter(c => c !== q.stroke); q.stroke = null; q.kind = 'erase'; } multi = null; return; }
       const h = content.hit?.(x, y, T, a, s);
       if (h) { p.kind = 'grab'; p.grab = h; content.grab?.(h, x, y, T); }
       else p.kind = 'ink';
@@ -229,12 +253,17 @@ export function board({ root, content, title = '' }) {
       p.x = x; p.y = y; p.path.push([x, y]);
       if (p.kind === 'grab') content.drag?.(p.grab, x, y, T);
       if (p.kind === 'erase') eraseAlong([[x, y]]);
+      if (p.kind === 'chalk') {                                // 每隔 4 像素记一个点：板擦擦过时断口才干净
+        const l = p.stroke.pts[p.stroke.pts.length - 1], d = Math.hypot(x - l[0], y - l[1]), n = Math.floor(d / 4);
+        for (let k = 1; k <= n; k++) p.stroke.pts.push([l[0] + (x - l[0]) * k / n, l[1] + (y - l[1]) * k / n]);
+      }
       return;
     }
     if (type === 'up') {
       P.delete(id);
       if (hold && P.size === 0 && p.kind !== 'grab') hold = false;
       if (p.kind === 'erase' && eraseOnce) setEraseOnce(false);
+      if (p.kind === 'chalk') { if (p.stroke.pts.length === 1) p.stroke.pts.push([x + 0.5, y + 0.5]); return; }   // 点一下也留一个点
       if (p.kind === 'grab') content.release?.(p.grab, T);
       else if (p.kind === 'ink') {
         const dx = p.x - p.x0, dy = p.y - p.y0, len = Math.hypot(dx, dy), dur = T - p.t0;
@@ -287,7 +316,15 @@ export function board({ root, content, title = '' }) {
   function toggleMenu(v) { menu.classList.toggle('off', v === undefined ? !menu.classList.contains('off') : !v); }
   menuBtn.onclick = () => toggleMenu();
   backBtn.onclick = () => rewindStep();
-  eraBtn.onclick = () => setEraseOnce(!eraseOnce);
+  chalkBtn.onclick = () => setChalk(!chalkOn);
+  colors.querySelectorAll('button').forEach(b => b.onclick = () => pickColor(+b.dataset.i));
+  pickColor(0);
+  let eraDown = 0;
+  eraBtn.onpointerdown = () => { eraDown = performance.now(); };
+  eraBtn.onclick = () => {
+    if (performance.now() - eraDown > 900) { chalk = []; setEraseOnce(false); say('粉笔字已清空'); return; }
+    setEraseOnce(!eraseOnce); if (eraseOnce) setChalk(false);
+  };
   menu.innerHTML = '<a href="/player/index.html" class="bd-home">← 回到首页</a>' + acts.map((x, i) => `<button data-i="${i}">第 ${i + 1} 幕　${x.name}</button>`).join('');
   menu.querySelectorAll('button').forEach(b => b.onclick = () => { toggleMenu(false); jumpTo(+b.dataset.i); });
   function jumpTo(k) {
@@ -302,7 +339,7 @@ export function board({ root, content, title = '' }) {
   }
 
   // ── 主循环 ──
-  const api = { done, say, tex, texHTML, setHold: v => { hold = v; }, get held() { return hold; }, view: () => ({ ox, oy, scale }), get stepId() { return cur()?.id; }, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
+  const api = { done, say, tex, texHTML, get chalk() { return chalk; }, get chalkOn() { return chalkOn; }, setHold: v => { hold = v; }, get held() { return hold; }, view: () => ({ ox, oy, scale }), get stepId() { return cur()?.id; }, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
   content.attach?.(api);
   let last = performance.now();
   function frame(now) {
@@ -326,14 +363,26 @@ export function board({ root, content, title = '' }) {
     ctx.fillStyle = content.dot ?? 'rgba(184,29,44,.07)';
     for (let x = 40 - Math.ceil((40 - vx) / 48) * 48; x < vx + vW; x += 48) for (let y = 40 - Math.ceil((40 - vy) / 48) * 48; y < vy + vH; y += 48) ctx.fillRect(x, y, 2, 2);
     content.render(ctx, T, { hint: !rew && !wipe && cur() && T - lastAction > 6 ? (T - lastAction - 6) : 0, a, s, rewinding: !!rew });
-    drawNotes(); texSweep(); drawInk(); drawFx(dt);
+    drawNotes(); texSweep(); drawFx(dt);
+    inkCtx.setTransform(1, 0, 0, 1, 0, 0); inkCtx.clearRect(0, 0, inkCv.width, inkCv.height);
+    inkCtx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+    drawChalk(inkCtx); drawInk(inkCtx);
     requestAnimationFrame(frame);
   }
-  function drawInk() {                                        // 手指划过的粉笔痕（识别后由内容决定变成什么；没识别的自己淡掉）
+  function drawChalk(g) {                                     // 粉笔字：圆头圆角，用中点连二次曲线，写出来是顺的
+    g.save(); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 5;
+    for (const st of chalk) {
+      const q = st.pts; g.strokeStyle = st.color; g.beginPath(); g.moveTo(q[0][0], q[0][1]);
+      for (let i = 1; i < q.length - 1; i++) g.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2);
+      g.lineTo(q[q.length - 1][0], q[q.length - 1][1]); g.stroke();
+    }
+    g.restore();
+  }
+  function drawInk(g) {                                       // 操作课件时手指划过的痕（识别后由内容决定变成什么；没识别的自己淡掉）、板擦经过的范围
     for (const p of P.values()) if (p.kind === 'ink' || p.kind === 'erase') {
-      ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
-      ctx.strokeStyle = p.kind === 'erase' ? 'rgba(151,129,124,.25)' : 'rgba(184,29,44,.55)'; ctx.lineWidth = p.kind === 'erase' ? 60 : 6;
-      ctx.beginPath(); p.path.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore();
+      g.save(); g.lineCap = g.lineJoin = 'round';
+      g.strokeStyle = p.kind === 'erase' ? 'rgba(151,129,124,.25)' : 'rgba(184,29,44,.55)'; g.lineWidth = p.kind === 'erase' ? ER * 2 : 6;
+      g.beginPath(); p.path.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore();
     }
   }
   function drawFx(dt) {

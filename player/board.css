@@ -32,6 +32,15 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
   border-radius:0 18px 18px 0; background:rgba(255,255,255,.6); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
   box-shadow:0 8px 28px rgba(46,21,25,.10); transform:scale(var(--s)); transform-origin:0 100%; opacity:.75; transition:opacity .2s; }
 .bd-dock:hover { opacity:1; }
+/* 粉笔层：盖在公式上面，不接手指 */
+.bd-ink { position:absolute; left:0; top:0; pointer-events:none; }
+/* 粉笔的三个色点：粉笔打开时出现在左下按钮条右边 */
+.bd-colors { position:absolute; left:calc(84px * var(--s)); bottom:calc(150px * var(--s)); display:flex; gap:10px; padding:8px 10px; border-radius:999px;
+  background:rgba(255,255,255,.75); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 8px 28px rgba(46,21,25,.12);
+  transform:scale(var(--s)); transform-origin:0 100%; opacity:0; pointer-events:none !important; transition:opacity .18s; }
+.bd-colors.on { opacity:1; pointer-events:auto !important; }
+.bd-colors button { width:34px; height:34px; border-radius:50%; border:3px solid #fff; background:var(--c); box-shadow:0 0 0 1px rgba(46,21,25,.15); cursor:pointer; padding:0; }
+.bd-colors button.sel { box-shadow:0 0 0 3px var(--c); }
 .bd-dock .bd-btn { flex-direction:column; gap:2px; width:64px; height:64px; padding:0; border-radius:0 14px 14px 0; font-size:15px; }
 
 .bd-btn { min-width:52px; height:52px; padding:0 14px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px; font:600 20px var(--sans);

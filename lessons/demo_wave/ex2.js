@@ -36,7 +36,6 @@ const jx = x => JX0 + x * JPX, jy = y => GYC - y * GK;
 const yxp = t => YX0 + t * YPX, yyp = y => GYC - y * GK;
 const nxp = t => NX0 + t * NPX, nyp = y => NYC - y * NK;
 const RUL = () => GYC + RULD;
-const inJia = (x, y) => x > JX0 - 40 && x < jx(80) + 40 && y > GYC - 150 && y < GYC + 150;
 const inYi = (x, y) => x > YX0 - 40 && x < yxp(1.2) + 40 && y > GYC - 150 && y < GYC + 150;
 const inRight = (x, y) => x > NX0 - 60 && y > NYC - 150;
 
@@ -111,16 +110,6 @@ export function ex2Board() {
   function onStep(a, s, T, fromTruncate) {
     if (fromTruncate) return;
     ['actA', 'actB', 'actC', 'actD'].forEach((k, i) => { if (a === i + 1 && s === 0 && !has(k, T)) push(T, k); });
-  }
-  function erase(path, T) {                                         // 擦哪儿就退回到那样东西出现之前
-    const e = t => last(t, T), pick = [];
-    const near = (x, y, r) => path.some(([px, py]) => Math.hypot(px - x, py - y) < r);
-    if (e('m2') && path.some(([px, py]) => inRight(px, py))) pick.push(e('m2').t);
-    if (e('c1') && path.some(([px, py]) => px < CARD.x + CARD.w && py > CARD.y)) pick.push(e('c1').t);
-    if (e('same') && near(jx(XM), jy(5), 140)) pick.push(e('same').t);
-    if (e('g2') && path.some(([px, py]) => inYi(px, py))) pick.push(e('g2').t);
-    if (e('g1') && path.some(([px, py]) => inJia(px, py))) pick.push(e('g1').t);
-    return pick.length ? Math.min(...pick) : null;
   }
   function truncate(t) { ev = ev.filter(e => e.t <= t); band = { c: last('bandpos', t)?.c ?? 0.35, drag: false, dx: 0, x0: 0, y0: 0, moved: false }; }
   function sim() {}
@@ -576,5 +565,5 @@ export function ex2Board() {
     ] },
   ];
 
-  return { acts, sim, render, hit, grab, drag, release, tap, stroke, erase, truncate, onStep, notesX: 1460, attach(x) { api = x; } };
+  return { acts, sim, render, hit, grab, drag, release, tap, stroke, truncate, onStep, notesX: 1460, attach(x) { api = x; } };
 }
