@@ -1,4 +1,4 @@
-// 粉笔与板擦自检：开粉笔写两笔 → 倒带后字还在 → 板擦擦过其中一笔 → 课件内容不动 → 长按板擦清空。
+// 粉笔与板擦自检：开粉笔写两笔 → 倒带后字还在 → 板擦擦过其中一笔 → 课件内容不动 → 板擦连点四下清空。
 // 用法：先开课件窗口（8765 服务要在跑），再 node tools/chalk_check.mjs
 import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
@@ -29,10 +29,11 @@ await t.mouse.click(...await box('.bd-dock .bd-btn:nth-child(3)')); await wait(2
 await drag([[600, 260], [600, 360]]);
 console.log('擦过上面一笔中段后', await info());
 await t.screenshot({ path: '_tmp/chalk/2_擦一段.png' });
-// 长按板擦：清空
+// 板擦连点四下：清空
 const [ex, ey] = await box('.bd-dock .bd-btn:nth-child(3)');
-await t.mouse.move(ex, ey); await t.mouse.down(); await wait(1100); await t.mouse.up(); await wait(300);
-console.log('长按板擦后', await info());
+for (let k = 0; k < 4; k++) { await t.mouse.click(ex, ey); await wait(120); }
+await wait(300);
+console.log('连点四下后', await info());
 // 关粉笔后，单指又能操作课件
 await t.mouse.click(...await box('.bd-dock .bd-btn:nth-child(1)')); await wait(200);
 console.log('关粉笔后', await info());

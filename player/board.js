@@ -6,7 +6,7 @@
 // 老师的操作（触控为主，鼠标和翻页笔都能用）：
 //   单指：点、按住拖、划线          两指同时按住：拍照（由内容决定是否响应）
 //   两指一起往左划：倒带一步        三指（或手掌、笔的橡皮头、右键）抹过：擦粉笔字
-//   左下「粉笔」：打开后手指/笔写什么留什么（黑、深红、深蓝）；「板擦」只擦粉笔字，长按 1 秒清空全部粉笔字
+//   左下「粉笔」：打开后手指/笔写什么留什么（黑、深红、深蓝）；「板擦」只擦粉笔字，连点四下清空全部粉笔字
 //   粉笔字不跟着倒带走，一直留着，直到擦掉（和真黑板一样）
 //   翻页笔 →/PageDown：替老师做当前这一步    ←/PageUp 短按：倒带一步，长按 1 秒：整幕重来
 //   右上角连点三下：整幕重来        P：练习模式提示卡        M：目录        E 按住 + 鼠标拖：擦粉笔字（无触屏时）
@@ -319,10 +319,10 @@ export function board({ root, content, title = '' }) {
   chalkBtn.onclick = () => setChalk(!chalkOn);
   colors.querySelectorAll('button').forEach(b => b.onclick = () => pickColor(+b.dataset.i));
   pickColor(0);
-  let eraDown = 0;
-  eraBtn.onpointerdown = () => { eraDown = performance.now(); };
+  let eraTaps = [];                                            // 板擦连点四下：清空全部粉笔字
   eraBtn.onclick = () => {
-    if (performance.now() - eraDown > 900) { chalk = []; setEraseOnce(false); say('粉笔字已清空'); return; }
+    const now = performance.now(); eraTaps = eraTaps.filter(t => now - t < 1500); eraTaps.push(now);
+    if (eraTaps.length >= 4) { eraTaps = []; chalk = []; setEraseOnce(false); say('粉笔字已清空'); return; }
     setEraseOnce(!eraseOnce); if (eraseOnce) setChalk(false);
   };
   menu.innerHTML = '<a href="/player/index.html" class="bd-home">← 回到首页</a>' + acts.map((x, i) => `<button data-i="${i}">第 ${i + 1} 幕　${x.name}</button>`).join('');
