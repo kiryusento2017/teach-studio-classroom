@@ -1,0 +1,246 @@
+// 黑板引擎（学科无关）：画面跟着老师的手走。
+// 职责：舞台缩放、触控/鼠标手势、时间轴（倒带 = 时间倒流）、擦除、按幕按步推进、
+//       停顿提示、翻页笔「下一步 = 黑板替老师做这一步」、练习模式（老师提示卡）、隐藏的整幕重来、目录跳转。
+// 内容模块（一节课的具体黑板）提供：sim(dt,T)、render(ctx,T)、gesture 回调、steps、truncate(T)、erase(path,T)。
+//
+// 老师的操作（触控为主，鼠标和翻页笔都能用）：
+//   单指：点、按住拖、划线          两指同时按住：拍照（由内容决定是否响应）
+//   两指一起往左划：倒带一步        三指（或手掌）抹过：擦掉
+//   翻页笔 →/PageDown：替老师做当前这一步    ←/PageUp 短按：倒带一步，长按 1 秒：整幕重来
+//   左上角连点三下：整幕重来        P：练习模式提示卡        M：目录        E 按住 + 鼠标拖：擦（无触屏时）
+export const W = 1920, H = 1080;
+
+export function board({ root, content, title = '' }) {
+  // ── 舞台 ──
+  const stage = document.createElement('div');
+  stage.className = 'bd-stage'; root.appendChild(stage);
+  const cv = document.createElement('canvas'); stage.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  const ui = document.createElement('div'); ui.className = 'bd-ui'; stage.appendChild(ui);
+  let scale = 1, dpr = 1;
+  function fit() {
+    scale = Math.min(innerWidth / W, innerHeight / H); dpr = Math.min(2, (devicePixelRatio || 1) * scale);
+    stage.style.transform = `translate(-50%,-50%) scale(${scale})`;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  }
+  fit(); addEventListener('resize', fit);
+  const toBoard = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+
+  // ── UI：幕名、提示卡、目录、特效层 ──
+  const chip = div('bd-chip', ui);
+  const note = div('bd-note', ui);
+  const menuBtn = div('bd-menu-btn', ui, '☰');
+  const menu = div('bd-menu off', ui);
+  const toast = div('bd-toast', ui);
+  function div(cls, parent, html = '') { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; parent.appendChild(d); return d; }
+
+  // ── 时间与步骤 ──
+  const acts = content.acts;                                    // [{ name, steps: [{ id, hint, note, auto }] }]
+  let T = 0, a = 0, s = 0, stepT = 0, lastAction = 0, practice = false;
+  let stepLog = [{ T: 0, a: 0, s: 0 }];
+  let rew = null;                                              // 倒带动画：{ from, to, t }
+  let wipe = null, dust = [], queue = [], flashes = [];
+  const cur = () => acts[a]?.steps[s];
+  function done(id) {                                          // 内容报告：某一步完成
+    if (!cur() || cur().id !== id) return;
+    if (s + 1 < acts[a].steps.length) s++; else if (a + 1 < acts.length) { a++; s = 0; } else { s = acts[a].steps.length; }
+    stepT = T; lastAction = T;
+    stepLog.push({ T, a, s });
+    content.onStep?.(a, s, T);
+    refreshUI();
+  }
+  const ended = () => s >= acts[a].steps.length;
+  function refreshUI() {
+    chip.innerHTML = `<b>${title}</b>　${acts[a].name}`;
+    const st = cur();
+    note.innerHTML = st ? `<small>第 ${a + 1} 幕 · 第 ${s + 1} 步</small><b>${st.hint}</b>${st.note ? `<p>${st.note}</p>` : ''}<i>忘了就按翻页笔「下一步」，黑板替你做</i>` : '<b>这一段讲完了</b>';
+    note.classList.toggle('on', practice);
+  }
+  refreshUI();
+
+  // ── 倒带、擦除、整幕重来 ──
+  function stepStartBefore(t) { let r = stepLog[0]; for (const e of stepLog) if (e.T <= t + 1e-9) r = e; return r; }
+  function rewindStep() {
+    if (rew) return;
+    const curStart = stepLog[stepLog.length - 1];
+    let target = curStart;
+    // 刚进这一步不到 1 秒、或者整段已经讲完：退到上一步开头
+    if ((T - curStart.T < 1.0 || ended()) && stepLog.length > 1) target = stepLog[stepLog.length - 2];
+    rew = { from: T, to: target.T, t: 0 };
+    say('倒带');
+  }
+  function truncateTo(t) {
+    content.truncate(t);
+    stepLog = stepLog.filter(e => e.T <= t + 1e-9);
+    if (!stepLog.length) stepLog = [{ T: 0, a: 0, s: 0 }];
+    const e = stepLog[stepLog.length - 1]; a = e.a; s = e.s;
+    T = t; stepT = e.T; lastAction = t; queue = [];
+    content.onStep?.(a, s, T, true);
+    refreshUI();
+  }
+  function resetAct() {
+    if (wipe) return;
+    const start = stepLog.find(e => e.a === a && e.s === 0) ?? stepLog[0];
+    wipe = { t: 0, to: start.T };
+  }
+  function eraseAlong(path) {
+    const t0 = content.erase?.(path, T, a);                   // 内容返回：被擦掉的东西是什么时候画出来的
+    for (const [x, y] of path) for (let k = 0; k < 3; k++) dust.push({ x: x + rand(-30, 30), y: y + rand(-20, 20), vx: rand(-40, 40), vy: rand(20, 120), life: 0.9 });
+    if (t0 !== undefined && t0 !== null) truncateTo(Math.max(0, t0 - 1e-3));
+  }
+  const rand = (p, q) => p + Math.random() * (q - p);
+  function say(t) { toast.textContent = t; toast.classList.remove('on'); void toast.offsetWidth; toast.classList.add('on'); }
+
+  // ── 翻页笔「下一步」：黑板替老师做当前这一步 ──
+  function autoStep() {
+    const st = cur(); if (!st || queue.length) return;
+    queue = (st.auto?.(content, T) ?? []).map(q => ({ ...q }));
+    lastAction = T;
+  }
+  // 脚本：[{ at: 相对秒, down/move/up/call }]，按模拟时间送进手势层（和手指一模一样的路径）
+  let qBase = 0;
+  function runQueue() {
+    if (!queue.length) return;
+    if (queue[0].base === undefined) { qBase = T; queue.forEach(q => q.base = qBase); }
+    while (queue.length && T >= queue[0].base + queue[0].at) {
+      const q = queue.shift();
+      if (q.call) q.call(api);
+      else gest(q.type, 'auto', q.x, q.y, q.n ?? 1);
+    }
+  }
+
+  // ── 手势层 ──
+  const P = new Map();                                         // pointerId → { x, y, x0, y0, t0, path, kind }
+  let multi = null, eraseKey = false;
+  function gest(type, id, x, y, n = 1) {
+    lastAction = T;
+    if (type === 'down') {
+      const p = { x, y, x0: x, y0: y, t0: T, path: [[x, y]], kind: null, grab: null };
+      P.set(id, p);
+      if (n >= 3 || eraseKey) { p.kind = 'erase'; return; }
+      if (P.size === 2 && id !== 'auto') {                     // 两指：先记下，抬起时看是「拍照」（按住）还是「倒带」（往左划）
+        multi = { t0: T, pts: [...P.values()].map(q => [q.x, q.y]) };
+        for (const q of P.values()) { if (q.grab) content.release?.(q.grab, T); q.grab = null; q.kind = 'multi'; }
+        return;
+      }
+      if (P.size >= 3) { for (const q of P.values()) q.kind = 'erase'; multi = null; return; }
+      const h = content.hit?.(x, y, T, a, s);
+      if (h) { p.kind = 'grab'; p.grab = h; content.grab?.(h, x, y, T); }
+      else p.kind = 'ink';
+      return;
+    }
+    const p = P.get(id); if (!p) return;
+    if (type === 'move') {
+      p.x = x; p.y = y; p.path.push([x, y]);
+      if (p.kind === 'grab') content.drag?.(p.grab, x, y, T);
+      if (p.kind === 'erase') eraseAlong([[x, y]]);
+      return;
+    }
+    if (type === 'up') {
+      P.delete(id);
+      if (p.kind === 'grab') content.release?.(p.grab, T);
+      else if (p.kind === 'ink') {
+        const dx = p.x - p.x0, dy = p.y - p.y0, len = Math.hypot(dx, dy), dur = T - p.t0;
+        if (len < 14 && dur < 0.45) {
+          if (cornerTap(p.x0, p.y0)) return;
+          content.tap?.(p.x0, p.y0, T, a, s);
+        } else content.stroke?.(p.path, T, a, s, dur);
+      } else if (p.kind === 'multi' && multi && P.size === 0) {
+        const mv = (p.x - p.x0);
+        if (mv < -120) rewindStep(); else if (T - multi.t0 > 0.25 || Math.abs(mv) < 40) content.twoFinger?.(multi.pts, T, a, s);
+        multi = null;
+      }
+    }
+  }
+  // 左上角连点三下：整幕重来（不显示按钮，学生看不出来）
+  let corner = [];
+  function cornerTap(x, y) {
+    if (x > 140 || y > 140) return false;
+    corner = corner.filter(t => T - t < 1.2); corner.push(T);
+    if (corner.length >= 3) { corner = []; resetAct(); }
+    return true;
+  }
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const [x, y] = toBoard(e);
+    const n = e.pointerType === 'touch' && (e.width > 70 || e.height > 70) ? 3 : 1;   // 手掌的接触面大：当擦子
+    gest('down', e.pointerId, x, y, e.button === 2 ? 3 : n); });
+  cv.addEventListener('pointermove', e => { const [x, y] = toBoard(e); gest('move', e.pointerId, x, y); });
+  cv.addEventListener('pointerup', e => { const [x, y] = toBoard(e); gest('move', e.pointerId, x, y); gest('up', e.pointerId, x, y); });
+  cv.addEventListener('pointercancel', e => { gest('up', e.pointerId, ...toBoard(e)); });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  // 键盘 / 翻页笔
+  let backDown = 0;
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', 'ArrowDown', 'Enter', ' '].includes(e.key)) { e.preventDefault(); autoStep(); }
+    else if (['ArrowLeft', 'PageUp', 'ArrowUp'].includes(e.key)) { e.preventDefault(); if (!backDown) backDown = performance.now(); }
+    else if (e.key === 'p' || e.key === 'P') { practice = !practice; refreshUI(); }
+    else if (e.key === 'm' || e.key === 'M') toggleMenu();
+    else if (e.key === 'e' || e.key === 'E') eraseKey = true;
+    else if (e.key === 'Escape') toggleMenu(false);
+    else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  addEventListener('keyup', e => {
+    if (['ArrowLeft', 'PageUp', 'ArrowUp'].includes(e.key) && backDown) { const held = performance.now() - backDown; backDown = 0; held > 900 ? resetAct() : rewindStep(); }
+    if (e.key === 'e' || e.key === 'E') eraseKey = false;
+  });
+
+  // ── 目录：跳到某一幕（之前各步由黑板快速替老师做完，那一幕该有的东西都摆好） ──
+  function toggleMenu(v) { menu.classList.toggle('off', v === undefined ? !menu.classList.contains('off') : !v); }
+  menuBtn.onclick = () => toggleMenu();
+  menu.innerHTML = '<a href="/player/index.html" class="bd-home">← 回到首页</a>' + acts.map((x, i) => `<button data-i="${i}">第 ${i + 1} 幕　${x.name}</button>`).join('');
+  menu.querySelectorAll('button').forEach(b => b.onclick = () => { toggleMenu(false); jumpTo(+b.dataset.i); });
+  function jumpTo(k) {
+    truncateTo(0);
+    const dt = 1 / 60;
+    for (let guard = 0; guard < 60 * 240 && (a < k); guard++) {
+      if (!queue.length) autoStep();
+      T += dt; runQueue(); content.sim(dt, T);
+    }
+    for (let i = 0; i < 90; i++) { T += dt; content.sim(dt, T); }
+    lastAction = T; refreshUI(); say(acts[a].name);
+  }
+
+  // ── 主循环 ──
+  const api = { done, say, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
+  content.attach?.(api);
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (rew) {                                                // 倒带：时间倒着走，画面连续退回去
+      rew.t += dt;
+      const p = Math.min(1, rew.t / 0.9), e = p * p * (3 - 2 * p);
+      T = rew.from + (rew.to - rew.from) * e;
+      if (p >= 1) { truncateTo(rew.to); rew = null; }
+    } else if (wipe) {                                        // 整幕重来：一道板擦横扫过去
+      wipe.t += dt;
+      if (wipe.t > 0.45 && !wipe.cut) { truncateTo(wipe.to); wipe.cut = true; }
+      if (wipe.t > 0.9) wipe = null;
+      T += dt; content.sim(dt, T);
+    } else {
+      T += dt; runQueue(); content.sim(dt, T);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    content.render(ctx, T, { hint: !rew && !wipe && cur() && T - lastAction > 6 ? (T - lastAction - 6) : 0, a, s, rewinding: !!rew });
+    drawInk(); drawFx(dt);
+    requestAnimationFrame(frame);
+  }
+  function drawInk() {                                        // 手指划过的粉笔痕（识别后由内容决定变成什么；没识别的自己淡掉）
+    for (const p of P.values()) if (p.kind === 'ink' || p.kind === 'erase') {
+      ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.strokeStyle = p.kind === 'erase' ? 'rgba(151,129,124,.25)' : 'rgba(184,29,44,.55)'; ctx.lineWidth = p.kind === 'erase' ? 60 : 6;
+      ctx.beginPath(); p.path.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore();
+    }
+  }
+  function drawFx(dt) {
+    dust = dust.filter(d => (d.life -= dt) > 0);
+    for (const d of dust) { d.x += d.vx * dt; d.y += d.vy * dt; ctx.fillStyle = `rgba(200,180,170,${d.life})`; ctx.fillRect(d.x, d.y, 4, 4); }
+    flashes = flashes.filter(f => (f.t += dt) < 0.5);
+    for (const f of flashes) { ctx.fillStyle = `rgba(255,255,255,${0.85 * (1 - f.t / 0.5)})`; ctx.fillRect(0, 0, W, H); }
+    if (wipe) { const p = Math.min(1, wipe.t / 0.9), x = -400 + p * (W + 800);
+      const g = ctx.createLinearGradient(x - 300, 0, x + 300, 0);
+      g.addColorStop(0, 'rgba(253,246,240,0)'); g.addColorStop(0.5, 'rgba(253,246,240,1)'); g.addColorStop(1, 'rgba(253,246,240,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - 300, 0, 600, H); }
+    if (rew) { ctx.fillStyle = 'rgba(184,29,44,.06)'; ctx.fillRect(0, 0, W, H); }
+  }
+  requestAnimationFrame(frame);
+  return api;
+}

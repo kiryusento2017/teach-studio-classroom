@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-subject="physics">
+<head>
+<meta charset="UTF-8">
+<title>什么是波 · 黑板</title>
+<link rel="stylesheet" href="../../player/deck.css">
+<link rel="stylesheet" href="../../player/board.css">
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { board } from '../../player/board.js';
+import { waveBoard } from './wave.js';
+const b = board({ root: document.getElementById('root'), content: waveBoard(), title: '什么是波' });
+window.__board = b;
+</script>
+</body>
+</html>
