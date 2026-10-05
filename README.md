@@ -40,7 +40,37 @@ _tmp/            临时产物（不入库）
 - 答案与解析每条带 `source`：`rule`（原书 / 题库解析）、`ai:<模型>`、`human:<who>`（§15-101）。
 - 课型：现象 → 猜想 → 建模 → 结论卡 → 精讲 → 自查。不做游戏化（无积分、无排名、无点名）。
 
-## 发布目标
+## 发布与打包
 
-Windows（NSIS 安装包 + 绿色 zip + 单 exe 便携版）、macOS Apple Silicon、macOS Intel。
-走 GitHub Actions 分机器打包（workflow 待建）。
+**怎么打包、出哪四个包、怎么验、踩过的坑：一律看 [`docs/PACKAGING.md`](docs/PACKAGING.md)。**
+软件名 `teach-studio`；借 GitHub Actions 打（M 系列 Mac、Intel Mac、Windows 安装版、Windows 便携版），产物放 `dist/`（不入库）。
+小蔡 10-05 定的就这四个包，早先写的「绿色 zip」不出。本机不装包，`/Applications/teach-studio.app` 直接跑本目录开发版。
+
+## 索引（找东西从这里进）
+
+**文档**
+| 文件 | 内容 |
+|---|---|
+| [`docs/PROGRESS_LOG.md`](docs/PROGRESS_LOG.md) | 进度档，最后一节标「新会话交接点 · 从这里接」；每天的教训也在里面 |
+| [`docs/PACKAGING.md`](docs/PACKAGING.md) | 打包方案（照它做，别另起炉灶） |
+
+**黑板课（10-04 起的新方向：画面跟着老师的手走）**
+| 文件 | 内容 |
+|---|---|
+| `player/board.js` / `board.css` | 黑板引擎：手势、倒带、翻页笔代做、P 键提示、M 目录、板书、公式层（KaTeX）、粉笔与板擦 |
+| `player/compose.js` | 几段黑板拼成一节课 |
+| `lessons/demo_wave/index.html` | 「波形图与振动图」整节（知识点七幕 `wave.js` + 例题 `ex2.js`）；`ex2.html` 是例题单独页（待定删不删） |
+| `player/catalog.json` | 首页选课列表 |
+
+**旧版（自播片子式，10-04 被否，暂留不动）**：`player/app.js` `deck.js` `film.js`、`lessons/phys_g2tx_lec5/`、`lessons/phys_g1tx_lec9/`。
+
+**工具**（都在 `tools/`，用法写在各文件开头；要 8765 服务在跑的，先开窗口或 `node main/server.mjs &`）
+| 文件 | 作用 |
+|---|---|
+| `run_all_steps.mjs` | 整节课自检：翻页笔代做到底，查卡住和报错 |
+| `chalk_check.mjs` | 粉笔与板擦自检 |
+| `check_lesson.mjs` | 旧版整讲体检 |
+| `shot.mjs` / `shot.sh` | 课件页截图 |
+| `extract_items.mjs` / `extract_lesson.mjs` | 从 edu_book_template 原样抽题、抽整讲（只读那边） |
+| `fig_layers.py` / `fig_calib.py` | 题图分层抠图、标定 |
+| `tts.mjs` | 旧版旁白生成 |

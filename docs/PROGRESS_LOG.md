@@ -53,7 +53,7 @@
 - `player/compose.js`：几段黑板拼成一节课
 - `lessons/demo_wave/`：知识点七幕（wave.js）+ 例题第五讲 39 页变式训练2（ex2.js，讲法完全按小蔡口述：乙图找 0.5 s→角度换算→同侧法；B 用甲图角度尺；C 时间账 0.2+0.3+0.3+0.1，数学验算 N 比 M 晚 0.7 s；D 端点两侧各 0.15 s=T/8↔45°）。index.html 是合并后的一节；ex2.html 单独页暂留，等小蔡定删不删
 - 版面规矩：曲线墨色、M 红、N 蓝、时间/角度换算金、绿=对；讲到谁谁亮；推导进演算卡；动效「稳」
-- 打包：软件名 teach-studio。推 feat/classroom 且改了 classroom/** → GitHub Actions 出四个包（Mac arm64/x64 dmg、Windows 安装版+便携版）→ `gh run download` 到 classroom/dist/。0.0.1 已出，Mac arm64 包本机启动验证过，Windows 两个包待小蔡上希沃实测
+- 打包：软件名 teach-studio，**完整方案见 `docs/PACKAGING.md`**。0.0.1 已出；0.0.2 加粉笔（见下方粉笔一节）
 - 本机 `/Applications/teach-studio.app` 是启动器，直接跑本目录开发版（Electron 图标）
 
 **验证**：`node tools/run_all_steps.mjs`（需服务在跑）——整节 54 步翻页笔走通、0 卡住、零脚本报错。
@@ -82,3 +82,9 @@
 - 测试脚本依赖 Electron 带起的 8765 服务：窗口被关就 `ERR_CONNECTION_REFUSED`，先重开窗口。整节测试 `tools/run_all_steps.mjs` 每步等真的完成再按下一步，比固定等待可靠。
 - 打包：gh 令牌要有 `workflow` 权限才能推 `.github/workflows`（10-05 已补）；打包后程序目录只读，作答记录走 `CLASSROOM_RECORDS`（外壳在 `app.isPackaged` 时设到 userData）。
 - 本机启动器是 osacompile 做的，换图标要删 `Assets.car` 和 `CFBundleIconName` 再重签。
+
+### 10-05 晚 · 粉笔与板擦、0.0.2 打包
+- 左下按钮条：粉笔（黑/深红/深蓝）、倒带、板擦。粉笔字单独一层，不跟倒带走；板擦只擦粉笔字，大小跟着接触面（最小 60 宽、最大 300 宽），连点四下清空。课件里「擦某样东西就退回去」的旧逻辑删了。
+- 修：板擦原来只擦报点位置，手快时漏擦；改为擦两次报点之间的整段。
+- 手掌能不能被认出来取决于希沃报不报接触面大小，**未在希沃上验证**，小蔡说到时候自己试。
+- 版本 0.0.2，打包照 `docs/PACKAGING.md`。
