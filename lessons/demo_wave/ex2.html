@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-subject="physics">
+<head>
+<meta charset="UTF-8">
+<title>例题 · 振动图与波形图</title>
+<link rel="stylesheet" href="../../player/deck.css">
+<link rel="stylesheet" href="../../player/board.css">
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { board } from '../../player/board.js';
+import { ex2Board } from './ex2.js';
+const content = ex2Board();
+const b = board({ root: document.getElementById('root'), content, title: '变式训练2' });
+window.__ex = content;
+window.__board = b;
+</script>
+</body>
+</html>

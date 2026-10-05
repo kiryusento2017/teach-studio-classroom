@@ -15,6 +15,23 @@
       "status": "样段"
     },
     {
+      "id": "demo_wave_ex2",
+      "subject": "physics",
+      "subjectName": "物理",
+      "grade": "演示 · 黑板交互",
+      "title": "例题：振动图与波形图（第五讲 39 页变式训练2）",
+      "path": "/lessons/demo_wave/ex2.html",
+      "chapters": [
+        "读题",
+        "A 传播方向",
+        "B M 的位置",
+        "C N 在 1.4 s",
+        "D 最小路程"
+      ],
+      "note": "按老师的解题思路一步步演示；翻页笔替你做",
+      "status": "样段"
+    },
+    {
       "id": "phys_g2tx_lec5",
       "subject": "physics",
       "subjectName": "物理",
