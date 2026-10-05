@@ -40,17 +40,18 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
 .bd-btn.on { background:var(--accent); color:#fff; }
 .bd-menu-btn { padding:0; background:rgba(255,255,255,.6); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
 
-/* 练习模式提示卡：右下角 */
-.bd-note { position:absolute; right:calc(28px * var(--s)); bottom:calc(28px * var(--s)); width:620px; padding:22px 26px; border-radius:20px;
-  background:rgba(46,21,25,.9); color:#fff; box-shadow:0 18px 50px rgba(46,21,25,.3); opacity:0; transform:scale(var(--s)); transform-origin:100% 100%;
+/* 练习模式提示卡（P 键）：顶部正中一条细条，不压黑板内容 */
+.bd-note { position:absolute; left:50%; top:calc(8px * var(--s)); max-width:980px; padding:8px 20px; border-radius:14px;
+  display:flex; align-items:baseline; gap:14px; white-space:nowrap; overflow:hidden;
+  background:rgba(46,21,25,.86); color:#fff; box-shadow:0 10px 30px rgba(46,21,25,.25); opacity:0; transform:translateX(-50%) scale(var(--s)); transform-origin:50% 0;
   transition:opacity .25s; pointer-events:none !important; }
 .bd-note.on { opacity:1; }
-.bd-note small { display:block; font-size:18px; color:#F5DCC4; margin-bottom:6px; letter-spacing:.08em; }
-.bd-note b { display:block; font-size:30px; line-height:1.4; }
-.bd-note p { margin:10px 0 0; font-size:22px; line-height:1.6; color:#F3E6DF; }
-.bd-note i { display:block; margin-top:12px; font-style:normal; font-size:18px; color:#D9A9A0; }
+.bd-note small { font-size:14px; color:#F5DCC4; letter-spacing:.06em; flex:none; }
+.bd-note b { font-size:20px; flex:none; }
+.bd-note p { margin:0; font-size:16px; color:#F3E6DF; overflow:hidden; text-overflow:ellipsis; }
+.bd-note i { display:none; }
 
-.bd-toast { position:absolute; left:50%; top:calc(30px * var(--s)); transform:translateX(-50%) scale(var(--s)); transform-origin:50% 0; padding:10px 22px; border-radius:999px;
+.bd-toast { position:absolute; left:50%; top:calc(64px * var(--s)); transform:translateX(-50%) scale(var(--s)); transform-origin:50% 0; padding:10px 22px; border-radius:999px;
   background:rgba(46,21,25,.75); color:#fff; font:500 22px var(--sans); opacity:0; pointer-events:none !important; }
 .bd-toast.on { animation:bdToast 1.2s ease-out; }
 @keyframes bdToast { 0% { opacity:0 } 15% { opacity:1 } 70% { opacity:1 } 100% { opacity:0 } }

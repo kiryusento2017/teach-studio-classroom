@@ -97,6 +97,7 @@ export function ex2Board() {
   }
   function onStep(a, s, T, fromTruncate) {
     if (fromTruncate) return;
+    if (a === 2 && s === 0 && !has('actB', T)) push(T, 'actB');
     if (a === 3 && s === 0 && !has('actC', T)) push(T, 'actC');
     if (a === 4 && s === 0 && !has('actD', T)) push(T, 'actD');
   }
@@ -206,7 +207,8 @@ export function ex2Board() {
 
   // 角度尺：时间 / 位置 换成角度
   function drawRulerYi(ctx, T) {
-    const p = lin(T, 'ang', 1.6); if (p <= 0) return;
+    const p = lin(T, 'ang', 1.6), kB = 1 - fade(T, 'actB', 0.5); if (p <= 0 || kB < 0.01) return;
+    ctx.save(); ctx.globalAlpha *= kB;
     const marks = [[0, '0°'], [0.3, '90°'], [0.6, '180°'], [0.9, '270°'], [1.2, '360°']];
     ctx.save(); ctx.strokeStyle = C.gold; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(YX0, RUL); ctx.lineTo(YX0 + (yxp(1.2) - YX0) * Math.min(1, p / 0.3), RUL); ctx.stroke(); ctx.restore();
@@ -218,32 +220,35 @@ export function ex2Board() {
       if (big) { text(ctx, t === 0.3 ? '0.3' : '0.6', x, RUL - 14, { size: 17, color: C.gold, align: 'center', alpha: a }); dash(ctx, x, GYC + 4, x, RUL - 30, `rgba(194,124,14,${0.4 * a})`); }
     });
     const a5 = Math.max(0, Math.min(1, (p - 0.75) / 0.25));
-    const kA = 1 - fade(T, 'actC', 0.5);
-    if (a5 > 0 && kA > 0.01) {                                      // 0.5 s 正下方亮出 150°（写在红线右边，不和尺上的字挤）
-      const x = yxp(0.5); ctx.save(); ctx.globalAlpha *= kA;
+    if (a5 > 0) {                                                   // 0.5 s 正下方亮出 150°（写在红线右边，不和尺上的字挤）
+      const x = yxp(0.5); ctx.save();
       ctx.save(); ctx.globalAlpha = a5; dot(ctx, x, RUL, 7, C.accent); ctx.restore();
       text(ctx, '$0.5\\,\\mathrm{s}\\leftrightarrow 150^\\circ$', x + 10, GYC + 88, { size: 21, color: C.accent, weight: 800, alpha: a5 });
       ctx.restore();
     }
+    ctx.restore();
   }
-  function drawRulerJia(ctx, T) {
-    const p = lin(T, 'rx', 1.8); if (p <= 0) return;
+  function drawRulerJia(ctx, T) {                                   // 甲图角度尺：B、C 用，D 撤；刻度每 30° 一格，只标用得到的
+    const p = lin(T, 'rx', 1.8), kD = 1 - fade(T, 'actD', 0.5); if (p <= 0 || kD < 0.01) return;
+    ctx.save(); ctx.globalAlpha *= kD;
     const fr = ['0', '20/3', '40/3', '20', '80/3', '100/3', '40', '140/3', '160/3', '60', '200/3', '220/3', '80'];
     ctx.save(); ctx.strokeStyle = C.gold; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(JX0, RUL); ctx.lineTo(JX0 + (jx(80) - JX0) * Math.min(1, p / 0.3), RUL); ctx.stroke(); ctx.restore();
     fr.forEach((s, i) => {
       const a = Math.max(0, Math.min(1, (p - 0.3 - i * 0.05) / 0.1)); if (a <= 0) return;
       const x = jx(i * 20 / 3), big = i === 1 || i === 2;
-      ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = C.gold; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, RUL - 7); ctx.lineTo(x, RUL + 7); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = C.gold; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, RUL - 7); ctx.lineTo(x, RUL + 7); ctx.stroke(); ctx.restore();
+      if (![0, 1, 2, 3, 6, 8, 12].includes(i)) return;
       text(ctx, `${i * 30}°`, x, RUL - 13, { size: big ? 16 : 13, color: C.gold, weight: big ? 700 : 500, align: 'center', alpha: a });
       text(ctx, s, x, RUL + 30, { size: big ? 20 : 17, color: C.gold, weight: big ? 700 : 500, align: 'center', alpha: a });
     });
     text(ctx, '单位 $\\mathrm{cm}$', jx(80) + 22, RUL + 26, { size: 14, color: C.gold, alpha: Math.max(0, (p - 1.2) * 3) });
+    ctx.restore();
   }
 
   // A：0.5 s 那一刻
   function drawA(ctx, T) {
-    const k = 1 - fade(T, 'actC', 0.5);
+    const k = 1 - fade(T, 'actB', 0.5); if (k < 0.01) return;
     ctx.save(); ctx.globalAlpha = k;
     if (has('t05', T)) {                                            // 红竖线落下来
       const p = sp(T - last('t05', T).t, 0.4), x = yxp(0.5);
@@ -279,7 +284,7 @@ export function ex2Board() {
     ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 78, 0, 2 * PI); ctx.fill(); ctx.restore();
   }
   function drawSame(ctx, T) {
-    const k = 1 - fade(T, 'actC', 0.5);
+    const k = 1 - fade(T, 'actB', 0.5); if (k < 0.01) return;
     const d = last('dir', T); if (!d || T - d.t < 1.6) return;
     const x = jx(XM), y = jy(5);
     ctx.save(); ctx.globalAlpha *= k;
@@ -320,38 +325,51 @@ export function ex2Board() {
     ['c1', 'c2', 'c3', 'c4'].forEach((id, i) => { const e = last(id, T); if (e) th = CSEG[i][0] + (CSEG[i][1] - CSEG[i][0]) * ease(Math.min(1, (T - e.t) / 1.0)); });
     return th;
   }
+  // N 走过的路：画在 N 自己那条竖线上，往上的两段在左边、往下的两段在右边，每段带箭头和编号
+  function nTrack(ctx, T, cx, ymap, w = 5) {
+    ['c1', 'c2', 'c3', 'c4'].forEach((id, i) => {
+      const e = last(id, T); if (!e) return;
+      const k = ease(Math.min(1, (T - e.t) / 1.0)), a0 = CSEG[i][0], a1 = a0 + (CSEG[i][1] - a0) * k;
+      const x = cx + (i < 2 ? -9 : 9), y0 = ymap(A * Math.sin(a0 * PI / 180)), y1 = ymap(A * Math.sin(a1 * PI / 180));
+      ctx.save(); ctx.globalAlpha *= 0.8; arrow(ctx, x, y0, x, y1, C.blue, w, 12); ctx.restore();
+      if (k > 0.5) text(ctx, '①②③④'[i], x + (i < 2 ? -16 : 16), (y0 + y1) / 2 + 6, { size: 15, color: C.blue, weight: 700, align: 'center' });
+    });
+  }
   function drawC(ctx, T) {
     const kD = 1 - fade(T, 'actD', 0.5);
-    if (has('nup', T)) {                                            // 甲图上 N：同侧法 → 往上振
+    ctx.save(); ctx.globalAlpha *= kD;
+    if (has('nup', T) && kD > 0.01) {                                            // 甲图上 N：同侧法 → 往上振
       const p = sp(T - last('nup', T).t, 0.4), x = jx(XN), y = jy(yWave(XN));
       sameSide(ctx, x, y, false, 'rgba(37,99,235,.10)', p);
       arrow(ctx, x + 4, y - 4, x + 4 + 80 * p, y - 4, C.green, 4, 14);
-      arrow(ctx, x - 20, y + 4, x - 20, y + 4 - 56 * p, C.blue, 5, 16);
-      dash(ctx, x - 20, y - 64, x - 20, 340, `rgba(37,99,235,${0.5 * p})`);
-      text(ctx, '$N$ 正准备往上振', x - 20, 330, { size: 21, color: C.blue, weight: 700, align: 'center', alpha: p });
+      if (!has('c1', T)) arrow(ctx, x, y, x, y - 58 * p, C.blue, 5, 16);           // 时间账开始以后由轨迹接替
+      dash(ctx, x, y - 66, x, 340, `rgba(37,99,235,${0.5 * p * (1 - fade(T, 'c1', 0.4))})`);   // 轨迹出来后引线让开
+      text(ctx, '$N$ 正准备往上振', x, 330, { size: 21, color: C.blue, weight: 700, align: 'center', alpha: p });
       if (has('c1', T)) {                                           // 甲图上 N 跟着上下走（大致看出来）
         const th = nPhase(T) * PI / 180;
-        ctx.save(); ctx.globalAlpha = 0.85; dot(ctx, x, jy(A * Math.sin(th)), 9, C.blue); ctx.restore();
+        nTrack(ctx, T, x, jy, 4);
+        ctx.save(); ctx.globalAlpha = 0.9; dot(ctx, x, jy(A * Math.sin(th)), 8, C.blue); ctx.restore();
       }
     }
     if (has('c1', T) && kD > 0.01) {                                // 底部左：小竖尺 + 时间账
-      ctx.save(); ctx.globalAlpha *= kD * fade(T, 'c1', 0.4);
+      ctx.save(); ctx.globalAlpha *= fade(T, 'c1', 0.4);
       text(ctx, '$N$ 的时间账：从 $0.5\\,\\mathrm{s}$ 走到 $1.4\\,\\mathrm{s}$，一共 $0.9\\,\\mathrm{s}$', 110, 735, { size: 22, color: C.ink, weight: 700 });
       ctx.strokeStyle = C.ink3; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(LX, LYC - LK * 11); ctx.lineTo(LX, LYC + LK * 11); ctx.stroke();
       [[10, '10'], [0, '0'], [-10, '−10']].forEach(([v, s]) => { ctx.beginPath(); ctx.moveTo(LX - 8, LYC - v * LK); ctx.lineTo(LX + 8, LYC - v * LK); ctx.stroke(); text(ctx, s, LX - 14, LYC - v * LK + 6, { size: 15, align: 'right', color: C.ink3 }); });
       const th = nPhase(T), y = LYC - A * Math.sin(th * PI / 180) * LK;
-      dot(ctx, LX, y, 11, C.blue);
+      nTrack(ctx, T, LX, v => LYC - v * LK, 5);
+      dot(ctx, LX, y, 10, C.blue);
       let used = 0;
       ['c1', 'c2', 'c3', 'c4'].forEach((id, i) => { const e = last(id, T); if (!e) return; used += [0.2, 0.3, 0.3, 0.1][i];
         text(ctx, CLINE[i], 210, 780 + i * 44, { size: 21, color: C.ink, alpha: Math.min(1, (T - e.t) * 2) }); });
       text(ctx, `已用 $${used.toFixed(1)}\\,\\mathrm{s}$`, 620, 735, { size: 22, color: C.gold, weight: 700 });
-      if (has('c4', T) && T - last('c4', T).t > 1.0) { arrow(ctx, LX + 26, y - 18, LX + 26, y + 34, C.accent, 5, 14); text(ctx, '→ $1.4\\,\\mathrm{s}$ 时 $N$ 在 $-5\\,\\mathrm{cm}$，往下振：C 错', 210, 780 + 4 * 44 + 4, { size: 22, color: C.accent, weight: 700 }); }
+      if (has('c4', T) && T - last('c4', T).t > 1.0) { text(ctx, '→ $1.4\\,\\mathrm{s}$ 时 $N$ 在 $-5\\,\\mathrm{cm}$，往下振：C 错', 210, 780 + 4 * 44 + 4, { size: 22, color: C.accent, weight: 700 }); }
       ctx.restore();
     }
     // 数学方法：N 比 M 晚 0.7 s
-    if (has('m1', T)) {
+    if (has('m1', T) && kD > 0.01) {
       const t0 = last('m1', T).t, p = Math.min(1, (T - t0) / 1.2);
-      ctx.save(); ctx.globalAlpha *= kD > 0 ? 1 : 1;
+      ctx.save();
       ctx.strokeStyle = C.blue; ctx.lineWidth = 4; ctx.beginPath();     // 甲图角度尺上 30° → 240° 的一段
       ctx.moveTo(jx(XM), RUL - 34); ctx.lineTo(jx(XM) + (jx(XN) - jx(XM)) * p, RUL - 34); ctx.stroke();
       [jx(XM), jx(XN)].forEach(X => { ctx.beginPath(); ctx.moveTo(X, RUL - 44); ctx.lineTo(X, RUL - 24); ctx.stroke(); });
@@ -360,6 +378,7 @@ export function ex2Board() {
       text(ctx, '$M$ 在 $30^\\circ$，$N$ 在 $240^\\circ$，差 $210^\\circ=\\tfrac{7}{12}$ 圈', NX0, 712, { size: 21, color: C.blue, alpha: Math.min(1, (T - t0) * 2) });
       text(ctx, '波先到 $M$ 后到 $N$：$N$ 比 $M$ 晚 $\\tfrac{7}{12}\\times 1.2\\,\\mathrm{s}=0.7\\,\\mathrm{s}$', NX0, 744, { size: 21, color: C.blue, alpha: Math.min(1, (T - t0) * 2 - 0.8) });
     }
+    ctx.restore();
     if (has('m2', T)) drawNGraph(ctx, T);
   }
   function drawNGraph(ctx, T) {                                     // 底部右：N 的振动图（乙图往右挪 0.7 s）
@@ -376,7 +395,9 @@ export function ex2Board() {
     ctx.stroke(); ctx.restore();
     text(ctx, done ? '$N$ 的振动图（乙图往右挪 $0.7\\,\\mathrm{s}$）' : '把乙图往右挪…', NX0 + 10, NYC - 104, { size: 20, color: done ? C.blue : C.ink3, weight: 700 });
     ctx.restore();
-    if (has('chk', T)) {                                            // 核对两个点
+    const kD = 1 - fade(T, 'actD', 0.5);
+    if (has('chk', T) && kD > 0.01) {                               // 核对两个点（进 D 就撤）
+      ctx.save(); ctx.globalAlpha *= kD;
       const c0 = last('chk', T).t, p1 = Math.min(1, (T - c0) * 2), p2 = Math.min(1, (T - c0 - 0.8) * 2);
       if (p1 > 0) { ctx.save(); ctx.globalAlpha *= p1; dash(ctx, nxp(0.5), NYC, nxp(0.5), nyp(yN(0.5)), C.blue); dot(ctx, nxp(0.5), nyp(yN(0.5)), 7, C.blue); ctx.restore();
         text(ctx, '$-5\\sqrt{3}$ ✓', nxp(0.5) - 8, nyp(yN(0.5)) + 26, { size: 18, color: C.blue, weight: 700, align: 'center', alpha: p1 }); }
@@ -384,6 +405,7 @@ export function ex2Board() {
         arrow(ctx, nxp(1.4) + 18, nyp(-5) - 10, nxp(1.4) + 18, nyp(-5) + 30, C.accent, 4, 12);
         text(ctx, '$y_N=10\\sin\\left[\\tfrac{5\\pi}{3}(t-0.7)\\right]$：$t=1.4\\,\\mathrm{s}$ → $10\\sin\\tfrac{7\\pi}{6}=-5\\,\\mathrm{cm}$，往下', NX0 - 30, 1030, { size: 19, color: C.accent, weight: 600, alpha: p2 });
       }
+      ctx.restore();
     }
   }
 
@@ -394,8 +416,7 @@ export function ex2Board() {
     const b0 = last('band', T).t, a = Math.min(1, (T - b0) * 2.5), c = bandC(T);
     // 频闪点：每 0.05 s 一个，投到左边的竖尺上 —— 两端挤、中间稀
     ctx.save(); ctx.globalAlpha *= a;
-    for (let t = 0; t <= 2.1 + 1e-9; t += 0.05) { dot(ctx, nxp(t), nyp(yN(t)), 3.2, 'rgba(37,99,235,.55)'); dot(ctx, NX0 - 40, nyp(yN(t)), 3.2, 'rgba(37,99,235,.45)'); }
-    ctx.strokeStyle = 'rgba(37,99,235,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(NX0 - 40, nyp(10)); ctx.lineTo(NX0 - 40, nyp(-10)); ctx.stroke();
+    for (let t = 0; t <= 2.1 + 1e-9; t += 0.05) dot(ctx, nxp(t), nyp(yN(t)), 3.2, 'rgba(37,99,235,.55)');
     // 0.3 s 的窗口
     const x0 = nxp(c - 0.15), x1 = nxp(c + 0.15);
     ctx.fillStyle = 'rgba(194,124,14,.14)'; ctx.fillRect(x0, NYC - 100, x1 - x0, 200);
@@ -407,10 +428,10 @@ export function ex2Board() {
     const pieces = []; let ts = c - 0.15;
     for (const e of [-0.2, 0.4, 1.0, 1.6, 2.2]) if (e > c - 0.15 && e < c + 0.15) { pieces.push([ts, e]); ts = e; }
     pieces.push([ts, c + 0.15]);
-    pieces.forEach(([p, q], i) => { ctx.strokeStyle = C.gold; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(NX0 - 58 - i * 12, nyp(yN(p))); ctx.lineTo(NX0 - 58 - i * 12, nyp(yN(q))); ctx.stroke(); });
+    pieces.forEach(([p, q], i) => { ctx.strokeStyle = C.gold; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(NX0 - 44 - i * 12, nyp(yN(p))); ctx.lineTo(NX0 - 44 - i * 12, nyp(yN(q))); ctx.stroke(); });
     ctx.restore();
-    text(ctx, `这 $0.3\\,\\mathrm{s}$ 走了 $${pathLen(c).toFixed(1)}\\,\\mathrm{cm}$`, x1 + 10, NYC - 70, { size: 20, color: C.gold, weight: 700, alpha: a });
-    if (has('maxseen', T)) text(ctx, '跨平衡位置时最长：$10\\sqrt{2}\\approx 14.1\\,\\mathrm{cm}$', NX0 + 10, 1030, { size: 19, color: C.ink3, alpha: a });
+    text(ctx, `这 $0.3\\,\\mathrm{s}$ 走了 $${pathLen(c).toFixed(1)}\\,\\mathrm{cm}$`, 110, 740, { size: 26, color: C.gold, weight: 700, alpha: a });
+    if (has('maxseen', T)) text(ctx, '跨平衡位置时最长：$10\\sqrt{2}\\approx 14.1\\,\\mathrm{cm}$', 110, 784, { size: 20, color: C.ink3, alpha: a });
     text(ctx, '←→ 拖动 $0.3\\,\\mathrm{s}$ 的框', nxp(1.6), NYC + 128, { size: 17, color: C.gold, align: 'center', alpha: a * (has('half', T) ? 0 : 0.9) });
     if (has('half', T)) {                                           // 端点两侧各 0.15 s
       const p = sp(T - last('half', T).t, 0.4), xc = nxp(c);
@@ -419,7 +440,7 @@ export function ex2Board() {
       text(ctx, '$0.15\\,\\mathrm{s}$', xc + 6, NYC + 122, { size: 18, color: C.accent, weight: 700, align: 'left', alpha: p });
       const L = ['最小：端点两侧各 $0.15\\,\\mathrm{s}$', '$0.15\\,\\mathrm{s}\\div 1.2\\,\\mathrm{s}=\\tfrac{1}{8}$ 圈 $\\leftrightarrow 45^\\circ$', '某处：$y=10\\sin 45^\\circ=5\\sqrt{2}\\,\\mathrm{cm}$', '从某处到端点 $10-5\\sqrt{2}$，来回两趟：', '$s=2\\times(10-5\\sqrt{2})=20-10\\sqrt{2}\\approx 5.9\\,\\mathrm{cm}$'];
       L.forEach((s, i) => { const show = i < 2 ? p : (has('calc', T) ? Math.min(1, (T - last('calc', T).t) * 2 - (i - 2) * 0.8) : 0);
-        text(ctx, s, 110, 740 + i * 46, { size: 23, color: i === 4 ? C.green : C.ink, weight: i === 4 ? 800 : 500, alpha: show }); });
+        text(ctx, s, 110, 836 + i * 42, { size: 23, color: i === 4 ? C.green : C.ink, weight: i === 4 ? 800 : 500, alpha: show }); });
     }
   }
 
