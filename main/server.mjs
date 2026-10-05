@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const RECORDS = join(ROOT, 'userdata', 'records');
+const RECORDS = process.env.CLASSROOM_RECORDS || join(ROOT, 'userdata', 'records');   // 打包后程序目录只读，由外壳指到系统的数据目录
 const PORT = Number(process.env.CLASSROOM_PORT || 8765);
 
 const TYPES = {

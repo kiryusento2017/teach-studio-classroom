@@ -1,0 +1,26 @@
+# teach-studio（上课软件）打包配置。在 GitHub 的机器上打：.github/workflows/build-classroom.yml
+# 只打进上课要用的东西；图标用 Electron 默认的。包没有签名，首次打开要点「仍要打开」。
+appId: com.canlin.teachstudio.classroom
+productName: teach-studio
+directories:
+  output: dist
+files:
+  - main/**
+  - player/**
+  - lessons/**
+  - answer_page/**
+  - package.json
+mac:
+  category: public.app-category.education
+  target: dmg
+  identity: null
+dmg:
+  artifactName: teach-studio-${version}-mac-${arch}.dmg
+win:
+  target: [nsis, portable]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: teach-studio-${version}-win-setup.exe
+portable:
+  artifactName: teach-studio-${version}-win-portable.exe
