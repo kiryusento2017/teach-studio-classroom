@@ -132,14 +132,14 @@ export function board({ root, content, title = '' }) {
   }
   // ── 粉笔：写的字不跟时间走（倒带不撤），只有板擦能擦 ──
   let chalk = [], chalkOn = false, chalkColor = CHALK[0][0];     // chalk：[{ color, pts: [[x,y]…] }]
-  const ER = 30;                                               // 板擦半径（黑板坐标）
-  function eraseAlong(path) {                                  // 板擦只擦粉笔字：经过的点去掉，一笔被擦断就拆成几段
+  const ER = 30, ER_MAX = 150;                                 // 板擦半径（黑板坐标）：最小 30（手指、鼠标、不报接触面的屏），手掌按接触面算，封顶 150
+  function eraseAlong(path, R = ER) {                          // 板擦只擦粉笔字：经过的点去掉，一笔被擦断就拆成几段
     let hit = false;
     const out = [];
     for (const st of chalk) {
       let seg = [];
       for (const q of st.pts) {
-        if (path.some(([x, y]) => Math.hypot(q[0] - x, q[1] - y) < ER)) { hit = true; if (seg.length > 1) out.push({ color: st.color, pts: seg }); seg = []; }
+        if (path.some(([x, y]) => Math.hypot(q[0] - x, q[1] - y) < R)) { hit = true; if (seg.length > 1) out.push({ color: st.color, pts: seg }); seg = []; }
         else seg.push(q);
       }
       if (seg.length > 1) out.push({ color: st.color, pts: seg });
@@ -230,10 +230,10 @@ export function board({ root, content, title = '' }) {
   const P = new Map();                                         // pointerId → { x, y, x0, y0, t0, path, kind }
   let multi = null, eraseKey = false, eraseOnce = false;
   const setEraseOnce = v => { eraseOnce = v; eraBtn.classList.toggle('on', v); };
-  function gest(type, id, x, y, n = 1) {
+  function gest(type, id, x, y, n = 1, r = ER) {               // r：这根手指的板擦半径（接触面多大，板擦就多大）
     lastAction = T;
     if (type === 'down') {
-      const p = { x, y, x0: x, y0: y, t0: T, path: [[x, y]], kind: null, grab: null };
+      const p = { x, y, x0: x, y0: y, t0: T, path: [[x, y]], kind: null, grab: null, r };
       P.set(id, p);
       if (n >= 3 || eraseKey || eraseOnce) { p.kind = 'erase'; return; }
       if (chalkOn && id !== 'auto' && P.size === 1) { p.kind = 'chalk'; p.stroke = { color: chalkColor, pts: [[x, y]] }; chalk.push(p.stroke); return; }
@@ -252,7 +252,10 @@ export function board({ root, content, title = '' }) {
     if (type === 'move') {
       p.x = x; p.y = y; p.path.push([x, y]);
       if (p.kind === 'grab') content.drag?.(p.grab, x, y, T);
-      if (p.kind === 'erase') eraseAlong([[x, y]]);
+      if (p.kind === 'erase') {                              // 擦的是上一个点到这一个点之间的整段（手快时两次报点隔得远，不能只看端点）
+        p.r = r; const [lx, ly] = p.path[p.path.length - 2] ?? [x, y], n = Math.max(1, Math.ceil(Math.hypot(x - lx, y - ly) / (r / 2)));
+        eraseAlong(Array.from({ length: n + 1 }, (_, k) => [lx + (x - lx) * k / n, ly + (y - ly) * k / n]), r);
+      }
       if (p.kind === 'chalk') {                                // 每隔 4 像素记一个点：板擦擦过时断口才干净
         const l = p.stroke.pts[p.stroke.pts.length - 1], d = Math.hypot(x - l[0], y - l[1]), n = Math.floor(d / 4);
         for (let k = 1; k <= n; k++) p.stroke.pts.push([l[0] + (x - l[0]) * k / n, l[1] + (y - l[1]) * k / n]);
@@ -287,12 +290,13 @@ export function board({ root, content, title = '' }) {
     if (corner.length >= 3) { corner = []; resetAct(); }
     return true;
   }
+  const contactR = e => Math.min(ER_MAX, Math.max(ER, Math.max(e.width || 0, e.height || 0) / 2 / scale));   // 接触面 → 板擦半径
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const [x, y] = toBoard(e);
     // 当擦子的几种情况：手掌（接触面大）、笔倒过来用橡皮头、鼠标右键
     const palm = e.pointerType === 'touch' && (e.width > 70 || e.height > 70);
     const penEraser = e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32));
-    gest('down', e.pointerId, x, y, palm || penEraser || e.button === 2 ? 3 : 1); });
-  cv.addEventListener('pointermove', e => { const [x, y] = toBoard(e); gest('move', e.pointerId, x, y); });
+    gest('down', e.pointerId, x, y, palm || penEraser || e.button === 2 ? 3 : 1, contactR(e)); });
+  cv.addEventListener('pointermove', e => { const [x, y] = toBoard(e); gest('move', e.pointerId, x, y, 1, contactR(e)); });
   cv.addEventListener('pointerup', e => { const [x, y] = toBoard(e); gest('move', e.pointerId, x, y); gest('up', e.pointerId, x, y); });
   cv.addEventListener('pointercancel', e => { gest('up', e.pointerId, ...toBoard(e)); });
   cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -381,7 +385,7 @@ export function board({ root, content, title = '' }) {
   function drawInk(g) {                                       // 操作课件时手指划过的痕（识别后由内容决定变成什么；没识别的自己淡掉）、板擦经过的范围
     for (const p of P.values()) if (p.kind === 'ink' || p.kind === 'erase') {
       g.save(); g.lineCap = g.lineJoin = 'round';
-      g.strokeStyle = p.kind === 'erase' ? 'rgba(151,129,124,.25)' : 'rgba(184,29,44,.55)'; g.lineWidth = p.kind === 'erase' ? ER * 2 : 6;
+      g.strokeStyle = p.kind === 'erase' ? 'rgba(151,129,124,.25)' : 'rgba(184,29,44,.55)'; g.lineWidth = p.kind === 'erase' ? p.r * 2 : 6;
       g.beginPath(); p.path.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore();
     }
   }
