@@ -11,20 +11,24 @@
 export const W = 1920, H = 1080;
 
 export function board({ root, content, title = '' }) {
-  // ── 舞台 ──
+  // ── 舞台：画布铺满整块屏幕（任何分辨率、任何长宽比都没有空条），黑板内容按 1920×1080 等比放在正中 ──
   const stage = document.createElement('div');
   stage.className = 'bd-stage'; root.appendChild(stage);
   const cv = document.createElement('canvas'); stage.appendChild(cv);
   const ctx = cv.getContext('2d');
   const ui = document.createElement('div'); ui.className = 'bd-ui'; stage.appendChild(ui);
-  let scale = 1, dpr = 1;
+  let scale = 1, dpr = 1, ox = 0, oy = 0, vw = W, vh = H;
   function fit() {
-    scale = Math.min(innerWidth / W, innerHeight / H); dpr = Math.min(2, (devicePixelRatio || 1) * scale);
-    stage.style.transform = `scale(${scale}) translate(-50%,-50%)`;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    vw = innerWidth; vh = innerHeight;
+    scale = Math.min(vw / W, vh / H); ox = (vw - W * scale) / 2; oy = (vh - H * scale) / 2;
+    dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+    cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
+    document.documentElement.style.setProperty('--s', Math.max(0.8, Math.min(2.4, scale)).toFixed(3));   // 按钮跟着屏幕等比放大
   }
   fit(); addEventListener('resize', fit);
-  const toBoard = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+  const toBoard = e => [(e.clientX - ox) / scale, (e.clientY - oy) / scale];
+  const visible = () => [-ox / scale, -oy / scale, vw / scale, vh / scale];          // 屏幕可见范围（黑板坐标）
 
   // ── UI：幕名、提示卡、目录、特效层 ──
   // 顶栏左侧：目录按钮 + 课名（和一般软件一样，导航放左上角）
@@ -32,7 +36,7 @@ export function board({ root, content, title = '' }) {
   const menuBtn = div('bd-btn bd-menu-btn', bar, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'); menuBtn.title = '目录（M）';
   const chip = div('bd-chip', bar);
   const note = div('bd-note', ui);
-  // 底部正中：工具条（倒带、板擦），位置同一般白板软件
+  // 左下角：倒带、板擦，竖着贴住屏幕左边缘
   const dock = div('bd-dock', ui);
   const backBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg><span>倒带</span>'); backBtn.title = '倒带一步（←）';
   const eraBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 4l5 5-9 9H6l-3-3 12-11z M10 18h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>板擦</span>'); eraBtn.title = '板擦：点一下，下一笔划过哪里就擦哪里';
@@ -212,7 +216,7 @@ export function board({ root, content, title = '' }) {
   }
 
   // ── 主循环 ──
-  const api = { done, say, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
+  const api = { done, say, view: () => ({ ox, oy, scale }), get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
   content.attach?.(api);
   let last = performance.now();
   function frame(now) {
@@ -230,7 +234,11 @@ export function board({ root, content, title = '' }) {
     } else {
       T += dt; runQueue(); content.sim(dt, T);
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+    const [vx, vy, vW, vH] = visible();
+    ctx.fillStyle = content.bg ?? '#FDF6F0'; ctx.fillRect(vx, vy, vW, vH);
+    ctx.fillStyle = content.dot ?? 'rgba(184,29,44,.07)';
+    for (let x = 40 - Math.ceil((40 - vx) / 48) * 48; x < vx + vW; x += 48) for (let y = 40 - Math.ceil((40 - vy) / 48) * 48; y < vy + vH; y += 48) ctx.fillRect(x, y, 2, 2);
     content.render(ctx, T, { hint: !rew && !wipe && cur() && T - lastAction > 6 ? (T - lastAction - 6) : 0, a, s, rewinding: !!rew });
     drawInk(); drawFx(dt);
     requestAnimationFrame(frame);
@@ -246,12 +254,13 @@ export function board({ root, content, title = '' }) {
     dust = dust.filter(d => (d.life -= dt) > 0);
     for (const d of dust) { d.x += d.vx * dt; d.y += d.vy * dt; ctx.fillStyle = `rgba(200,180,170,${d.life})`; ctx.fillRect(d.x, d.y, 4, 4); }
     flashes = flashes.filter(f => (f.t += dt) < 0.5);
-    for (const f of flashes) { ctx.fillStyle = `rgba(255,255,255,${0.85 * (1 - f.t / 0.5)})`; ctx.fillRect(0, 0, W, H); }
-    if (wipe) { const p = Math.min(1, wipe.t / 0.9), x = -400 + p * (W + 800);
+    const [vx, vy, vW, vH] = visible();
+    for (const f of flashes) { ctx.fillStyle = `rgba(255,255,255,${0.85 * (1 - f.t / 0.5)})`; ctx.fillRect(vx, vy, vW, vH); }
+    if (wipe) { const p = Math.min(1, wipe.t / 0.9), x = vx - 400 + p * (vW + 800);
       const g = ctx.createLinearGradient(x - 300, 0, x + 300, 0);
       g.addColorStop(0, 'rgba(253,246,240,0)'); g.addColorStop(0.5, 'rgba(253,246,240,1)'); g.addColorStop(1, 'rgba(253,246,240,0)');
-      ctx.fillStyle = g; ctx.fillRect(x - 300, 0, 600, H); }
-    if (rew) { ctx.fillStyle = 'rgba(184,29,44,.06)'; ctx.fillRect(0, 0, W, H); }
+      ctx.fillStyle = g; ctx.fillRect(x - 300, vy, 600, vH); }
+    if (rew) { ctx.fillStyle = 'rgba(184,29,44,.06)'; ctx.fillRect(vx, vy, vW, vH); }
   }
   requestAnimationFrame(frame);
   return api;

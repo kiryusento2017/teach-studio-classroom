@@ -1,35 +1,49 @@
-/* 黑板引擎的外壳样式：画面以外的东西尽量少、尽量淡，学生看到的只是一块黑板 */
+/* 黑板引擎的外壳样式：画布铺满整块屏幕；按钮贴着真实的屏幕边缘，按 --s（屏幕相对 1920×1080 的比例）等比放大。
+   画面以外的东西尽量少、尽量淡，学生看到的只是一块黑板。 */
 html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
-#root { position:fixed; inset:0; }
-.bd-stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; }
-.bd-stage canvas { position:absolute; inset:0; width:1920px; height:1080px; touch-action:none; user-select:none; -webkit-user-select:none; }
+#root, .bd-stage { position:fixed; inset:0; }
+.bd-stage canvas { position:absolute; left:0; top:0; touch-action:none; user-select:none; -webkit-user-select:none; }
 .bd-ui { position:absolute; inset:0; pointer-events:none; font-family:var(--sans); }
 .bd-ui > * { pointer-events:auto; }
-.bd-bar { position:absolute; left:24px; top:20px; display:flex; align-items:center; gap:14px; }
+
+/* 左上角：目录按钮 + 课名 */
+.bd-bar { position:absolute; left:calc(18px * var(--s)); top:calc(16px * var(--s)); display:flex; align-items:center; gap:14px;
+  transform:scale(var(--s)); transform-origin:0 0; }
 .bd-chip { font:500 22px var(--sans); color:var(--ink3); pointer-events:none; }
 .bd-chip b { color:var(--accent); font-weight:700; }
-.bd-note { position:absolute; left:40px; bottom:40px; width:620px; padding:22px 26px; border-radius:20px; background:rgba(46,21,25,.9); color:#fff;
-  box-shadow:0 18px 50px rgba(46,21,25,.3); opacity:0; transform:translateY(10px); transition:opacity .25s, transform .25s; pointer-events:none !important; }
-.bd-note.on { opacity:1; transform:none; }
+.bd-menu { position:absolute; left:calc(18px * var(--s)); top:calc(84px * var(--s)); width:420px; padding:14px; border-radius:20px;
+  background:rgba(255,255,255,.92); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:0 24px 60px rgba(46,21,25,.18);
+  display:flex; flex-direction:column; gap:6px; transform:scale(var(--s)); transform-origin:0 0; transition:opacity .2s, translate .2s; }
+.bd-menu.off { opacity:0; translate:-14px 0; pointer-events:none; }
+.bd-menu button, .bd-menu a { text-align:left; border:none; background:none; padding:14px 16px; border-radius:12px; font:500 24px var(--sans); color:var(--ink); cursor:pointer; text-decoration:none; }
+.bd-menu button:hover, .bd-menu a:hover { background:var(--bg); }
+.bd-menu .bd-home { color:var(--ink3); font-size:20px; }
+
+/* 左下角：倒带、板擦，竖着贴住屏幕左边缘（像一个拉手） */
+.bd-dock { position:absolute; left:0; bottom:calc(28px * var(--s)); display:flex; flex-direction:column; gap:4px; padding:6px 6px 6px 0;
+  border-radius:0 18px 18px 0; background:rgba(255,255,255,.6); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  box-shadow:0 8px 28px rgba(46,21,25,.10); transform:scale(var(--s)); transform-origin:0 100%; opacity:.75; transition:opacity .2s; }
+.bd-dock:hover { opacity:1; }
+.bd-dock .bd-btn { flex-direction:column; gap:2px; width:64px; height:64px; padding:0; border-radius:0 14px 14px 0; font-size:15px; }
+
+.bd-btn { min-width:52px; height:52px; padding:0 14px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px; font:600 20px var(--sans);
+  color:var(--ink2); cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none; transition:transform .16s, background .2s, color .2s; }
+.bd-btn:hover { background:rgba(46,21,25,.06); } .bd-btn:active { transform:scale(.95); }
+.bd-btn.on { background:var(--accent); color:#fff; }
+.bd-menu-btn { padding:0; background:rgba(255,255,255,.6); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+
+/* 练习模式提示卡：右下角 */
+.bd-note { position:absolute; right:calc(28px * var(--s)); bottom:calc(28px * var(--s)); width:620px; padding:22px 26px; border-radius:20px;
+  background:rgba(46,21,25,.9); color:#fff; box-shadow:0 18px 50px rgba(46,21,25,.3); opacity:0; transform:scale(var(--s)); transform-origin:100% 100%;
+  transition:opacity .25s; pointer-events:none !important; }
+.bd-note.on { opacity:1; }
 .bd-note small { display:block; font-size:18px; color:#F5DCC4; margin-bottom:6px; letter-spacing:.08em; }
 .bd-note b { display:block; font-size:30px; line-height:1.4; }
 .bd-note p { margin:10px 0 0; font-size:22px; line-height:1.6; color:#F3E6DF; }
 .bd-note i { display:block; margin-top:12px; font-style:normal; font-size:18px; color:#D9A9A0; }
-.bd-dock { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); display:flex; gap:6px; padding:6px; border-radius:20px;
-  background:rgba(255,255,255,.6); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 8px 28px rgba(46,21,25,.10); opacity:.7; transition:opacity .2s; }
-.bd-dock:hover { opacity:1; }
-.bd-btn { min-width:56px; height:52px; padding:0 14px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px; font:600 20px var(--sans);
-  color:var(--ink2); cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none; transition:transform .16s, background .2s, color .2s; }
-.bd-btn:hover { background:rgba(46,21,25,.06); } .bd-btn:active { transform:scale(.95); }
-.bd-btn.on { background:var(--accent); color:#fff; }
-.bd-menu-btn { min-width:52px; padding:0; background:rgba(255,255,255,.6); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
-.bd-menu { position:absolute; left:24px; top:86px; width:420px; padding:14px; border-radius:20px; background:rgba(255,255,255,.92);
-  backdrop-filter:blur(20px); box-shadow:0 24px 60px rgba(46,21,25,.18); display:flex; flex-direction:column; gap:6px; transition:opacity .2s, transform .2s; }
-.bd-menu.off { opacity:0; transform:translateX(-14px); pointer-events:none; }
-.bd-menu button, .bd-menu a { text-align:left; border:none; background:none; padding:14px 16px; border-radius:12px; font:500 24px var(--sans); color:var(--ink); cursor:pointer; text-decoration:none; }
-.bd-menu button:hover, .bd-menu a:hover { background:var(--bg); }
-.bd-menu .bd-home { color:var(--ink3); font-size:20px; }
-.bd-toast { position:absolute; left:50%; top:40px; transform:translateX(-50%); padding:10px 22px; border-radius:999px; background:rgba(46,21,25,.75); color:#fff;
-  font:500 22px var(--sans); opacity:0; pointer-events:none !important; }
+
+.bd-toast { position:absolute; left:50%; top:calc(30px * var(--s)); transform:translateX(-50%) scale(var(--s)); transform-origin:50% 0; padding:10px 22px; border-radius:999px;
+  background:rgba(46,21,25,.75); color:#fff; font:500 22px var(--sans); opacity:0; pointer-events:none !important; }
 .bd-toast.on { animation:bdToast 1.2s ease-out; }
 @keyframes bdToast { 0% { opacity:0 } 15% { opacity:1 } 70% { opacity:1 } 100% { opacity:0 } }
+@media (prefers-reduced-motion: reduce) { .bd-menu, .bd-note, .bd-btn { transition:none; } }
