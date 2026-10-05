@@ -56,7 +56,7 @@
 - 打包：软件名 teach-studio。推 feat/classroom 且改了 classroom/** → GitHub Actions 出四个包（Mac arm64/x64 dmg、Windows 安装版+便携版）→ `gh run download` 到 classroom/dist/。0.0.1 已出，Mac arm64 包本机启动验证过，Windows 两个包待小蔡上希沃实测
 - 本机 `/Applications/teach-studio.app` 是启动器，直接跑本目录开发版（Electron 图标）
 
-**验证**：`node _tmp/bd/full.mjs`（需服务在跑）——整节 54 步翻页笔走通、0 卡住、零脚本报错。
+**验证**：`node tools/run_all_steps.mjs`（需服务在跑）——整节 54 步翻页笔走通、0 卡住、零脚本报错。
 
 **待小蔡定**：前七幕「波形图」卡片红色要不要改；ex2.html 删不删；第五、九讲旧成品删不删（三层清单之前列过）；曼波音频 media/mambo.mp3 还没给；出新包时版本号要往上加。
 
@@ -79,6 +79,6 @@
 - 板书翻页：和翻页同一刻写的那条属于上一页（判断用 `>` 不用 `>=`）；翻页时机是「写新一段第一条板书时」，不是「进新一段时」，否则上一段最后一条板书一闪就没。
 - 按住拖的东西（D 的框）手指没动要转成 tap，否则「点一下」被当成拖，步骤卡住。
 - 动的东西判定：用竖带/左右位置 + 补上按下到抬手间的位移，不要用定格（小蔡：「不要停」）。
-- 测试脚本依赖 Electron 带起的 8765 服务：窗口被关就 `ERR_CONNECTION_REFUSED`，先重开窗口。整节测试 `_tmp/bd/full.mjs` 每步等真的完成再按下一步，比固定等待可靠。
+- 测试脚本依赖 Electron 带起的 8765 服务：窗口被关就 `ERR_CONNECTION_REFUSED`，先重开窗口。整节测试 `tools/run_all_steps.mjs` 每步等真的完成再按下一步，比固定等待可靠。
 - 打包：gh 令牌要有 `workflow` 权限才能推 `.github/workflows`（10-05 已补）；打包后程序目录只读，作答记录走 `CLASSROOM_RECORDS`（外壳在 `app.isPackaged` 时设到 userData）。
 - 本机启动器是 osacompile 做的，换图标要删 `Assets.car` 和 `CFBundleIconName` 再重签。
