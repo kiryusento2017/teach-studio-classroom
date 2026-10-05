@@ -60,7 +60,7 @@ export function waveBoard() {
   }
   // 松手后估计老师刚才抖的节奏（两次以上过零），按这个节奏继续振；只抖一下就是一个单脉冲
   function motorFrom(T) {
-    const rec = srcS.filter(p => p.t > T - 3);
+    const rec = srcS.filter(p => p.t > T - 6);              // 看最近 6 s：老师抖得慢也认
     const zc = [];
     for (let k = 1; k < rec.length; k++) if ((rec[k - 1].u > 0) !== (rec[k].u > 0) && Math.abs(rec[k].u - rec[k - 1].u) > 0.5) zc.push(rec[k].t);
     if (zc.length < 3) return null;
@@ -199,7 +199,7 @@ export function waveBoard() {
         void yTop;
         // 平衡位置虚线 + 回复力
         ctx.setLineDash([8, 10]); ctx.strokeStyle = C.ink3; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(BX - 150, BY); ctx.lineTo(BX + 150, BY); ctx.stroke(); ctx.setLineDash([]);
-        text(ctx, '平衡位置', BX - 160, BY - 10, { size: 24, color: C.ink3, align: 'right' });
+        text(ctx, '平衡位置', BX + 158, BY + 34, { size: 24, color: C.ink3 });
         const fl = -yb * 0.95;
         if (Math.abs(fl) > 8) { arrow(ctx, BX + BR + 34, y, BX + BR + 34, y + fl, C.accent, 9, 26); text(ctx, '回复力', BX + BR + 52, y + fl / 2 + 10, { size: 26, color: C.accent, weight: 700, alpha: Math.min(1, Math.abs(fl) / 40) }); }
       }
@@ -300,5 +300,6 @@ export function waveBoard() {
   return {
     acts, sim, render, hit, grab, drag, release, tap, stroke, erase, truncate,
     attach(x) { api = x; },
+    debug: () => ({ n: srcS.length, maxU: Math.max(0, ...srcS.slice(-400).map(p => Math.abs(p.u))), motor: !!src.motor, grab: src.grab }),
   };
 }

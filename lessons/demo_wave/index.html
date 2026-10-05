@@ -11,7 +11,9 @@
 <script type="module">
 import { board } from '../../player/board.js';
 import { waveBoard } from './wave.js';
-const b = board({ root: document.getElementById('root'), content: waveBoard(), title: '什么是波' });
+const content = waveBoard();
+const b = board({ root: document.getElementById('root'), content, title: '什么是波' });
+window.__wave = content;
 window.__board = b;
 </script>
 </body>

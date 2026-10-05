@@ -7,7 +7,7 @@
 //   单指：点、按住拖、划线          两指同时按住：拍照（由内容决定是否响应）
 //   两指一起往左划：倒带一步        三指（或手掌）抹过：擦掉
 //   翻页笔 →/PageDown：替老师做当前这一步    ←/PageUp 短按：倒带一步，长按 1 秒：整幕重来
-//   左上角连点三下：整幕重来        P：练习模式提示卡        M：目录        E 按住 + 鼠标拖：擦（无触屏时）
+//   右上角连点三下：整幕重来        P：练习模式提示卡        M：目录        E 按住 + 鼠标拖：擦（无触屏时）
 export const W = 1920, H = 1080;
 
 export function board({ root, content, title = '' }) {
@@ -20,16 +20,22 @@ export function board({ root, content, title = '' }) {
   let scale = 1, dpr = 1;
   function fit() {
     scale = Math.min(innerWidth / W, innerHeight / H); dpr = Math.min(2, (devicePixelRatio || 1) * scale);
-    stage.style.transform = `translate(-50%,-50%) scale(${scale})`;
+    stage.style.transform = `scale(${scale}) translate(-50%,-50%)`;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   }
   fit(); addEventListener('resize', fit);
   const toBoard = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
 
   // ── UI：幕名、提示卡、目录、特效层 ──
-  const chip = div('bd-chip', ui);
+  // 顶栏左侧：目录按钮 + 课名（和一般软件一样，导航放左上角）
+  const bar = div('bd-bar', ui);
+  const menuBtn = div('bd-btn bd-menu-btn', bar, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'); menuBtn.title = '目录（M）';
+  const chip = div('bd-chip', bar);
   const note = div('bd-note', ui);
-  const menuBtn = div('bd-menu-btn', ui, '☰');
+  // 底部正中：工具条（倒带、板擦），位置同一般白板软件
+  const dock = div('bd-dock', ui);
+  const backBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg><span>倒带</span>'); backBtn.title = '倒带一步（←）';
+  const eraBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 4l5 5-9 9H6l-3-3 12-11z M10 18h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>板擦</span>'); eraBtn.title = '板擦：点一下，下一笔划过哪里就擦哪里';
   const menu = div('bd-menu off', ui);
   const toast = div('bd-toast', ui);
   function div(cls, parent, html = '') { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; parent.appendChild(d); return d; }
@@ -111,13 +117,14 @@ export function board({ root, content, title = '' }) {
 
   // ── 手势层 ──
   const P = new Map();                                         // pointerId → { x, y, x0, y0, t0, path, kind }
-  let multi = null, eraseKey = false;
+  let multi = null, eraseKey = false, eraseOnce = false;
+  const setEraseOnce = v => { eraseOnce = v; eraBtn.classList.toggle('on', v); };
   function gest(type, id, x, y, n = 1) {
     lastAction = T;
     if (type === 'down') {
       const p = { x, y, x0: x, y0: y, t0: T, path: [[x, y]], kind: null, grab: null };
       P.set(id, p);
-      if (n >= 3 || eraseKey) { p.kind = 'erase'; return; }
+      if (n >= 3 || eraseKey || eraseOnce) { p.kind = 'erase'; return; }
       if (P.size === 2 && id !== 'auto') {                     // 两指：先记下，抬起时看是「拍照」（按住）还是「倒带」（往左划）
         multi = { t0: T, pts: [...P.values()].map(q => [q.x, q.y]) };
         for (const q of P.values()) { if (q.grab) content.release?.(q.grab, T); q.grab = null; q.kind = 'multi'; }
@@ -138,6 +145,7 @@ export function board({ root, content, title = '' }) {
     }
     if (type === 'up') {
       P.delete(id);
+      if (p.kind === 'erase' && eraseOnce) setEraseOnce(false);
       if (p.kind === 'grab') content.release?.(p.grab, T);
       else if (p.kind === 'ink') {
         const dx = p.x - p.x0, dy = p.y - p.y0, len = Math.hypot(dx, dy), dur = T - p.t0;
@@ -152,17 +160,19 @@ export function board({ root, content, title = '' }) {
       }
     }
   }
-  // 左上角连点三下：整幕重来（不显示按钮，学生看不出来）
+  // 右上角连点三下：整幕重来（不显示按钮，学生看不出来）
   let corner = [];
   function cornerTap(x, y) {
-    if (x > 140 || y > 140) return false;
+    if (x < W - 140 || y > 140) return false;
     corner = corner.filter(t => T - t < 1.2); corner.push(T);
     if (corner.length >= 3) { corner = []; resetAct(); }
     return true;
   }
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const [x, y] = toBoard(e);
-    const n = e.pointerType === 'touch' && (e.width > 70 || e.height > 70) ? 3 : 1;   // 手掌的接触面大：当擦子
-    gest('down', e.pointerId, x, y, e.button === 2 ? 3 : n); });
+    // 当擦子的几种情况：手掌（接触面大）、笔倒过来用橡皮头、鼠标右键
+    const palm = e.pointerType === 'touch' && (e.width > 70 || e.height > 70);
+    const penEraser = e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32));
+    gest('down', e.pointerId, x, y, palm || penEraser || e.button === 2 ? 3 : 1); });
   cv.addEventListener('pointermove', e => { const [x, y] = toBoard(e); gest('move', e.pointerId, x, y); });
   cv.addEventListener('pointerup', e => { const [x, y] = toBoard(e); gest('move', e.pointerId, x, y); gest('up', e.pointerId, x, y); });
   cv.addEventListener('pointercancel', e => { gest('up', e.pointerId, ...toBoard(e)); });
@@ -186,6 +196,8 @@ export function board({ root, content, title = '' }) {
   // ── 目录：跳到某一幕（之前各步由黑板快速替老师做完，那一幕该有的东西都摆好） ──
   function toggleMenu(v) { menu.classList.toggle('off', v === undefined ? !menu.classList.contains('off') : !v); }
   menuBtn.onclick = () => toggleMenu();
+  backBtn.onclick = () => rewindStep();
+  eraBtn.onclick = () => setEraseOnce(!eraseOnce);
   menu.innerHTML = '<a href="/player/index.html" class="bd-home">← 回到首页</a>' + acts.map((x, i) => `<button data-i="${i}">第 ${i + 1} 幕　${x.name}</button>`).join('');
   menu.querySelectorAll('button').forEach(b => b.onclick = () => { toggleMenu(false); jumpTo(+b.dataset.i); });
   function jumpTo(k) {
