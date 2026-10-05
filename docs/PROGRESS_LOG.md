@@ -37,9 +37,27 @@
 - 版面硬线：内容不低于约 830px（字幕区），知识点页模型区 1180×780
 - 提交到 4ec3be7（feat/classroom）
 
-## 2026-10-04 深夜 · 第五讲整讲完成（新会话交接点 · 从这里接）
+## 2026-10-04 深夜 · 第五讲整讲完成（上一个交接点，已被下一节取代）
 
 **已完成**：28 页全部有画面（4 段片子、9 个知识点页、13 道题、开篇/路线图/收尾）；首页选课 player/index.html + catalog.json；Electron 默认开首页。
 **验证**：`node tools/check_lesson.mjs lessons/phys_g2tx_lec5`（需服务在跑）——全部步骤冻结帧零报错；播放模式翻 91 次到收尾、后退正常。
 **下一步**（等小蔡看过再定）：小蔡真机过一遍挑问题；片子音效；scenes/ 下旧版 opening/ style_city/ taipei101/ why_shm/ 是否删除（未引用，等小蔡定）；Windows/mac 打包。
 **关键状态**：提交到 feat/classroom；起法 `cd classroom && npm start`。
+
+## 2026-10-05 · 黑板课「波形图与振动图」+ 例题 + 打包（新会话交接点 · 从这里接）
+
+**方向（10-04 改口后）**：课件是老师手里的黑板——画面跟着老师的手走，不自动播、不配旁白；一根手指或一支笔能完成全部操作。第五讲旧版（lessons/phys_g2tx_lec5）按小蔡要求暂不动，删不删等他定。
+
+**已完成**：
+- 引擎 `player/board.js`：手势、倒带（时间倒流）、擦除、整幕重来、翻页笔代做、练习提示（P 键，顶部细条）、目录跳转、板书（楷体，公式 KaTeX，写满自动缩小，新一段翻页）、按住定格、公式层（`$…$` 一律 KaTeX）
+- `player/compose.js`：几段黑板拼成一节课
+- `lessons/demo_wave/`：知识点七幕（wave.js）+ 例题第五讲 39 页变式训练2（ex2.js，讲法完全按小蔡口述：乙图找 0.5 s→角度换算→同侧法；B 用甲图角度尺；C 时间账 0.2+0.3+0.3+0.1，数学验算 N 比 M 晚 0.7 s；D 端点两侧各 0.15 s=T/8↔45°）。index.html 是合并后的一节；ex2.html 单独页暂留，等小蔡定删不删
+- 版面规矩：曲线墨色、M 红、N 蓝、时间/角度换算金、绿=对；讲到谁谁亮；推导进演算卡；动效「稳」
+- 打包：软件名 teach-studio。推 feat/classroom 且改了 classroom/** → GitHub Actions 出四个包（Mac arm64/x64 dmg、Windows 安装版+便携版）→ `gh run download` 到 classroom/dist/。0.0.1 已出，Mac arm64 包本机启动验证过，Windows 两个包待小蔡上希沃实测
+- 本机 `/Applications/teach-studio.app` 是启动器，直接跑本目录开发版（Electron 图标）
+
+**验证**：`node _tmp/bd/full.mjs`（需服务在跑）——整节 54 步翻页笔走通、0 卡住、零脚本报错。
+
+**待小蔡定**：前七幕「波形图」卡片红色要不要改；ex2.html 删不删；第五、九讲旧成品删不删（三层清单之前列过）；曼波音频 media/mambo.mp3 还没给；出新包时版本号要往上加。
+
+**关键状态**：分支 feat/classroom 已推远端；起法 `cd classroom && npm start` 或点 teach-studio 图标。
