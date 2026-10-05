@@ -62,4 +62,4 @@
 
 ## 本机不装包
 
-本机用 `/Applications/teach-studio.app`：它只是个启动器，直接跑 `classroom/` 这个开发目录，改了代码点开就是最新的，不用打包。换图标的坑见记忆 `reference_osacompile_applet_icon`。
+本机用 `/Applications/teach-studio.app`：它只是个启动器，直接跑 `classroom/` 这个开发目录，改了代码点开就是最新的，不用打包。它的 Info.plist 补过 `CFBundleIdentifier=com.canlin.teachstudio.dev`（不补的话启动台和聚焦里找不到它）；换图标、补标识的做法见记忆 `reference_osacompile_applet_icon`。
