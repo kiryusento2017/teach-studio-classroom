@@ -46,7 +46,7 @@ export function board({ root, content, title = '' }) {
 
   // ── 时间与步骤 ──
   const acts = content.acts;                                    // [{ name, steps: [{ id, hint, note, auto }] }]
-  let T = 0, a = 0, s = 0, stepT = 0, lastAction = 0, practice = false;
+  let T = 0, a = 0, s = 0, stepT = 0, lastAction = 0, practice = false, hold = false;   // hold：老师按住画面不放 → 时间定格
   let stepLog = [{ T: 0, a: 0, s: 0 }];
   let rew = null;                                              // 倒带动画：{ from, to, t }
   let wipe = null, dust = [], queue = [], flashes = [];
@@ -204,6 +204,7 @@ export function board({ root, content, title = '' }) {
     }
     if (type === 'up') {
       P.delete(id);
+      if (hold && P.size === 0 && p.kind !== 'grab') hold = false;
       if (p.kind === 'erase' && eraseOnce) setEraseOnce(false);
       if (p.kind === 'grab') content.release?.(p.grab, T);
       else if (p.kind === 'ink') {
@@ -272,7 +273,7 @@ export function board({ root, content, title = '' }) {
   }
 
   // ── 主循环 ──
-  const api = { done, say, view: () => ({ ox, oy, scale }), get stepId() { return cur()?.id; }, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
+  const api = { done, say, setHold: v => { hold = v; }, get held() { return hold; }, view: () => ({ ox, oy, scale }), get stepId() { return cur()?.id; }, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
   content.attach?.(api);
   let last = performance.now();
   function frame(now) {
@@ -287,7 +288,7 @@ export function board({ root, content, title = '' }) {
       if (wipe.t > 0.45 && !wipe.cut) { truncateTo(wipe.to); wipe.cut = true; }
       if (wipe.t > 0.9) wipe = null;
       T += dt; content.sim(dt, T);
-    } else {
+    } else if (!hold) {
       T += dt; runQueue(); content.sim(dt, T);
     }
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);

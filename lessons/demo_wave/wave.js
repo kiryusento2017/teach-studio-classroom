@@ -4,8 +4,9 @@
 //   3 横波与纵波：左右抖 → 纵波（疏密）；上下抖 → 横波
 //   4 波速、频率、波长：声音从空气进入水中（曲线是图像，不是声音的样子）；点两处看每秒振几次；拧旋钮换音调
 //   5 波形图与振动图：两张一样的图 → 一笔圈住绳子拍下波形图 → 在一点下面竖划长出振动图（从这里起绳子是光滑的）
-//   6 两张图是同一个东西：把波形图往后推 → 按时间叠成时空曲面；拖两把「刀」切出两张图；点波峰看山脊 = 波速
-//   7 判断振动方向：在波形图上点一点 → 问号；把波形沿传播方向推一下 → 揭晓
+//   6 两张图是同一个东西：圈住绳子开始连拍 → 照片一张张从绳上落下、往下流；点一行 → 那一刻的波形图；
+//     点绳上一点 → 每张照片上这一点连成一竖列，放平就是它的振动图；点波峰 → 斜纹的斜度 = 波速；按住画面不放 = 定格
+//   7 判断振动方向：在留下来的波形图上点一点 → 问号；把波形沿传播方向推一下 → 揭晓
 // 每一幕结束，老师点右侧板书区，结论一字一字写出来（引擎负责）。
 // 画面 = 时间 T 的函数：运动按时间记下来，倒带就是把时间往回拨，擦除就是退回到那样东西画出来之前。
 // 波用「延迟」模型：位置 x 处重复波源 x/v 秒之前的动作——后面的点重复前面的点，只是晚一点。
@@ -22,9 +23,9 @@ const XR = RX0 + (NB - 1) * GAP;                                    // 绳的右
 const SB = 640, SX0 = 150, SX1 = 1400, SYC = 560, SA = 70, VA = 110, VW = 484;   // 水面位置、曲线左右端、中线、振幅、空气 / 水中速度（像素/秒，按 340 : 1500）
 // 第五幕的两张图
 const GY1 = 500, GY2 = 790, GS = 0.6;
-// 时空曲面（第六幕）
-const KS = 24, DT = 0.2, FX0 = 120, FW = 680, FY0 = 740, DX = 17, DY = -12, SS = 0.45;   // 片数、相邻两片的时间差、正面左端、宽、基线、每片往后的偏移、纵向缩放
-const PW = { x0: 100, x1: 820, y: 935 }, PV = { x0: 900, x1: 1400, y: 935 };              // 曲面下方两块小图
+// 连拍（第六幕）：照片每隔 DTW 秒从绳上落下一张，往下流
+const DTW = 0.15, WY0 = 410, RH = 39, NROW = 11, RS = 0.17;                         // 拍照间隔、第一行的位置、行高、显示几行、照片里的纵向缩放
+const PVB = { x0: 100, x1: 700, y: 955 }, PW = { x0: 780, x1: 1380, y: 955 };       // 底部两张图：振动图（左）、留下来的波形图（右）
 
 export function waveBoard() {
   let api = null;
@@ -33,7 +34,7 @@ export function waveBoard() {
   let phS = [];                    // { t, ph, f }：喇叭的相位与频率
   let src = { ux: 0, uy: 0, grab: false, axis: null, gx: 0, gy: 0, fx: 0, fy: 0, motor: null };
   let snd = { on: false, f: 1.0, ph: 0, grabKnob: false, ky: 0, f0: 1.0 };
-  let knife = { kt: KS - 1, kx: 20, drag: null, start: 0 };
+  let wf = { down: 0, x: 0, y: 0 };                               // 连拍区里按下的手指（按住不放 = 定格）
   const last = (type, T) => { let r = null; for (const e of ev) if (e.type === type && e.t <= T) r = e; return r; };
   const has = (type, T) => !!last(type, T);
   const sampleAt = (arr, t, key) => {
@@ -113,28 +114,35 @@ export function waveBoard() {
     return { t0: T, A, P, ph, axis };
   }
 
-  // ── 时空曲面：在 stack 那一刻冻结的最近 KS 张「照片」──
-  const sheetT = (k, T) => { const e = last('stack', T); return e ? e.t - (KS - 1 - k) * DT : 0; };
-  const SXp = (i, k) => FX0 + (i / (NB - 1)) * FW + k * DX;
-  const SYp = (y, k) => FY0 + k * DY - y * SS;
-  const sheetY = (i, k, T) => beadU(i, sheetT(k, T))[1];
+  // ── 连拍：第 n 张照片在 t0 + n·DTW 时刻拍下；p = 它已经「落下」了几格（p < 1 时正在从绳上掉下来）──
+  const filmE = T => last('film', T);
+  function photos(T) {
+    const e = filmE(T); if (!e) return [];
+    const out = [], nMax = Math.floor((T - e.t) / DTW);
+    for (let n = nMax; n >= 0; n--) {
+      const tn = e.t + n * DTW, p = (T - tn) / DTW; if (p > NROW + 0.6) break;
+      const k = Math.min(1, p), ease = 1 - Math.pow(1 - k, 3);
+      const y = p < 1 ? ropeY(T) + (WY0 - ropeY(T)) * ease : WY0 + (p - 1) * RH;
+      const sc = p < 1 ? 1 + (RS - 1) * ease : RS;
+      const alpha = p > NROW - 1 ? Math.max(0, NROW + 0.6 - p) / 1.6 : 1;
+      out.push({ n, tn, p, y, sc, alpha });
+    }
+    return out;
+  }
+  const inWF = (x, y) => x > 70 && x < XR + 40 && y > WY0 - 30 && y < WY0 + (NROW - 1) * RH + 20;
 
   // ── 手势 ──
-  const panelBox = { x0: 80, x1: XR + 60, y0: GY1 - 110, y1: GY1 + 110 };
   function hit(x, y, T, a) {
     if (has('rope', T) && a !== 3 && a < 5) { const [sx, sy] = beadXY(0, T); if (Math.hypot(x - sx, y - sy) < 70) return 'src'; }
     if (a === 3 && has('spk', T) && Math.hypot(x - 300, y - 900) < 70) return 'knob';
-    if (a >= 5 && has('stack', T)) {
-      if (Math.hypot(x - (FX0 - 40 + knife.kt * DX), y - (FY0 + 30 + knife.kt * DY)) < 55) return 'kt';
-      if (Math.hypot(x - SXp(knife.kx, 0), y - (FY0 + 60)) < 55) return 'kx';
-    }
+    if (a >= 5 && filmE(T) && inWF(x, y)) return 'wf';
     return null;
   }
   const rubber = (d, lim) => lim * Math.tanh(d / lim);
   function grab(h, x, y, T) {
     if (h === 'src') { Object.assign(src, { grab: true, axis: null, gx: x, gy: y, fx: src.ux, fy: src.uy, motor: null }); ev.push({ t: T, type: 'stopMotor' }); }
     if (h === 'knob') { snd.grabKnob = true; snd.ky = y; snd.f0 = snd.f; }
-    if (h === 'kt' || h === 'kx') { knife.drag = h; knife.start = h === 'kt' ? knife.kt : knife.kx; }
+    if (h === 'wf') { wf = { down: performance.now(), x, y }; }
   }
   function drag(h, x, y, T) {
     if (h === 'src') {
@@ -144,8 +152,7 @@ export function waveBoard() {
       if (src.axis === 'x') { src.fx = rubber(x - RX0, LX); src.fy = 0; }
     }
     if (h === 'knob') snd.f = Math.max(0.5, Math.min(1.8, snd.f0 - (y - snd.ky) / 220));
-    if (h === 'kt') { const p = ((x - (FX0 - 40)) * DX + (y - (FY0 + 30)) * DY) / (DX * DX + DY * DY); knife.kt = Math.max(0, Math.min(KS - 1, Math.round(p))); }
-    if (h === 'kx') knife.kx = Math.max(1, Math.min(NB - 1, Math.round((x - FX0) / FW * (NB - 1))));
+    if (h === 'wf' && Math.hypot(x - wf.x, y - wf.y) > 30) wf.down = 0;      // 手指划开了，就不算按住
   }
   function release(h, T) {
     if (h === 'src') {
@@ -154,11 +161,10 @@ export function waveBoard() {
       if (m) { src.motor = m; ev.push({ t: T, type: 'motor', ...m }); if (m.axis === 'y') { api.done('shake'); api.done('trans'); } else api.done('long'); }
     }
     if (h === 'knob') { snd.grabKnob = false; ev.push({ t: T, type: 'knob', f: snd.f }); if (Math.abs(snd.f - 1.0) > 0.25) api.done('knob'); }
-    if (h === 'kt' || h === 'kx') {
-      const v = h === 'kt' ? knife.kt : knife.kx;
-      ev.push({ t: T, type: h, v });
-      if (Math.abs(v - knife.start) >= 3) api.done(h === 'kt' ? 'knifeT' : 'knifeX');
-      knife.drag = null;
+    if (h === 'wf') {
+      const wasHold = api.held; api.setHold(false);
+      if (!wasHold && wf.down) wfTap(wf.x, wf.y, T);                      // 没按住：当成点了一下
+      wf.down = 0;
     }
   }
   function tap(x, y, T) {
@@ -175,14 +181,27 @@ export function waveBoard() {
       if (ev.some(e => e.type === 'probe' && e.side === 'air') && ev.some(e => e.type === 'probe' && e.side === 'water')) api.done('probes');
     }
     if (st === 'conflict' && x < 1400) { ev.push({ t: T, type: 'conflict' }); api.done('conflict'); }
-    if (st === 'ridge' && x < 1400) {
-      let bk = 0, bi = 0, bd = 1e9;
-      for (let k = 0; k < KS; k++) for (let i = 0; i < NB; i += 0.5) { const d = Math.hypot(SXp(i, k) - x, SYp(sheetY(i, k, T), k) - y); if (d < bd) { bd = d; bk = k; bi = i; } }
-      if (bd < 90) { ev.push({ t: T, type: 'ridge', k: bk, i: refineCrest(bi, bk, T) }); api.done('ridge'); }
+    if (st === 'col' && Math.abs(y - ropeY(T)) < 170 && x > RX0 + 40 && x < XR + 20) {
+      const i = Math.max(2, Math.min(NB - 1, Math.round((x - RX0) / GAP)));
+      ev.push({ t: T, type: 'col', i }); api.done('col');
     }
-    if (st === 'ask' && x > PW.x0 && x < PW.x1 && Math.abs(y - PW.y) < 90) {
+    if (st === 'ask' && x > PW.x0 && x < PW.x1 && Math.abs(y - PW.y) < 90 && last('row', T)) {
       const i = Math.max(2, Math.min(NB - 3, Math.round((x - PW.x0) / (PW.x1 - PW.x0) * (NB - 1))));
       ev.push({ t: T, type: 'ask', i }); api.done('ask');
+    }
+  }
+  // 在连拍区点了一下：选一行（那一刻的波形图），或者点一个波峰（看斜纹）
+  function wfTap(x, y, T) {
+    const st = api.stepId, ph = photos(T).filter(q => q.p >= 1);
+    let best = null, bd = 1e9;
+    for (const q of ph) { const d = Math.abs(q.y - y); if (d < bd) { bd = d; best = q; } }
+    if (!best || bd > RH * 0.7) return;
+    if (st === 'row') { ev.push({ t: T, type: 'row', tn: best.tn }); api.done('row'); }
+    if (st === 'ridge') {
+      // 这一张照片上，离手指最近的波峰
+      let bi = -1, by = -1e9;
+      for (let f = Math.max(0, (x - RX0) / GAP - 3); f <= Math.min(NB - 1, (x - RX0) / GAP + 3); f += 0.1) { const u = beadU(f, best.tn)[1]; if (u > by) { by = u; bi = f; } }
+      if (bi >= 0 && by > 20) { ev.push({ t: T, type: 'ridge', tn: best.tn, i: bi }); api.done('ridge'); }
     }
   }
   function stroke(path, T) {
@@ -215,9 +234,9 @@ export function waveBoard() {
       if (i >= 6 && i < NB) { ev.push({ t: T, type: 'vg', i }); api.done('vg'); }
       return;
     }
-    // 把波形图往后（右上方）推 → 叠成时空曲面
-    if (st === 'stack' && x0 > panelBox.x0 && x0 < panelBox.x1 && y0 > panelBox.y0 - 40 && y0 < panelBox.y1 + 40 && dy < -70) {
-      ev.push({ t: T, type: 'stack' }); knife.kt = KS - 1; knife.kx = last('vg', T)?.i ?? 20; api.done('stack'); return;
+    // 第六幕：再圈一次绳子 → 开始连拍
+    if (st === 'film' && maxX - minX > (XR - RX0) * 0.7 && minY < ry - 60 && maxY > ry + 60 && Math.hypot(dx, dy) < 380) {
+      ev.push({ t: T, type: 'film' }); api.done('film'); return;
     }
     // 判断方向：把波形图沿传播方向（往右）推一下
     if (st === 'shift' && x0 > PW.x0 - 40 && x0 < PW.x1 + 40 && Math.abs(y0 - PW.y) < 110) {
@@ -228,6 +247,7 @@ export function waveBoard() {
   function onStep(a, s, T, fromTruncate) {
     if (fromTruncate) return;
     if (a === 3 && s === 0 && !has('act4', T)) ev.push({ t: T, type: 'act4' });
+    if (a === 5 && s === 0 && !has('act6', T)) ev.push({ t: T, type: 'act6' });
     if (a === 4 && s === 0 && !has('act5', T)) {
       ev.push({ t: T, type: 'act5' });
       if (!src.motor) { const m = { t0: T, A: 95, P: 1.3, ph: 0, axis: 'y' }; src.motor = m; ev.push({ t: T, type: 'motor', ...m }); }   // 绳子回来时波源接着振
@@ -241,7 +261,7 @@ export function waveBoard() {
     if (a === 1 && e('cut') && onRope) pick.push(e('cut').t);
     if (a === 3) ev.filter(q => q.type === 'probe' && q.t <= T && near(q.x, SYC, 120)).forEach(q => pick.push(q.t));
     if (a === 4) { if (e('snap') && path.some(([, py]) => Math.abs(py - GY1) < 130)) pick.push(e('snap').t); if (e('vg') && path.some(([, py]) => Math.abs(py - GY2) < 130)) pick.push(e('vg').t); }
-    if (a === 5 && e('stack') && path.some(([px, py]) => px < 1300 && py > 300 && py < 800)) pick.push(e('stack').t);
+    if (a === 5 && e('film') && path.some(([px, py]) => inWF(px, py))) pick.push(e('film').t);
     return pick.length ? Math.min(...pick) : null;
   }
   function truncate(t) {
@@ -251,7 +271,7 @@ export function waveBoard() {
     src = { ux: ls?.ux ?? 0, uy: ls?.uy ?? 0, grab: false, axis: null, gx: 0, gy: 0, fx: 0, fy: 0, motor: lm && (!lst || lst.t < lm.t) ? { t0: lm.t0, A: lm.A, P: lm.P, ph: lm.ph, axis: lm.axis } : null };
     const lp = phS[phS.length - 1];
     snd = { on: has('spk', t), f: last('knob', t)?.f ?? 1.0, ph: lp?.ph ?? 0, grabKnob: false, ky: 0, f0: 1.0 };
-    knife = { kt: last('kt', t)?.v ?? KS - 1, kx: last('kx', t)?.v ?? last('vg', t)?.i ?? 20, drag: null, start: 0 };
+    wf = { down: 0, x: 0, y: 0 };
   }
 
   // ── 画 ──
@@ -292,12 +312,14 @@ export function waveBoard() {
   function curvePath(ctx, f, x0, x1, step = 3) { ctx.beginPath(); for (let x = x0; x <= x1; x += step) { const y = f(x); x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } }
 
   function render(ctx, T, { hint, a }) {
-    const k4 = fade(T, 'act4', 0.6), k5 = fade(T, 'act5', 0.7), k6 = fade(T, 'stack', 0.7);
-    const ropeAlpha = (1 - k4 * (1 - k5)) * (1 - k6);                 // 第四幕（声音）时绳子让开，第五幕回来，第六幕（曲面）淡出
+    const k4 = fade(T, 'act4', 0.6), k5 = fade(T, 'act5', 0.7), k6 = fade(T, 'act6', 0.6);
+    const ropeAlpha = 1 - k4 * (1 - k5);                              // 第四幕（声音）时绳子让开，第五幕回来
     if (has('rope', T) && ropeAlpha > 0.01) { ctx.save(); ctx.globalAlpha = ropeAlpha; drawRope(ctx, T, a, k5); ctx.restore(); }
     if (k4 > 0.01 && k5 < 0.99) { ctx.save(); ctx.globalAlpha = k4 * (1 - k5); drawSound(ctx, T); ctx.restore(); }
     if (a >= 4 && k6 < 0.99) { ctx.save(); ctx.globalAlpha = 1 - k6; drawGraphs(ctx, T); ctx.restore(); }
-    if (k6 > 0.01) drawSurface(ctx, T, a, k6);
+    if (api.held) text(ctx, '⏸ 定格中（松手继续）', 740, 120, { size: 26, color: C.accent, weight: 700, align: 'center' });
+    if (k6 > 0.01) drawFilm(ctx, T, a, k6);
+    if (wf.down && !api.held && performance.now() - wf.down > 280) api.setHold(true);   // 按住不放 → 定格
     if (hint > 0) drawHint(ctx, T, Math.min(1, hint));
   }
 
@@ -446,87 +468,79 @@ export function waveBoard() {
     }
   }
 
-  // 第六、七幕：时空曲面 + 两把刀 + 下方两张小图
-  function drawSurface(ctx, T, a, k6) {
-    const sE = last('stack', T), age = T - sE.t;
+  // 第六、七幕：连拍照片往下流 + 底部两张图
+  function drawFilm(ctx, T, a, k6) {
     ctx.save(); ctx.globalAlpha = k6;
-    const ax = (x0, y0, x1, y1, lab, lx, ly) => { arrow(ctx, x0, y0, x1, y1, C.ink, 2.5, 14); text(ctx, lab, lx, ly, { size: 24, color: C.ink, weight: 600 }); };
-    ax(FX0, FY0 + 30, FX0 + FW + 60, FY0 + 30, '位置 x', FX0 + FW + 70, FY0 + 40);
-    ax(FX0 - 40, FY0 + 30, FX0 - 40 + (KS + 2) * DX, FY0 + 30 + (KS + 2) * DY, '时间 t', FX0 - 40 + (KS + 2.5) * DX, FY0 + 30 + (KS + 2.5) * DY);
-    ax(FX0 - 40, FY0 + 30, FX0 - 40, FY0 - 150, '位移 y', FX0 - 60, FY0 - 162);
-    const shown = Math.min(KS, Math.floor(age / 0.05) + 1), full = shown >= KS;
-    const id = api.stepId, kt = knife.kt, kx = knife.kx;
-    const showT = has('kt', T) || id === 'knifeT' || a >= 6, showX = has('kx', T) || id === 'knifeX' || a >= 6;
-    for (let k = KS - 1; k >= 0; k--) {                                 // 一片片照片，后面的先画
-      if (KS - 1 - k >= shown) continue;
-      const pts = []; for (let i = 0; i <= NB - 1; i += 0.5) pts.push([SXp(i, k), SYp(sheetY(i, k, T), k)]);
-      ctx.beginPath(); pts.forEach(([x, y], q) => q ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-      ctx.lineTo(SXp(NB - 1, k), FY0 + k * DY + 70 * SS); ctx.lineTo(SXp(0, k), FY0 + k * DY + 70 * SS); ctx.closePath();
-      ctx.fillStyle = 'rgba(255,250,245,.85)'; ctx.fill();
-      ctx.beginPath(); pts.forEach(([x, y], q) => q ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-      const isT = showT && full && k === kt;
-      ctx.strokeStyle = isT ? C.accent : `rgba(46,21,25,${0.25 + 0.4 * k / KS})`; ctx.lineWidth = isT ? 5 : 1.6; ctx.stroke();
-    }
-    if (showX && full) {                                               // 位置刀：同一个位置穿过所有照片的那条线
-      ctx.strokeStyle = C.gold; ctx.lineWidth = 5; ctx.beginPath();
-      for (let k = 0; k < KS; k++) { const x = SXp(kx, k), y = SYp(sheetY(kx, k, T), k); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    const ph = photos(T), rowE = last('row', T), colE = last('col', T), rdE = last('ridge', T);
+    if (!filmE(T)) text(ctx, '再圈一次绳子，开始连拍', 740, 600, { size: 30, color: C.ink3, align: 'center' });
+    text(ctx, '↓ 越往下越早拍的', 70, WY0 - 36, { size: 22, color: C.ink3 });
+    for (const q of ph) {                                               // 一张张照片（最下面的先画）
+      ctx.save(); ctx.globalAlpha *= q.alpha;
+      const isRow = rowE && Math.abs(q.tn - rowE.tn) < 1e-6;
+      if (q.p >= 1) { ctx.fillStyle = isRow ? 'rgba(184,29,44,.08)' : 'rgba(255,255,255,.75)'; ctx.strokeStyle = isRow ? C.accent : 'rgba(239,192,184,.8)'; ctx.lineWidth = isRow ? 2.5 : 1; ctx.beginPath(); ctx.roundRect(80, q.y - RH / 2 + 3, XR - 40, RH - 6, 8); ctx.fill(); ctx.stroke(); }
+      ctx.strokeStyle = isRow ? C.accent : '#8E6A4A'; ctx.lineWidth = isRow ? 4 : 2.5; ctx.beginPath();
+      for (let f = 0; f <= NB - 1; f += 0.25) { const x = xOf(f), y = q.y - beadU(f, q.tn)[1] * q.sc; f ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
       ctx.stroke();
+      if (q.p >= 1) text(ctx, `${(q.tn - filmE(T).t).toFixed(2)}s`, XR + 22, q.y + 6, { size: 15, color: isRow ? C.accent : C.ink3 });
+      ctx.restore();
     }
-    const ridge = last('ridge', T);
-    if (ridge) {                                                       // 山脊：跟住一个波峰往后走
-      const g = sp(T - ridge.t, 0.5), pts = [];
-      let i = ridge.i;
-      for (let k = ridge.k; k < KS; k++) { if (k > ridge.k) i = refineCrest(i + V * DT / GAP, k, T); if (i > NB - 1.2) break; pts.push([SXp(i, k), SYp(sheetY(i, k, T), k)]); }
-      i = ridge.i;
-      for (let k = ridge.k - 1; k >= 0; k--) { i = refineCrest(i - V * DT / GAP, k, T); if (i < 0.2) break; pts.unshift([SXp(i, k), SYp(sheetY(i, k, T), k)]); }
-      ctx.save(); ctx.globalAlpha *= g; ctx.strokeStyle = '#2f9e5f'; ctx.lineWidth = 7; ctx.beginPath(); pts.forEach(([x, y], q) => q ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore();
-      text(ctx, '波峰随时间往前挪：每过 Δt 前进 Δx，v = Δx / Δt', 700, 330, { size: 26, color: '#2f9e5f', weight: 700, align: 'center', alpha: g });
+    if (rowE) {                                                         // 选中的那一行
+      const q = ph.find(q => Math.abs(q.tn - rowE.tn) < 1e-6);
+      if (q && q.p >= 1) text(ctx, '横着看这一行：这一刻所有点 → 波形图', 740, q.y - RH / 2 - 6, { size: 22, color: C.accent, weight: 700, align: 'center', alpha: sp(T - rowE.t, 0.5) * q.alpha });
     }
-    if (full) {
-      knob(ctx, FX0 - 40 + kt * DX, FY0 + 30 + kt * DY, C.accent, '时刻', showT ? 1 : 0.5);
-      knob(ctx, SXp(kx, 0), FY0 + 60, C.gold, '位置', showX ? 1 : 0.5);
+    if (colE) {                                                         // 竖着一列：每张照片上同一个点
+      const g = sp(T - colE.t, 0.6), x = xOf(colE.i);
+      ctx.save(); ctx.globalAlpha *= g; ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(194,124,14,.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, ropeY(T) + 30); ctx.lineTo(x, WY0 + (NROW - 1) * RH); ctx.stroke(); ctx.setLineDash([]);
+      for (const q of ph) { if (q.p < 1) continue; const y = q.y - beadU(colE.i, q.tn)[1] * q.sc; ctx.globalAlpha = k6 * g * q.alpha; ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(x, y, 6.5, 0, 2 * PI); ctx.fill(); }
+      ctx.restore();
+      text(ctx, '竖着看这一列：这一个点的所有时刻', x + 14, WY0 - 36, { size: 22, color: C.gold, weight: 700, alpha: g });
     }
-    // 下方两张小图：时刻刀切出的波形图、位置刀切出的振动图
-    const pg = sp(age - KS * 0.05 - 0.2, 0.6);
-    if (pg > 0.01) {
-      card(ctx, PW.x0 - 30, PW.y - 95, PW.x1 - PW.x0 + 60, 180, pg); card(ctx, PV.x0 - 30, PV.y - 95, PV.x1 - PV.x0 + 40, 180, pg);
-      ctx.save(); ctx.globalAlpha *= pg;
-      text(ctx, '波形图 · 时刻刀切下（t 定住）', PW.x0, PW.y - 60, { size: 22, color: C.accent, weight: 700 });
-      text(ctx, '振动图 · 位置刀切下（x 定住）', PV.x0, PV.y - 60, { size: 22, color: C.gold, weight: 700 });
-      ctx.strokeStyle = 'rgba(46,21,25,.4)'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(PW.x0, PW.y); ctx.lineTo(PW.x1, PW.y); ctx.moveTo(PV.x0, PV.y); ctx.lineTo(PV.x1, PV.y); ctx.stroke();
-      text(ctx, 'x', PW.x1 + 6, PW.y + 8, { size: 22, color: C.ink }); text(ctx, 't', PV.x1 + 6, PV.y + 8, { size: 22, color: C.ink });
-      const wy = i => PW.y - sheetY(i, kt, T) * 0.5, wx = i => PW.x0 + (PW.x1 - PW.x0) * i / (NB - 1);
+    if (rdE) {                                                          // 斜纹：同一个波峰在越来越晚的照片里往右挪
+      const g = sp(T - rdE.t, 0.5), pts = [];
+      for (const q of ph) { if (q.p < 1) continue; const i = rdE.i + V * (q.tn - rdE.tn) / GAP; if (i < 0 || i > NB - 1) continue; pts.push([xOf(i), q.y - beadU(i, q.tn)[1] * q.sc]); }
+      ctx.save(); ctx.globalAlpha *= g; ctx.strokeStyle = '#2f9e5f'; ctx.lineWidth = 5; ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore();
+      text(ctx, '斜纹：每晚拍一张，波峰往右挪一点——越斜，波跑得越快（v = Δx / Δt）', 740, WY0 + NROW * RH - 4, { size: 22, color: '#2f9e5f', weight: 700, align: 'center', alpha: g });
+    }
+    // 底部两张图：左边振动图（金色那一列放平），右边波形图（红色那一行留下来）
+    if (colE) {
+      const g = sp(T - colE.t - 0.3, 0.7);
+      card(ctx, PVB.x0 - 30, PVB.y - 80, PVB.x1 - PVB.x0 + 70, 160, g);
+      ctx.save(); ctx.globalAlpha *= g;
+      text(ctx, '振动图（金色那一列放平）', PVB.x0, PVB.y - 50, { size: 20, color: C.gold, weight: 700 });
+      ctx.strokeStyle = 'rgba(46,21,25,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(PVB.x0, PVB.y); ctx.lineTo(PVB.x1, PVB.y); ctx.stroke();
+      text(ctx, 't', PVB.x1 + 8, PVB.y + 8, { size: 20, color: C.ink });
+      const span = (NROW - 1) * DTW;
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 3.5; ctx.beginPath();
+      for (let q = 0; q <= 200; q++) { const tt = T - DTW - span * (1 - q / 200), x = PVB.x0 + (PVB.x1 - PVB.x0) * q / 200, y = PVB.y - beadU(colE.i, tt)[1] * 0.4; q ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+      for (const q of ph) { if (q.p < 1 || q.p > NROW) continue; const x = PVB.x1 - (PVB.x1 - PVB.x0) * (q.p - 1) / (NROW - 1), y = PVB.y - beadU(colE.i, q.tn)[1] * 0.4; ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * PI); ctx.fill(); }
+      ctx.restore();
+    }
+    if (rowE) {
+      const g = sp(T - rowE.t - 0.3, 0.7), wx = i => PW.x0 + (PW.x1 - PW.x0) * i / (NB - 1), wy = i => PW.y - beadU(i, rowE.tn)[1] * 0.4;
+      card(ctx, PW.x0 - 30, PW.y - 80, PW.x1 - PW.x0 + 60, 160, g);
+      ctx.save(); ctx.globalAlpha *= g;
+      text(ctx, '波形图（红色那一行留了下来）', PW.x0, PW.y - 50, { size: 20, color: C.accent, weight: 700 });
+      ctx.strokeStyle = 'rgba(46,21,25,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(PW.x0, PW.y); ctx.lineTo(PW.x1, PW.y); ctx.stroke();
+      text(ctx, 'x', PW.x1 + 8, PW.y + 8, { size: 20, color: C.ink });
       const shE = last('shift', T), sh = shE && shE.ok ? sp(T - shE.t, 0.4) * (PW.x1 - PW.x0) / (NB - 1) * 1.2 : 0;
       if (sh > 0) { ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(184,29,44,.45)'; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 0; i <= NB - 1; i += 0.25) { const x = wx(i) + sh; if (x > PW.x1) break; i ? ctx.lineTo(x, wy(i)) : ctx.moveTo(x, wy(i)); } ctx.stroke(); ctx.setLineDash([]); }
-      ctx.strokeStyle = C.accent; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 0; i <= NB - 1; i += 0.25) i ? ctx.lineTo(wx(i), wy(i)) : ctx.moveTo(wx(i), wy(i)); ctx.stroke();
-      ctx.strokeStyle = C.gold; ctx.lineWidth = 4; ctx.beginPath(); for (let k = 0; k < KS; k++) { const x = PV.x0 + (PV.x1 - PV.x0) * k / (KS - 1), y = PV.y - sheetY(kx, k, T) * 0.5; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 3.5; ctx.beginPath(); for (let i = 0; i <= NB - 1; i += 0.25) i ? ctx.lineTo(wx(i), wy(i)) : ctx.moveTo(wx(i), wy(i)); ctx.stroke();
       const askE = last('ask', T);
-      if (askE) {                                                      // 第七幕：问号与揭晓
+      if (askE) {                                                       // 第七幕：问号与揭晓
         const i = askE.i, x = wx(i), y = wy(i);
-        ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(x, y, 9, 0, 2 * PI); ctx.fill();
-        if (!(shE && shE.ok && shE.t >= askE.t)) text(ctx, '?', x + 14, y - 14, { size: 34, color: C.blue, weight: 800 });
+        ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(x, y, 8, 0, 2 * PI); ctx.fill();
+        if (!(shE && shE.ok && shE.t >= askE.t)) text(ctx, '?', x + 12, y - 12, { size: 32, color: C.blue, weight: 800 });
         else {                                                         // 往右推一点：这一点新的高度 = 左边邻居现在的高度
-          const up = sheetY(i - 0.5, kt, T) > sheetY(i, kt, T);
-          arrow(ctx, x + 22, y, x + 22, y + (up ? -50 : 50), C.blue, 5, 16);
-          text(ctx, up ? '向上振' : '向下振', x + 34, y + (up ? -36 : 52), { size: 24, color: C.blue, weight: 700 });
+          const up = beadU(i - 0.5, rowE.tn)[1] > beadU(i, rowE.tn)[1];
+          arrow(ctx, x + 20, y, x + 20, y + (up ? -44 : 44), C.blue, 5, 14);
+          text(ctx, up ? '向上振' : '向下振', x + 30, y + (up ? -30 : 46), { size: 22, color: C.blue, weight: 700 });
         }
-        if (shE && !shE.ok && shE.t >= askE.t) text(ctx, '要沿传播方向（往右）推', PW.x0 + 10, PW.y + 76, { size: 22, color: C.accent, weight: 600, alpha: Math.max(0, 1 - (T - shE.t) / 2.5) });
+        if (shE && !shE.ok && shE.t >= askE.t) text(ctx, '要沿传播方向（往右）推', PW.x0 + 10, PW.y + 64, { size: 20, color: C.accent, weight: 600, alpha: Math.max(0, 1 - (T - shE.t) / 2.5) });
       }
       ctx.restore();
     }
-    ctx.restore();
-  }
-  function refineCrest(i, k, T) {                                     // 在 i 附近找这一片上的波峰
-    let best = i, by = -1e9;
-    for (let d = -1.2; d <= 1.2; d += 0.1) { const j = i + d; if (j < 0 || j > NB - 1) continue; const y = sheetY(j, k, T); if (y > by) { by = y; best = j; } }
-    return best;
-  }
-  function knob(ctx, x, y, col, lab, alpha) {
-    ctx.save(); ctx.globalAlpha *= alpha;
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 20, 0, 2 * PI); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 7, 0, 2 * PI); ctx.fill();
-    text(ctx, lab, x, y + 46, { size: 20, color: col, weight: 700, align: 'center' });
     ctx.restore();
   }
 
@@ -547,10 +561,10 @@ export function waveBoard() {
     if (id === 'conflict') ring(740, 640, 60);
     if (id === 'snap') { ctx.save(); ctx.strokeStyle = `rgba(184,29,44,${0.22 * k})`; ctx.lineWidth = 5; ctx.setLineDash([10, 12]); ctx.lineDashOffset = -T * 40; ctx.beginPath(); ctx.ellipse(730, ry, 700, 190, 0, 0, 2 * PI); ctx.stroke(); ctx.restore(); }
     if (id === 'vg') ghost([[xOf(24), ry + 190], [xOf(24), ry + 330]]);
-    if (id === 'stack') ghost([[500, GY1 + 40], [720, GY1 - 160]]);
-    if (id === 'knifeT') ring(FX0 - 40 + knife.kt * DX, FY0 + 30 + knife.kt * DY, 28);
-    if (id === 'knifeX') ring(SXp(knife.kx, 0), FY0 + 60, 28);
-    if (id === 'ridge') ring(SXp(12, 10), SYp(60, 10), 30);
+    if (id === 'film') { ctx.save(); ctx.strokeStyle = `rgba(184,29,44,${0.22 * k})`; ctx.lineWidth = 5; ctx.setLineDash([10, 12]); ctx.lineDashOffset = -T * 40; ctx.beginPath(); ctx.ellipse(730, ry, 700, 150, 0, 0, 2 * PI); ctx.stroke(); ctx.restore(); }
+    if (id === 'row') ring(740, WY0 + 4 * RH, 30);
+    if (id === 'col') { const [bx, by] = beadXY(20, T); ring(bx, by, 26); }
+    if (id === 'ridge') ring(xOf(14), WY0 + 3 * RH, 30);
     if (id === 'ask') ring(PW.x0 + (PW.x1 - PW.x0) * 0.42, PW.y, 26);
     if (id === 'shift') ghost([[PW.x0 + 200, PW.y + 60], [PW.x0 + 320, PW.y + 60]]);
   }
@@ -594,15 +608,18 @@ export function waveBoard() {
       Wr('w6', '振动图：一个质点、所有时刻；横轴是时间 t，读 T、A。'),
     ] },
     { name: '两张图是同一个东西', steps: [
-      { id: 'stack', hint: '按住波形图，往右上方推', note: '每隔一小段时间拍一张，按时间往后叠起来。', auto: () => path(q => [500 + 220 * q, GY1 + 20 - 200 * q], 0.6) },
-      { id: 'knifeT', hint: '拖红色把手（时刻），沿时间轴前后移', note: '定住一个时刻切下去 → 那一刻的波形图。', auto: () => { const x0 = FX0 - 40 + (KS - 1) * DX, y0 = FY0 + 30 + (KS - 1) * DY; return path(q => [x0 - 12 * DX * q, y0 - 12 * DY * q], 1.0); } },
-      { id: 'knifeX', hint: '拖金色把手（位置），左右移', note: '定住一个位置切下去 → 那一点的振动图。', auto: () => { const x0 = SXp(knife.kx, 0); return path(q => [x0 - 260 * q, FY0 + 60], 1.0); } },
-      Wr('w7', '两张图是同一列波沿两个方向“切”下来的：定住时刻 → 波形图；定住位置 → 振动图。'),
-      { id: 'ridge', hint: '点曲面上的一个波峰', note: '波峰随时间往前挪，挪得多快，就是波速。', auto: (c, T) => { let bi = 12, by = -1e9; for (let i = 8; i < 18; i += 0.5) { const y = sheetY(i, 10, T); if (y > by) { by = y; bi = i; } } return tapAt(SXp(bi, 10), SYp(by, 10)); } },
+      { id: 'film', hint: '再圈一次绳子：开始连拍', note: '每隔一小会儿拍一张，照片从绳上落下来，一直往下流。按住画面不放可以定格。', auto: (c, T) => { const ry = ropeY(T); return path(q => [730 + 700 * Math.cos(2 * PI * q + PI), ry + 150 * Math.sin(2 * PI * q + PI)], 1.0); } },
+      { id: 'row', hint: '点下面任意一张照片（一行）', note: '横着看一行：这一刻所有点的位置——就是波形图。它被留在了右下角。', auto: () => tapAt(740, WY0 + 4 * RH) },
+      { id: 'col', hint: '点绳子上的某一点', note: '每张照片上同一个点连成一竖列；把这一列放平——就是这个点的振动图。', auto: (c, T) => { const [x, y] = beadXY(20, T); return tapAt(x, y); } },
+      Wr('w7', '两张图是同一列波「读」出来的：横着读（同一时刻）→ 波形图；竖着读（同一个点）→ 振动图。'),
+      { id: 'ridge', hint: '在照片上点一个波峰', note: '同一个波峰在越晚拍的照片里越往右——这道斜纹越斜，波跑得越快。', auto: (c, T) => {
+          const q = photos(T).find(q => q.p > 3 && q.p < 4) ?? photos(T)[3]; let bi = 10, by = -1e9;
+          for (let f = 6; f < 20; f += 0.1) { const u = beadU(f, q.tn)[1]; if (u > by) { by = u; bi = f; } }
+          return [{ at: 0, type: 'down', x: xOf(bi), y: q.y - by * RS }, { at: 0.08, type: 'up', x: xOf(bi), y: q.y - by * RS }]; } },
       Wr('w8', 'v = λ / T：λ 从波形图读，T 从振动图读。'),
     ] },
     { name: '判断振动方向', steps: [
-      { id: 'ask', hint: '在下方波形图上点一个点', note: '「这一点此刻往哪振？」——先让学生猜。', auto: () => tapAt(PW.x0 + (PW.x1 - PW.x0) * 0.42, PW.y) },
+      { id: 'ask', hint: '在右下角的波形图上点一个点', note: '「这一点此刻往哪振？」——先让学生猜。', auto: () => tapAt(PW.x0 + (PW.x1 - PW.x0) * 0.42, PW.y) },
       { id: 'shift', hint: '把波形图往右（沿传播方向）推一下', note: '微平移法：推一点，看这一点新的高度比原来高还是低。', auto: () => path(q => [PW.x0 + 200 + 120 * q, PW.y + 40], 0.4) },
       Wr('w9', '判断振动方向：带动法（学靠近波源的邻居）；微平移法（把波形沿传播方向推一点）。'),
     ] },
