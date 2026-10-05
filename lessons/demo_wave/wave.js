@@ -133,7 +133,10 @@ export function waveBoard() {
 
   // ── 手势 ──
   function hit(x, y, T, a) {
-    if (has('rope', T) && a !== 3 && a < 5) { const [sx, sy] = beadXY(0, T); if (Math.hypot(x - sx, y - sy) < 70) return 'src'; }
+    if (has('rope', T) && a !== 3 && a < 5) { const [sx, sy] = beadXY(0, T);
+      // 要抖波源的那几步：小球振动经过的整条竖带都算抓到；别的步骤（圈绳子、剪绳子）只认小球本身，免得一笔从小球旁边起头就被当成抓波源
+      const strip = ['shake', 'long', 'trans'].includes(api.stepId) && Math.abs(x - sx) < 90 && Math.abs(y - ropeY(T)) < 220;
+      if (strip || Math.hypot(x - sx, y - sy) < 70) return 'src'; }
     if (a === 3 && has('spk', T) && Math.hypot(x - 300, y - 900) < 70) return 'knob';
     if (a >= 5 && filmE(T) && inWF(x, y)) return 'wf';
     return null;
@@ -142,7 +145,7 @@ export function waveBoard() {
   function grab(h, x, y, T) {
     if (h === 'src') { Object.assign(src, { grab: true, axis: null, gx: x, gy: y, fx: src.ux, fy: src.uy, motor: null }); ev.push({ t: T, type: 'stopMotor' }); }
     if (h === 'knob') { snd.grabKnob = true; snd.ky = y; snd.f0 = snd.f; }
-    if (h === 'wf') { wf = { down: performance.now(), x, y }; }
+    if (h === 'wf') { wf = { down: performance.now(), x, y, T }; }
   }
   function drag(h, x, y, T) {
     if (h === 'src') {
@@ -163,16 +166,15 @@ export function waveBoard() {
     if (h === 'knob') { snd.grabKnob = false; ev.push({ t: T, type: 'knob', f: snd.f }); if (Math.abs(snd.f - 1.0) > 0.25) api.done('knob'); }
     if (h === 'wf') {
       const wasHold = api.held; api.setHold(false);
-      if (!wasHold && wf.down) wfTap(wf.x, wf.y, T);                      // 没按住：当成点了一下
+      if (!wasHold && wf.down) { if (api.stepId === 'col') tap(wf.x, wf.y, T); else wfTap(wf.x, wf.y + (T - wf.T) / DTW * RH, T); }   // 照片在按下到抬手之间往下流了一段，补回来                      // 没按住：当成点了一下
       wf.down = 0;
     }
   }
   function tap(x, y, T) {
     const st = api.stepId;
     if (st === 'pick') {
-      let best = -1, bd = 1e9;
-      for (let i = 2; i < NB; i++) { const [bx, by] = beadXY(i, T), d = Math.hypot(bx - x, by - y); if (d < bd) { bd = d; best = i; } }
-      if (bd < 70) { ev.push({ t: T, type: 'pick', i: best }); api.done('pick'); }
+      // 珠子在上下动，只看左右位置：点在绳子振动范围内，就选左右最近的那颗
+      if (Math.abs(y - ropeY(T)) < 220 && x > RX0 + 40 && x < XR + 40) { const i = Math.max(2, Math.min(NB - 1, Math.round((x - RX0) / GAP))); ev.push({ t: T, type: 'pick', i }); api.done('pick'); }
     }
     if (st === 'speaker' && Math.hypot(x - 95, y - SYC) < 90) { ev.push({ t: T, type: 'spk' }); snd.on = true; api.done('speaker'); }
     if (st === 'probes' && x > SX0 + 30 && x < SX1 - 10 && Math.abs(y - SYC) < 140) {
@@ -195,13 +197,16 @@ export function waveBoard() {
     const st = api.stepId, ph = photos(T).filter(q => q.p >= 1);
     let best = null, bd = 1e9;
     for (const q of ph) { const d = Math.abs(q.y - y); if (d < bd) { bd = d; best = q; } }
-    if (!best || bd > RH * 0.7) return;
+    if (!best) return;
     if (st === 'row') { ev.push({ t: T, type: 'row', tn: best.tn }); api.done('row'); }
     if (st === 'ridge') {
       // 这一张照片上，离手指最近的波峰
-      let bi = -1, by = -1e9;
-      for (let f = Math.max(0, (x - RX0) / GAP - 3); f <= Math.min(NB - 1, (x - RX0) / GAP + 3); f += 0.1) { const u = beadU(f, best.tn)[1]; if (u > by) { by = u; bi = f; } }
-      if (bi >= 0 && by > 20) { ev.push({ t: T, type: 'ridge', tn: best.tn, i: bi }); api.done('ridge'); }
+      let bi = -1, by = 0, bd2 = 1e9;
+      const f0 = (x - RX0) / GAP, u = f => beadU(f, best.tn)[1];
+      for (let f = Math.max(0.1, f0 - 6); f <= Math.min(NB - 1.1, f0 + 6); f += 0.1) {
+        if (u(f) > 20 && u(f) >= u(f - 0.1) && u(f) >= u(f + 0.1) && Math.abs(f - f0) < bd2) { bd2 = Math.abs(f - f0); bi = f; by = u(f); }
+      }
+      if (bi >= 0) { ev.push({ t: T, type: 'ridge', tn: best.tn, i: bi }); api.done('ridge'); }
     }
   }
   function stroke(path, T) {
