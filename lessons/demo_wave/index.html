@@ -12,10 +12,13 @@
 <div id="root"></div>
 <script type="module">
 import { board } from '../../player/board.js';
+import { compose } from '../../player/compose.js';
 import { waveBoard } from './wave.js';
-const content = waveBoard();
-const b = board({ root: document.getElementById('root'), content, title: '什么是波' });
-window.__wave = content;
+import { ex2Board } from './ex2.js';
+const wave = waveBoard();
+const content = compose([wave, ex2Board()], { prefixes: ['', '例题 · '] });   // 先讲知识点，再讲题目（第五讲 39 页变式训练2）
+const b = board({ root: document.getElementById('root'), content, title: '波形图与振动图' });
+window.__wave = wave;
 window.__board = b;
 </script>
 </body>

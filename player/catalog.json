@@ -5,30 +5,15 @@
       "subject": "physics",
       "subjectName": "物理",
       "grade": "演示 · 黑板交互",
-      "title": "什么是波（样段）",
+      "title": "波形图与振动图（知识点 + 例题）",
       "path": "/lessons/demo_wave/index.html",
       "chapters": [
-        "一个点：什么是振动",
-        "一排点：什么是波"
+        "波的形成与传播",
+        "波速、频率、波长",
+        "两张图是同一个东西",
+        "例题：第五讲 39 页变式训练2"
       ],
       "note": "手指画、拉、抖；翻页笔替你做；P 键看提示",
-      "status": "样段"
-    },
-    {
-      "id": "demo_wave_ex2",
-      "subject": "physics",
-      "subjectName": "物理",
-      "grade": "演示 · 黑板交互",
-      "title": "例题：振动图与波形图（第五讲 39 页变式训练2）",
-      "path": "/lessons/demo_wave/ex2.html",
-      "chapters": [
-        "读题",
-        "A 传播方向",
-        "B M 的位置",
-        "C N 在 1.4 s",
-        "D 最小路程"
-      ],
-      "note": "按老师的解题思路一步步演示；翻页笔替你做",
       "status": "样段"
     },
     {

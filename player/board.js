@@ -108,7 +108,7 @@ export function board({ root, content, title = '' }) {
   }
   function truncateTo(t) {
     content.truncate(t);
-    notes = notes.filter(n => n.T <= t);
+    notes = notes.filter(n => n.T <= t); notePages = notePages.filter(p => p <= t);
     stepLog = stepLog.filter(e => e.T <= t + 1e-9);
     if (!stepLog.length) stepLog = [{ T: 0, a: 0, s: 0 }];
     const e = stepLog[stepLog.length - 1]; a = e.a; s = e.s;
@@ -133,10 +133,17 @@ export function board({ root, content, title = '' }) {
   // ── 板书区（黑板右侧一栏）：动画演示完，老师点一下，结论才一字一字写出来 ──
   const NX = content.notesX ?? 1450, NW = 1880 - NX, NFONT = '"Kaiti SC","STKaiti","KaiTi","楷体",serif';
   let notes = [];                                              // { T, text, n, el }
+  let notePages = [];                                          // 板书翻页的时刻（进了标着 newNotes 的幕）
+  const pageStart = t => { let r = -Infinity; for (const p of notePages) if (p <= t) r = p; return r; };
   const notesEl = document.createElement('div'); notesEl.className = 'bd-notes'; notesEl.style.width = NW + 'px'; notesEl.style.fontFamily = NFONT; mathLayer.appendChild(notesEl);
   function writeNote() {
     const st = cur(); if (!st || st.kind !== 'write') return;
-    notes.push({ T, text: st.write, n: notes.length + 1 });
+    // 板书翻页：这一幕属于标着 newNotes 的新一段，而上一条板书还是前一段写的 → 先翻页再写（编号从 ① 重来）
+    let ps = 0; for (let i = 0; i <= a; i++) if (acts[i].newNotes) ps = i;
+    const prev = notes[notes.length - 1];
+    if (ps > 0 && prev && prev.a < ps) notePages.push(T - 1e-6);
+    const p0 = pageStart(T);
+    notes.push({ T, a, text: st.write, n: notes.filter(nt => nt.T > p0).length + 1 });
     lastAction = T; done(st.id);
   }
   function drawNotes() {
@@ -153,7 +160,7 @@ export function board({ root, content, title = '' }) {
         nt.el.innerHTML = toks.map(t => `<span>${texHTML(t)}</span>`).join('');
         nt.spans = [...nt.el.children]; nt.cost = toks.map(t => t[0] === '$' ? Math.ceil(t.length / 4) : 1); nt.shown = -1;
       }
-      const vis = nt.T <= T;
+      const vis = nt.T <= T && nt.T > pageStart(T);   // 和翻页同一刻写的那条属于上一页
       if (vis && nt.el.parentNode !== notesEl) notesEl.appendChild(nt.el);
       if (!vis && nt.el.parentNode) { nt.el.remove(); nt.shown = -1; }
       if (!vis) continue;
