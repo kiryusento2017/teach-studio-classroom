@@ -44,6 +44,7 @@ export function board({ root, content, title = '' }) {
   const note = div('bd-note', ui);
   // 左下角：倒带、板擦，竖着贴住屏幕左边缘
   const dock = div('bd-dock', ui);
+  const hintBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>提示</span>'); hintBtn.title = '显示/隐藏这一步的提示（P）';
   const chalkBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 20l3-1 11-11-2-2L5 17l-1 3z M14 6l2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>粉笔</span>'); chalkBtn.title = '粉笔：打开后写什么留什么';
   const colors = div('bd-colors', ui);
   const CHALK = [['#211416', '黑'], ['#A0141F', '深红'], ['#1C3F9E', '深蓝']];
@@ -100,7 +101,7 @@ export function board({ root, content, title = '' }) {
     chip.innerHTML = `<b>${title}</b>　${acts[a].name}`;
     const st = cur();
     note.innerHTML = st ? `<small>第 ${a + 1} 幕 · 第 ${s + 1} 步</small><b>${texHTML(st.hint)}</b>${st.note ? `<p>${texHTML(st.note)}</p>` : ''}<i>忘了就按翻页笔「下一步」，黑板替你做</i>` : '<b>这一段讲完了</b>';
-    note.classList.toggle('on', practice);
+    note.classList.toggle('on', practice); hintBtn.classList.toggle('on', practice);
   }
   refreshUI();
 
@@ -320,6 +321,7 @@ export function board({ root, content, title = '' }) {
   function toggleMenu(v) { menu.classList.toggle('off', v === undefined ? !menu.classList.contains('off') : !v); }
   menuBtn.onclick = () => toggleMenu();
   backBtn.onclick = () => rewindStep();
+  hintBtn.onclick = () => { practice = !practice; refreshUI(); };
   chalkBtn.onclick = () => setChalk(!chalkOn);
   colors.querySelectorAll('button').forEach(b => b.onclick = () => pickColor(+b.dataset.i));
   pickColor(0);
