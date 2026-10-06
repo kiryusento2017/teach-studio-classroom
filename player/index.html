@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="deck.css">
 <style>
   html, body { margin:0; height:auto; min-height:100%; background:var(--bg); font-family:var(--sans); color:var(--ink); }
+  html { overflow-y:auto; }                                   /* deck.css 给课件页锁了 html 不滚；首页要能滚（希沃缩放后放不下） */
   body { display:block !important; overflow:auto !important; }
   .hm-wrap { max-width:1500px; margin:0 auto; padding:72px 64px; }
   .hm-wrap header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:44px; }
