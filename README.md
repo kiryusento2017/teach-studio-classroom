@@ -57,7 +57,7 @@ _tmp/            临时产物（不入库）
 **黑板课（10-04 起的新方向：画面跟着老师的手走）**
 | 文件 | 内容 |
 |---|---|
-| `player/board.js` / `board.css` | 黑板引擎：手势、倒带、翻页笔代做、P 键提示、M 目录、板书、公式层（KaTeX）、粉笔与板擦 |
+| `player/board.js` / `board.css` | 黑板引擎：手势、倒带、翻页笔代做、提示（左侧按钮或 P 键）、M 目录、板书、公式层（KaTeX）、粉笔与板擦 |
 | `player/compose.js` | 几段黑板拼成一节课 |
 | `lessons/demo_wave/index.html` | 「波形图与振动图」整节（知识点七幕 `wave.js` + 例题 `ex2.js`）；`ex2.html` 是例题单独页（待定删不删） |
 | `player/catalog.json` | 首页选课列表 |
