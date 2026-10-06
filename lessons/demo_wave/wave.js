@@ -494,7 +494,7 @@ export function waveBoard() {
     if (rdE) {                                                          // 斜纹：同一个波峰在越来越晚的照片里往右挪
       const g = sp(T - rdE.t, 0.5), pts = [];
       for (const q of ph) { if (q.p < 1) continue; const i = rdE.i + V * (q.tn - rdE.tn) / GAP; if (i < 0 || i > NB - 1) continue; pts.push([xOf(i), q.y - beadU(i, q.tn)[1] * q.sc]); }
-      ctx.save(); ctx.globalAlpha *= g; ctx.strokeStyle = C.ink; ctx.lineWidth = 5;     // 绿色只表示「对」，斜纹用墨色 ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.globalAlpha *= g; ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore();   // 绿色只表示「对」，斜纹用墨色
       text(ctx, '斜纹：每晚拍一张，波峰往右挪一点——越斜，波跑得越快（$v=\\Delta x/\\Delta t$）', 740, WY0 + NROW * RH - 4, { size: 22, color: C.ink, weight: 700, align: 'center', alpha: g });
     }
     // 底部两张图：左边振动图（金色那一列放平），右边波形图（红色那一行留下来）
