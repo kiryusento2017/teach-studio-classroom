@@ -1,0 +1,88 @@
+{
+  "date": "2026-10-12",
+  "status": "draft_pending_teacher_review",
+  "book": {
+    "path": "/Users/finiverse/claude_code_workspace/edu_book_template/manual_edit/books/phys_g2a_tx/lec19/work.html",
+    "sha256": "c5bdcb08265342a132e46804b6c9fc88a9b929ad2e93a1dd548cd8e4e00add8d"
+  },
+  "analysis": {
+    "path": "/Users/finiverse/工作/灿林优学/高二/秋季/物理/天锡/第十九讲/第50讲 实验：测量玻璃的折射率（复习讲义）（江苏专用）-2026年高考物理一轮复习讲练测/第50讲 实验：测量玻璃的折射率（复习讲义）（江苏专用）（解析版）.docx",
+    "sha256": "f894081bd4206017dff45f2086f8dfde9932befad5e12ac9494b9d43d1b1aef1",
+    "paragraphIndex": "0-based top-level w:body/w:p"
+  },
+  "questionCount": 10,
+  "images": [
+    {
+      "file": "assets/analysis_image35.png",
+      "sha256": "f1872389fe901306b1cee8bcdcc5605f0c72441a3719659208964fb3d1cdfeee"
+    },
+    {
+      "file": "assets/analysis_image37.png",
+      "sha256": "4a3cb6ed862a9ecd0e50d22d1d2b910c7de1ef7ff6807c9bd93cf5966b9ee1b5"
+    },
+    {
+      "file": "assets/analysis_image38.png",
+      "sha256": "6fcb7b759bf69cbd493ddf3dad3af2aeb5e9c3cf8d443c5fa006b5e0a900a8a1"
+    },
+    {
+      "file": "assets/analysis_image48.png",
+      "sha256": "e2bea547f46063941213e3d0f12b62061434fc161841894ffe0c8fba3e1e3b98"
+    },
+    {
+      "file": "assets/analysis_image50.png",
+      "sha256": "217e5b73090f9a41e426163e7d7a0362a1d7b87ab8ac8ee27bdf9f7ca2a0f6b3"
+    },
+    {
+      "file": "assets/analysis_image59.png",
+      "sha256": "b5778c6303bb4f33efbc38a93c1fe11dcd2c1d53671dfa1fbd6055abb8546490"
+    },
+    {
+      "file": "assets/q01_1.png",
+      "sha256": "c65687d3bd9e90ef51ae369904b70479f77ae322175d6f7e09f2f3f0499a3cb9"
+    },
+    {
+      "file": "assets/q02_1.png",
+      "sha256": "7b2b4388248963395cbdef43d783e0f68b004a3059e7c3a5c3014eeeddf1c844"
+    },
+    {
+      "file": "assets/q03_1.png",
+      "sha256": "d0a294a635ca236cd141d64c2adc2d6f3ed7c18c64f7f35669127b579e01e06e"
+    },
+    {
+      "file": "assets/q04_1.png",
+      "sha256": "6d18dc5219ac29481eeee2491012b4ddbc567bde2300a5e87381689509daf5a6"
+    },
+    {
+      "file": "assets/q05_1.png",
+      "sha256": "3a71938b3d3d334c1818cfe2518cc08f6edbb31d9d135b3cec9542a1dbd7958f"
+    },
+    {
+      "file": "assets/q06_1.png",
+      "sha256": "e96eb03ea09ed81070c6c97ccd87b2dbde5a422a85a1ca44796df9d9c68a57bb"
+    },
+    {
+      "file": "assets/q07_1.png",
+      "sha256": "f228bcd84eddd12226629c9724911009567e2974e50d30d1a7cc95a8d3ba417f"
+    },
+    {
+      "file": "assets/q08_1.png",
+      "sha256": "bfef764983b362786217a02895376f8e42cf7b771e83f449f55c9ac4fb68cd55"
+    },
+    {
+      "file": "assets/q08_2.png",
+      "sha256": "953078542c51497cdef2eb88fa8da5b9a848206461fabf3a76cb84851e9ff091"
+    },
+    {
+      "file": "assets/q09_1.png",
+      "sha256": "ccd74b72c4d5f859f5ff610297dfbd327961be29d6c01a9af0b344c72be894fe"
+    },
+    {
+      "file": "assets/q10_1.png",
+      "sha256": "d4d8c0d55fec236da0bbc423ae568e6fbfe34eb46d5c4626f45e6975838d3c08"
+    },
+    {
+      "file": "assets/q10_2.png",
+      "sha256": "cbc6fafeda5d8f48409aaae55020a718da865385b8e30a8d3de0d9d046b8cfb3"
+    }
+  ]
+}
