@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN" data-subject="physics"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>第19讲 · 测量玻璃的折射率 · 知识点样段</title>
+<link rel="stylesheet" href="../../player/deck.css"><link rel="stylesheet" href="../../player/board.css"><link rel="stylesheet" href="../../player/vendor/katex/katex.min.css"><link rel="stylesheet" href="lesson.css"><script src="../../player/vendor/katex/katex.min.js"></script></head><body><div id="root"></div>
+<script type="module">
+import { board } from '../../player/board.js';
+import { knowledge } from './knowledge.js';
+try {
+ const content=knowledge();
+ window.__lesson=content;
+ window.__board=board({root:document.getElementById('root'),content,title:'第19讲 · 测量玻璃的折射率'});
+ window.ready=true;
+} catch (e) {
+ console.error(e);
+ document.getElementById('root').textContent='实验台未能启动，请检查此设备的 WebGL 支持。错误：'+e.message;
+}
+</script></body></html>

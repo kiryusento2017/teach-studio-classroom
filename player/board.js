@@ -108,6 +108,7 @@ export function board({ root, content, title = '' }) {
   // ── 倒带、擦除、整幕重来 ──
   function stepStartBefore(t) { let r = stepLog[0]; for (const e of stepLog) if (e.T <= t + 1e-9) r = e; return r; }
   function rewindStep() {
+    if (content.back) { content.back(); return; }
     if (rew) return;
     const curStart = stepLog[stepLog.length - 1];
     let target = curStart;
@@ -127,6 +128,7 @@ export function board({ root, content, title = '' }) {
     refreshUI();
   }
   function resetAct() {
+    if (content.restart) { content.restart(); return; }
     if (wipe) return;
     const start = stepLog.find(e => e.a === a && e.s === 0) ?? stepLog[0];
     wipe = { t: 0, to: start.T };
@@ -334,6 +336,7 @@ export function board({ root, content, title = '' }) {
   menu.innerHTML = '<a href="/player/index.html" class="bd-home">← 回到首页</a>' + acts.map((x, i) => `<button data-i="${i}">第 ${i + 1} 幕　${x.name}</button>`).join('');
   menu.querySelectorAll('button').forEach(b => b.onclick = () => { toggleMenu(false); jumpTo(+b.dataset.i); });
   function jumpTo(k) {
+    if (content.seek) { content.seek(k); return; }
     truncateTo(0);
     const dt = 1 / 60;
     for (let guard = 0; guard < 60 * 240 && (a < k); guard++) {
@@ -346,6 +349,12 @@ export function board({ root, content, title = '' }) {
 
   // ── 主循环 ──
   const api = { done, say, tex, texHTML, get chalk() { return chalk; }, get chalkOn() { return chalkOn; }, setHold: v => { hold = v; }, get held() { return hold; }, view: () => ({ ox, oy, scale }), get stepId() { return cur()?.id; }, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
+  // 可选的直接状态课件：复用黑板工具，内容自行保存参数与相机历史。
+  api.sync = (act, step) => {
+    a = act; s = step; queue = []; rew = null; wipe = null;
+    stepT = T; lastAction = T; refreshUI();
+  };
+  content.mount?.({ stage, canvas: cv, ui });
   content.attach?.(api);
   let last = performance.now();
   function frame(now) {
@@ -365,11 +374,13 @@ export function board({ root, content, title = '' }) {
     }
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
     const [vx, vy, vW, vH] = visible();
-    ctx.fillStyle = content.bg ?? '#FDF6F0'; ctx.fillRect(vx, vy, vW, vH);
+    if (content.layered) ctx.clearRect(vx, vy, vW, vH);
+    else { ctx.fillStyle = content.bg ?? '#FDF6F0'; ctx.fillRect(vx, vy, vW, vH); }
     ctx.fillStyle = content.dot ?? 'rgba(184,29,44,.07)';
     for (let x = 40 - Math.ceil((40 - vx) / 48) * 48; x < vx + vW; x += 48) for (let y = 40 - Math.ceil((40 - vy) / 48) * 48; y < vy + vH; y += 48) ctx.fillRect(x, y, 2, 2);
     content.render(ctx, T, { hint: !rew && !wipe && cur() && T - lastAction > 6 ? (T - lastAction - 6) : 0, a, s, rewinding: !!rew });
-    drawNotes(); texSweep(); drawFx(dt);
+    if (content.notes !== false) drawNotes();
+    texSweep(); drawFx(dt);
     inkCtx.setTransform(1, 0, 0, 1, 0, 0); inkCtx.clearRect(0, 0, inkCv.width, inkCv.height);
     inkCtx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
     drawChalk(inkCtx); drawInk(inkCtx);

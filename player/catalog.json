@@ -1,6 +1,22 @@
 {
   "lessons": [
     {
+      "id": "phys_g2tx_lec19",
+      "subject": "physics",
+      "subjectName": "物理",
+      "grade": "高二 · 天锡",
+      "title": "第 19 讲　测量玻璃的折射率",
+      "path": "/lessons/phys_g2tx_lec19/index.html",
+      "chapters": [
+        "插针操作与针像遮挡",
+        "光路重建与折射定律",
+        "计算法、图像法与单位圆法",
+        "误差分析与自查"
+      ],
+      "note": "知识点试做 · 15 段 · 38 个手动停顿",
+      "status": "知识点样段"
+    },
+    {
       "id": "demo_wave",
       "subject": "physics",
       "subjectName": "物理",
