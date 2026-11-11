@@ -273,6 +273,10 @@ export function lec7Board() {
     ball(c, bx, by, 28);
     c.restore();
     if (sceneId === 's1') for (const [s, x] of [['秋千', 305], ['竖直弹簧振子', 740], ['单摆', 1170]]) api.tex(c, s, x, 740, { size: 26, color: COL.ink2, align: 'center' });
+    if (sceneId === 's1' && W.osc.alpha > 0.9 && W.A > 8) { // 竖直振子第一次出现：标出 O（平衡位置）、B（最高点）、A（最低点）
+      const { eq } = geom(), x0 = W.osc.px + W.osc.r + 14;
+      for (const [name, y] of [['B', eq[1] - W.A], ['O', eq[1]], ['A', eq[1] + W.A]]) { dashed(c, x0, y, x0 + 46, y, COL.ink3, 1.5); L(c, name, x0 + 70, y); }
+    }
   }
   const graphY = (eqY, theta) => eqY - P.position(W.A, theta);
   function drawGraph(c, geo, dt) {
