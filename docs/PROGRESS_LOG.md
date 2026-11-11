@@ -139,3 +139,30 @@
 **下一步**：小蔡审核知识点讲法、针像遮挡及操作节奏；题目仍逐题审，尚未制作。实际希沃验证后才扩展已审题目及打包。本轮未出Windows包，不标记课堂可用。
 
 **关键状态**：分支 feat/classroom；预览端口9179，入口 `/lessons/phys_g2tx_lec19/index.html`；用 `CLASSROOM_PORT=9179 node main/server.mjs` 从classroom启动。8765/8766属于其他项目服务，不应占用。源教材只读，app/main.js、requirements.txt及其两个既有未跟踪文件不属本任务。临时验收文件在本轮结束时清理，正式验证脚本在 `tools/check_lec19.mjs`，可重跑生成。
+
+## 2026-11-11 · 高二精创第7讲（简谐运动）分镜初稿（新会话交接点 · 从这里接）
+
+**已完成**：小蔡定「真正意义上的第一节课」= 高二秋季精创第 7 讲 简谐运动模型。前面没讲过机械振动基础，要先补，再接讲义；PPT 要嵌进课件，精创/强化两版通用。参照 B 站「凤栾于飞」机械振动 1～3、单摆 1～2、单摆测 g 实验六个视频的字幕，写了分镜 `docs/phys_g2jc_lec7_storyboard.md`：补基础 10 段 + PPT 插入 A（周期性与路程）、B（对称性）、C（单摆基础）、D（等效 g 与几种单摆）+ 附加 E（测 g 实验）。只写了分镜，代码一行没动。
+
+**下一步**：小蔡说下次细聊。先过分镜文末「待定」四条，再定下面两件事，然后出实施计划。
+1. **PPT 转图方案**：LibreOffice（`soffice`）转出来的公式是坏的，显示成 `T=2π√((3l)/(2g))` 这样的纯文本。待选：小蔡用 WPS 导出 PDF 后由脚本 `pdftoppm` 转图（推荐，但 WPS 导出效果未验证），或者装 Keynote 试。验证时看 PPT 第 22 页（例 4）。
+2. **清理旧课**：小蔡选了「只清课、留引擎」，但没确认最终清单。我的建议：`lessons/phys_g2tx_lec5`、`demo_wave` 先留着，拆振子和 x‑t 图动画用；`_pitch`、`phys_g1a_lec7`、`phys_g1tx_lec9`、`phys_g2tx_lec19` 及对应测试和素材可以删。删之前先把未提交的引擎改动和样课提交一次。**还没删，也没提交。**
+
+**关键状态**：
+- 讲义 `~/工作/灿林优学/高二/秋季/物理/精创/第7讲 简谐运动模型（精创）.docx`
+- PPT `~/Desktop/第7讲 简谐运动模型（精创）.pptx`（31 页，无动画无视频），同目录下有强化版
+- PPT 漏了讲义模型 4 的「单摆模型拓展表」，由插入 D 补上
+- ⚠️ 分镜里定的颜色（位移蓝、F 红、a 橙、v 绿）跟 10-05 的版面规矩（绿 = 对）有冲突，做之前要统一
+- 10-04 的铁则是浅色底，分镜里写的「黑板」只是叫法，不代表深色底
+- 工作区仍有 10-12 留下的未提交改动（`board.js`、`scratchboard.*`、`study_screen.js` 等），原样未动
+- `_scratch/bili_subs`、`_scratch/ppt_preview` 两个临时目录被安全检查拦下没删掉，已请小蔡手动删
+
+## 2026-11-11 晚 · 第7讲·机械振动 初版做完（新会话交接点 · 从这里接）
+
+**已完成**：与小蔡逐段定了上课顺序与分镜（`docs/phys_g2jc_lec7_lesson_plan.md`「课件分镜」节为准，旧 `phys_g2jc_lec7_storyboard.md` 作废仅参考）。本讲只做「机械振动」，单摆另成一讲。课件 `lessons/phys_g2jc_lec7/`：自写分幕播放器（不改共用 board.js），21 幕＝镜0～7 + 13 道题目幕。提交 `49304ea`、`dfe44ea`。参考字幕进 `docs/refs/`（跳跳 9 讲、凤栾于飞 6 讲）。
+
+**验证**：`node --test classroom/tests/lec7_physics.test.mjs` 6/6；`node classroom/tools/check_lec7.mjs <地址> 1920x1080|1280x720` 21 幕零报错。希沃/Windows、触屏拖动、音效听感均未验。
+
+**下一步**：①小蔡看课件、提意见；②镜4 知识栏 7 条放不下待定；③`player/catalog.json` 加首页入口要先问；④单摆一讲的分镜还没聊。
+
+**关键状态**：预览 `CLASSROOM_PORT=9179 node main/server.mjs` → `/lessons/phys_g2jc_lec7/index.html?scene=N`。本页用占位 `<classroom-scratchboard hidden>` 屏蔽了共用随堂黑板入口（小蔡要外面只留四个按钮），右上「退出程序」保留。补充题 3 道为看图/听字幕转写需小蔡核对。黄夫人 PDF 页图在项目 `_tmp/hfr_pdf_pages/`（小蔡说先留着）。工作区仍有 10-12 以来的未提交改动，本次未动。

@@ -1,6 +1,28 @@
 {
   "lessons": [
     {
+      "id": "phys_g2jc_lec7",
+      "subject": "physics",
+      "subjectName": "物理",
+      "grade": "高二 · 精创",
+      "title": "第 7 讲　机械振动",
+      "path": "/lessons/phys_g2jc_lec7/index.html",
+      "chapters": ["机械振动", "弹簧振子模型", "竖直弹簧振子", "简谐运动", "振动图像", "对称性与周期性", "周期公式"],
+      "note": "7 幕知识 · 18 道题 · 拖振子、频闪出曲线、参考圆",
+      "status": "初版"
+    },
+    {
+      "id": "phys_g1a_lec7",
+      "subject": "physics",
+      "subjectName": "物理",
+      "grade": "高一 · 秋季",
+      "title": "第 7 讲　力的合成与分解",
+      "path": "/lessons/phys_g1a_lec7/index.html",
+      "chapters": ["合力与分力", "平行四边形与三角形", "合成、分解与多个力", "第一模块原题"],
+      "note": "第一模块试做 · 7 组知识图 · 4 道静态原题 · 随堂黑板",
+      "status": "第一模块样稿"
+    },
+    {
       "id": "phys_g2tx_lec19",
       "subject": "physics",
       "subjectName": "物理",

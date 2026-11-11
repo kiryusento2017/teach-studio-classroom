@@ -65,3 +65,17 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
 .bd-toast.on { animation:bdToast 1.2s ease-out; }
 @keyframes bdToast { 0% { opacity:0 } 15% { opacity:1 } 70% { opacity:1 } 100% { opacity:0 } }
 @media (prefers-reduced-motion: reduce) { .bd-menu, .bd-note, .bd-btn { transition:none; } }
+
+/* 工具栏换边：屏幕左右边缘下半段各一条感应带，双击哪边工具栏就贴到哪边（镜像） */
+.bd-dock { z-index:2; }
+.bd-dock.right { left:auto; right:0; padding:6px 0 6px 6px; border-radius:18px 0 0 18px; transform-origin:100% 100%; }
+.bd-dock.right .bd-btn { border-radius:14px 0 0 14px; }
+.bd-colors.right { left:auto; right:calc(84px * var(--s)); transform-origin:100% 100%; }
+.bd-edge { position:absolute; top:40%; bottom:0; width:calc(44px * var(--s)); z-index:0; touch-action:none; }
+.bd-edge-left { left:0; } .bd-edge-right { right:0; }
+.bd-edge.free::after { content:''; position:absolute; top:50%; width:4px; height:80px; margin-top:-40px; border-radius:2px; background:rgba(184,29,44,.18); }
+.bd-edge-left.free::after { left:6px; } .bd-edge-right.free::after { right:6px; }
+
+/* 粉笔、板擦打开时：舞台上只有画布（写字）和工具栏、色条接手指，其余一律让开 */
+.bd-stage.bd-inking > :not(canvas):not(.bd-ui), .bd-stage.bd-inking > :not(canvas):not(.bd-ui) * { pointer-events:none !important; }
+.bd-stage.bd-inking .bd-ui > :not(.bd-dock):not(.bd-colors) { pointer-events:none !important; }

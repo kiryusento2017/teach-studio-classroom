@@ -1,0 +1,36 @@
+{
+  "source": "/Users/finiverse/claude_code_workspace/edu_book_template/manual_edit/books/phys_g1a_jc/plain/lec7/work.html",
+  "sourceSha256": "52b5181adbebff91b7145d6d3512ad8d220818de1d604887bc2e8109abc2c833",
+  "items": [
+    {
+      "label": "例1",
+      "html": "<div class=\"q\"><div class=\"qhead\"><span class=\"qlab ex\">例1</span></div><p class=\"body-p\">互成角度的两个共点力，有关它们的合力与分力关系的下列说法中，<span class=\"ansbox\">正确的是（<span class=\"ansgap\"></span>）</span></p><div class=\"opts\"><span>A．合力的大小一定大于小的分力、小于大的分力</span><span>B．合力的大小可能大于小的分力，也可能小于小的分力，也可能等于小的分力</span><span>C．合力的大小随分力夹角的增大而增大</span><span>D．合力的大小一定大于任意一个分力</span></div></div>",
+      "images": []
+    },
+    {
+      "label": "练1-1",
+      "html": "<div class=\"q\"><div class=\"qhead\"><span class=\"qlab gn\">练1-1</span></div><p class=\"body-p\">2．两个力 F<sub>1</sub>和 F<sub>2</sub>间的夹角为θ（<span class=\"tex\" data-eqimg=\"image6.wmf\" data-src=\"OLE:image6.wmf\" data-tex=\"0^{\\circ}&lt;\\theta&lt;180^{\\circ}\"></span>），两力的合力为 F，下列说法<span class=\"ansbox\">正确的是（<span class=\"ansgap\"></span>）</span></p><div class=\"opts\"><span>A．合力 F 比分力F<sub>1</sub>和F<sub>2</sub>都大</span><span>B．若 F<sub>1</sub>和 F<sub>2</sub>大小不变，θ角越小，合力 F 就越大</span><span>C．若合力 F 增大，θ角不变，分力 F<sub>1</sub> 和F<sub>2</sub>至少有一个增大</span><span>D．如果夹角θ不变，F<sub>1</sub> 大小不变，只要 F<sub>2</sub> 增大，合力 F 就增大</span></div></div>",
+      "images": []
+    },
+    {
+      "label": "练1-2",
+      "html": "<div class=\"q\"><div class=\"qhead\"><span class=\"qlab gn\">练1-2</span></div><p class=\"body-p\">如图甲、乙所示，两个完全相同的小球在挡板作用下静止在倾角为θ的光滑斜面上，下列关于小球受力的说法中<span class=\"ansbox\">正确的是（<span class=\"ansgap\"></span>）</span></p><figure class=\"bimg\"><img alt=\"image7.png\" class=\"im\" src=\"img/38fc840fcdf2c426.png\" style=\"display:block;width:463px;height:auto\"/></figure><div class=\"opts\"><span>A．小球的重力在两种情况下产生的效果完全相同</span><span>B．小球均受重力、压紧斜面的力、压紧挡板的和斜面弹力、挡板弹力</span><span>C．小球均受重力、斜面弹力和挡板弹力</span><span>D．两小球对斜面的压力大小相等</span></div></div>",
+      "images": [
+        {
+          "file": "img/38fc840fcdf2c426.png",
+          "sha256": "38fc840fcdf2c4265a59d8c94a8525efae331e80a8a6ec87645ff0f99f5b1231"
+        }
+      ]
+    },
+    {
+      "label": "练1-3",
+      "html": "<div class=\"q\"><div class=\"qhead\"><span class=\"qlab gn\">练1-3</span></div><p class=\"body-p\">如图所示，光滑斜面上物体的重力mg分解为<span class=\"tex\" data-src=\"OMML:F1\" data-tex=\"{F}_{1}\"></span>、<span class=\"tex\" data-src=\"OMML:F2\" data-tex=\"{F}_{2}\"></span>两个力，下列说法中<span class=\"ansbox\">正确的是（<span class=\"ansgap\"></span>）</span></p><figure class=\"bimg\"><img alt=\"image8.png\" class=\"im\" src=\"img/e6a6faeafda386cc.png\" style=\"display:block;width:470px;height:auto\"/></figure><div class=\"opts\"><span>A.<span class=\"tex\" data-src=\"OMML:F2\" data-tex=\"{F}_{2}\"></span>就是物体对斜面的压力</span><span>B. 物体受到mg、<span class=\"tex\" data-src=\"OMML:FN\" data-tex=\"{F}_{N}\"></span>、<span class=\"tex\" data-src=\"OMML:F1\" data-tex=\"{F}_{1}\"></span>、<span class=\"tex\" data-src=\"OMML:F2\" data-tex=\"{F}_{2}\"></span>四个力的作用</span><span>C. 物体只受到重力mg和斜面的支持力<span class=\"tex\" data-src=\"OMML:FN\" data-tex=\"{F}_{N}\"></span>的作用</span><span>D. 物体对斜面的压力与<span class=\"tex\" data-src=\"OMML:FN\" data-tex=\"{F}_{N}\"></span>大小相等、方向相反，它们是一对平衡力</span></div></div>",
+      "images": [
+        {
+          "file": "img/e6a6faeafda386cc.png",
+          "sha256": "e6a6faeafda386cc6bfdb4b2e6d6f87bb31e349056ec0b6fea2bf683c0b1ffd0"
+        }
+      ]
+    }
+  ]
+}

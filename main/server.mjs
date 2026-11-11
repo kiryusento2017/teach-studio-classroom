@@ -14,7 +14,7 @@ const PORT = Number(process.env.CLASSROOM_PORT || 8765);
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.mp3': 'audio/mpeg',
 };
 
@@ -87,7 +87,14 @@ const server = http.createServer(async (req, res) => {
     if (rel === '' || rel === '.') rel = 'player/index.html';
     if (!/^(player|lessons|answer_page)[/\\]/.test(rel)) return json(res, 403, { error: 'forbidden' });
     const file = join(ROOT, rel);
-    const data = await readFile(file);
+    let data = await readFile(file);
+    // 所有课件共用随堂黑板，包括独立 HTML；嵌套场景由顶层课件提供入口。
+    if (rel.startsWith('lessons/') && extname(file) === '.html') {
+      data = data.toString('utf8').replace(/<\/body>/i, '<script type="module" src="/player/scratchboard.js"></script></body>');
+    }
+    if ((rel.startsWith('lessons/') || rel === 'player/index.html') && extname(file) === '.html') {
+      data = data.toString('utf8').replace(/<\/body>/i, '<script type="module" src="/player/desktop_controls.js"></script></body>');
+    }
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(data);
   } catch (e) {

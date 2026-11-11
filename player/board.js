@@ -1,15 +1,16 @@
 // 黑板引擎（学科无关）：画面跟着老师的手走。
 // 职责：舞台缩放、触控/鼠标手势、时间轴（倒带 = 时间倒流）、粉笔与板擦、按幕按步推进、
-//       停顿提示、翻页笔「下一步 = 黑板替老师做这一步」、练习模式（老师提示卡）、隐藏的整幕重来、目录跳转。
+//       停顿提示、翻页笔「下一步 = 黑板替老师做这一步」、隐藏的整幕重来、目录跳转。（提示按钮与 P 键提示卡 2026-11-11 按小蔡要求删去）
 // 内容模块（一节课的具体黑板）提供：sim(dt,T)、render(ctx,T)、gesture 回调、steps、truncate(T)。
 //
 // 老师的操作（触控为主，鼠标和翻页笔都能用）：
 //   单指：点、按住拖、划线          两指同时按住：拍照（由内容决定是否响应）
 //   两指一起往左划：倒带一步        三指（或手掌、笔的橡皮头、右键）抹过：擦粉笔字
-//   左下「粉笔」：打开后手指/笔写什么留什么（黑、深红、深蓝）；「板擦」只擦粉笔字，连点四下清空全部粉笔字
+//   左下「粉笔」：打开后手指/笔写什么留什么（黑、深红、深蓝）；「板擦」只擦粉笔字，双击清空全部粉笔字
 //   粉笔字不跟着倒带走，一直留着，直到擦掉（和真黑板一样）
 //   翻页笔 →/PageDown：替老师做当前这一步    ←/PageUp 短按：倒带一步，长按 1 秒：整幕重来
-//   右上角连点三下：整幕重来        P：练习模式提示卡        M：目录        E 按住 + 鼠标拖：擦粉笔字（无触屏时）
+//   右上角连点三下：整幕重来        M：目录        E 按住 + 鼠标拖：擦粉笔字（无触屏时）
+import { studyImageButton } from './study_screen.js';
 export const W = 1920, H = 1080;
 
 export function board({ root, content, title = '' }) {
@@ -44,13 +45,32 @@ export function board({ root, content, title = '' }) {
   const note = div('bd-note', ui);
   // 左下角：倒带、板擦，竖着贴住屏幕左边缘
   const dock = div('bd-dock', ui);
-  const hintBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>提示</span>'); hintBtn.title = '显示/隐藏这一步的提示（P）';
   const chalkBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 20l3-1 11-11-2-2L5 17l-1 3z M14 6l2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>粉笔</span>'); chalkBtn.title = '粉笔：打开后写什么留什么';
+  studyImageButton(dock, chalkBtn);
   const colors = div('bd-colors', ui);
   const CHALK = [['#211416', '黑'], ['#A0141F', '深红'], ['#1C3F9E', '深蓝']];
   colors.innerHTML = CHALK.map(([c, n], i) => `<button data-i="${i}" title="${n}" style="--c:${c}"></button>`).join('');
+  // 工具栏换边（2026-11-11 小蔡要求）：老师走到白板哪一侧，就在那一侧的屏幕边缘双击，工具栏镜像贴到那边；记住上次的位置
+  const edges = ['left', 'right'].map(side => { const e = div('bd-edge bd-edge-' + side, ui); e.dataset.side = side; return e; });
+  function setDockSide(side) {
+    dock.classList.toggle('right', side === 'right'); colors.classList.toggle('right', side === 'right');
+    edges.forEach(e => e.classList.toggle('free', e.dataset.side !== side));
+    try { localStorage.setItem('classroom.dockSide', side); } catch {}
+  }
+  let savedSide = 'left'; try { if (localStorage.getItem('classroom.dockSide') === 'right') savedSide = 'right'; } catch {}
+  for (const e of edges) {
+    let lastTap = 0;
+    e.addEventListener('pointerdown', ev => {
+      ev.preventDefault();
+      const now = performance.now();
+      if (now - lastTap < 450) { setDockSide(e.dataset.side); lastTap = 0; } else lastTap = now;
+    });
+  }
   const backBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg><span>倒带</span>'); backBtn.title = '倒带一步（←）';
   const eraBtn = div('bd-btn', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 4l5 5-9 9H6l-3-3 12-11z M10 18h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>板擦</span>'); eraBtn.title = '板擦：点一下，下一笔划过哪里就擦哪里';
+  // 上一幕 / 下一幕：和粉笔、倒带、板擦并列，排在板擦后面，旧课按钮顺序不变（2026-11-11 小蔡要求加进框架）
+  const prevActBtn = div('bd-btn bd-prev-act', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>上一幕</span>'); prevActBtn.title = '上一幕';
+  const nextActBtn = div('bd-btn bd-next-act', dock, '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>下一幕</span>'); nextActBtn.title = '下一幕';
   const menu = div('bd-menu off', ui);
   const toast = div('bd-toast', ui);
   // 文字里 $…$ 之间是公式（LaTeX），用 KaTeX 排；其余照原样
@@ -84,6 +104,8 @@ export function board({ root, content, title = '' }) {
   // ── 时间与步骤 ──
   const acts = content.acts;                                    // [{ name, steps: [{ id, hint, note, auto }] }]
   let T = 0, a = 0, s = 0, stepT = 0, lastAction = 0, practice = false, hold = false;   // hold：老师按住画面不放 → 时间定格
+  let blackboardHold = false;
+  addEventListener('classroom:blackboard', e => { blackboardHold = e.detail.open; });
   let stepLog = [{ T: 0, a: 0, s: 0 }];
   let rew = null;                                              // 倒带动画：{ from, to, t }
   let wipe = null, dust = [], queue = [], flashes = [];
@@ -101,7 +123,7 @@ export function board({ root, content, title = '' }) {
     chip.innerHTML = `<b>${title}</b>　${acts[a].name}`;
     const st = cur();
     note.innerHTML = st ? `<small>第 ${a + 1} 幕 · 第 ${s + 1} 步</small><b>${texHTML(st.hint)}</b>${st.note ? `<p>${texHTML(st.note)}</p>` : ''}<i>忘了就按翻页笔「下一步」，黑板替你做</i>` : '<b>这一段讲完了</b>';
-    note.classList.toggle('on', practice); hintBtn.classList.toggle('on', practice);
+    note.classList.toggle('on', practice);
   }
   refreshUI();
 
@@ -150,7 +172,9 @@ export function board({ root, content, title = '' }) {
     chalk = out;
     if (hit) for (const [x, y] of path) for (let k = 0; k < 2; k++) dust.push({ x: x + rand(-20, 20), y: y + rand(-15, 15), vx: rand(-40, 40), vy: rand(20, 120), life: 0.7 });
   }
-  function setChalk(v) { chalkOn = v; chalkBtn.classList.toggle('on', v); colors.classList.toggle('on', v); if (v) setEraseOnce(false); }
+  function setChalk(v) { chalkOn = v; chalkBtn.classList.toggle('on', v); if (!v) colors.classList.remove('on'); if (v) setEraseOnce(false); syncInking(); }
+  // 粉笔、板擦优先级最高（2026-11-11 小蔡要求）：开着时除了工具栏和色条，舞台上任何东西都不接手指
+  function syncInking() { stage.classList.toggle('bd-inking', chalkOn || eraseOnce); }
   function pickColor(i) { chalkColor = CHALK[i][0]; colors.querySelectorAll('button').forEach((b, j) => b.classList.toggle('sel', j === i)); }
   const rand = (p, q) => p + Math.random() * (q - p);
   function say(t) { toast.textContent = t; toast.classList.remove('on'); void toast.offsetWidth; toast.classList.add('on'); }
@@ -232,7 +256,7 @@ export function board({ root, content, title = '' }) {
   // ── 手势层 ──
   const P = new Map();                                         // pointerId → { x, y, x0, y0, t0, path, kind }
   let multi = null, eraseKey = false, eraseOnce = false;
-  const setEraseOnce = v => { eraseOnce = v; eraBtn.classList.toggle('on', v); };
+  const setEraseOnce = v => { eraseOnce = v; eraBtn.classList.toggle('on', v); syncInking(); };
   function gest(type, id, x, y, n = 1, r = ER) {               // r：这根手指的板擦半径（接触面多大，板擦就多大）
     lastAction = T;
     if (type === 'down') {
@@ -308,7 +332,6 @@ export function board({ root, content, title = '' }) {
   addEventListener('keydown', e => {
     if (['ArrowRight', 'PageDown', 'ArrowDown', 'Enter', ' '].includes(e.key)) { e.preventDefault(); autoStep(); }
     else if (['ArrowLeft', 'PageUp', 'ArrowUp'].includes(e.key)) { e.preventDefault(); if (!backDown) backDown = performance.now(); }
-    else if (e.key === 'p' || e.key === 'P') { practice = !practice; refreshUI(); }
     else if (e.key === 'm' || e.key === 'M') toggleMenu();
     else if (e.key === 'e' || e.key === 'E') eraseKey = true;
     else if (e.key === 'Escape') toggleMenu(false);
@@ -323,14 +346,26 @@ export function board({ root, content, title = '' }) {
   function toggleMenu(v) { menu.classList.toggle('off', v === undefined ? !menu.classList.contains('off') : !v); }
   menuBtn.onclick = () => toggleMenu();
   backBtn.onclick = () => rewindStep();
-  hintBtn.onclick = () => { practice = !practice; refreshUI(); };
-  chalkBtn.onclick = () => setChalk(!chalkOn);
-  colors.querySelectorAll('button').forEach(b => b.onclick = () => pickColor(+b.dataset.i));
+  prevActBtn.onclick = () => { if (a > 0) jumpTo(a - 1); };
+  nextActBtn.onclick = () => { if (a + 1 < acts.length) jumpTo(a + 1); };
+  setDockSide(savedSide);
+  // 粉笔按钮：点一下开关粉笔，不弹颜色；长按半秒弹出色条（2026-11-11 小蔡要求）
+  let chalkPress = null;
+  chalkBtn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    chalkPress = setTimeout(() => { chalkPress = 'long'; setChalk(true); colors.classList.add('on'); }, 500);
+  });
+  chalkBtn.addEventListener('pointerup', () => {
+    if (chalkPress === 'long') { chalkPress = null; return; }
+    clearTimeout(chalkPress); chalkPress = null; setChalk(!chalkOn);
+  });
+  chalkBtn.addEventListener('pointerleave', () => { if (chalkPress && chalkPress !== 'long') { clearTimeout(chalkPress); chalkPress = null; } });
+  colors.querySelectorAll('button').forEach(b => b.onclick = () => { pickColor(+b.dataset.i); colors.classList.remove('on'); });   // 选好颜色，色条自动收起（2026-11-11 小蔡要求）；再点粉笔可重选
   pickColor(0);
-  let eraTaps = [];                                            // 板擦连点四下：清空全部粉笔字
+  let eraTaps = [];                                            // 板擦双击：清空全部粉笔字
   eraBtn.onclick = () => {
-    const now = performance.now(); eraTaps = eraTaps.filter(t => now - t < 1500); eraTaps.push(now);
-    if (eraTaps.length >= 4) { eraTaps = []; chalk = []; setEraseOnce(false); say('粉笔字已清空'); return; }
+    const now = performance.now(); eraTaps = eraTaps.filter(t => now - t < 450); eraTaps.push(now);
+    if (eraTaps.length >= 2) { eraTaps = []; chalk = []; setEraseOnce(false); say('粉笔字已清空'); return; }   // 双击板擦：清空全部粉笔字（2026-11-12 小蔡要求，原为连点四下）
     setEraseOnce(!eraseOnce); if (eraseOnce) setChalk(false);
   };
   menu.innerHTML = '<a href="/player/index.html" class="bd-home">← 回到首页</a>' + acts.map((x, i) => `<button data-i="${i}">第 ${i + 1} 幕　${x.name}</button>`).join('');
@@ -359,7 +394,9 @@ export function board({ root, content, title = '' }) {
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (rew) {                                                // 倒带：时间倒着走，画面连续退回去
+    if (blackboardHold) {
+      // 随堂黑板打开时保留课件当前状态，合上后继续。
+    } else if (rew) {                                         // 倒带：时间倒着走，画面连续退回去
       rew.t += dt;
       const p = Math.min(1, rew.t / 0.9), e = p * p * (3 - 2 * p);
       T = rew.from + (rew.to - rew.from) * e;

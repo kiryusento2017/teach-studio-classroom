@@ -57,6 +57,11 @@ export async function run({ lesson, scenes, base = '.' }) {
 
   // ── 状态 ──
   let cur = -1, sub = 0, t = 0, playing = !STILL, scene = null, sceneEl = null, audio = null, capOn = true, muted = false, capText = '';
+  let resumeAfterBlackboard = false;
+  addEventListener('classroom:blackboard', e => {
+    if (e.detail.open) { resumeAfterBlackboard = playing; setPlaying(false); }
+    else if (resumeAfterBlackboard) setPlaying(true);
+  });
   const audioOf = (p, j) => `${base}/audio/${p.id}_${j}.mp3`;
   const has = (p, j) => durs[`${p.id}_${j}`] !== undefined;
 

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN" data-subject="physics">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,"><title>第7讲 · 合力与分力 · 第一模块</title>
+  <link rel="stylesheet" href="../../player/deck.css"><link rel="stylesheet" href="../../player/board.css">
+  <link rel="stylesheet" href="../../player/vendor/katex/katex.min.css"><link rel="stylesheet" href="lesson.css">
+  <script src="../../player/vendor/katex/katex.min.js"></script>
+</head>
+<body><div id="root"></div><script type="module">
+  import { board } from '../../player/board.js';
+  import { forceLesson } from './lesson.js';
+  const response = await fetch('./questions.json');
+  if (!response.ok) throw new Error('原题文件未能加载：' + response.status);
+  const questions = await response.json();
+  const content = forceLesson(questions.items);
+  window.__board = board({ root: document.getElementById('root'), content, title: '第7讲 · 力的合成与分解' });
+  window.ready = true;
+</script></body></html>
