@@ -16,7 +16,7 @@ const LAYOUT = {
   s7: { px: 250, py: 400, ang: 0, leq: 470, r: 34 },
 };
 LAYOUT.s5 = LAYOUT.s6 = LAYOUT.s4;
-const GRAPH = { x0: 300, x1: 940, perT: 256, cx: 1160 };
+const GRAPH = { x0: 300, x1: 940, cx: 1160 };
 const PX_PER_CM = 22;
 const GRAPH_SCENES = ['s4', 's5', 's6'];
 
@@ -33,7 +33,7 @@ export function lec7Board() {
     pend: { alpha: 0, tgt: 0, t: 0 }, swing: 0, swingTgt: 0,
     dragging: null, showEnds: false, arrows: { x: false, v: false, f: false, a: false },
     graph: { mode: 'off', alpha: 0, tgt: 0, shots: [], shotT: 0, reveal: 0, circle: 0, circleTgt: 0 },
-    flash: 0, sliders: { m: 1, k: 25, A: 8 }, releaseAt: null,
+    flash: 0, sliders: { m: 1, k: 25, A: 8 }, releaseAt: null, phi: 0, angPanel: false,
   };
 
   // ---------- 本幕内的倒带：每个老师动作之前存一份状态，倒带只在这一幕里撤回，不跨幕 ----------
@@ -42,7 +42,7 @@ export function lec7Board() {
     return {
       A: W.A, theta: W.theta, running: W.running, showEnds: W.showEnds, T: W.T, arrows: { ...W.arrows }, sliders: { ...W.sliders },
       graph: { mode: W.graph.mode, shots: W.graph.shots.map(s => ({ ...s })), reveal: W.graph.reveal, circleTgt: W.graph.circleTgt, circle: W.graph.circle, shotT: W.graph.shotT },
-      frozen: [...G.angles.querySelectorAll('button[aria-pressed=true]')].map(b => b.dataset.key)[0] || null,
+      frozen: [...G.angles.querySelectorAll('button[aria-pressed=true]')].map(b => b.dataset.key)[0] || null, phi: W.phi, angPanel: W.angPanel,
       cells: [...G.table.querySelectorAll('td.cell')].map(td => td.classList.contains('open')),
     };
   }
@@ -53,7 +53,8 @@ export function lec7Board() {
     for (const b of G.toggles.querySelectorAll('button')) b.setAttribute('aria-pressed', W.arrows[b.dataset.k]);
     G.table.querySelectorAll('td.cell').forEach((td, i) => td.classList.toggle('open', st.cells[i]));
     for (const inp of G.sliders.querySelectorAll('input')) inp.value = W.sliders[inp.dataset.k];
-    syncSliders(); markAngle(st.frozen); groups();
+    W.phi = st.phi; W.angPanel = st.angPanel;
+    syncSliders(); markAngle(st.frozen); syncCtrl(); groups();
   }
   function undo() {
     if (!history.length) { api.say('已在本幕开头'); return; }
@@ -69,7 +70,9 @@ export function lec7Board() {
     grp('toggles', 'left:760px;top:110px;display:flex;gap:10px', ['x:位移', 'v:速度', 'f:弹力', 'a:加速度'].map(s => { const [k, n] = s.split(':'); return `<button data-k="${k}" aria-pressed="false">${n}</button>`; }).join(''));
     grp('table', 'left:110px;top:600px;width:1290px', `<div class="cap2">以向右为正方向</div><table><tr><th>过程</th>${P.TABLE_COLS.map(c => `<th>${c}</th>`).join('')}</tr>${P.TABLE_ROWS.map(([a, b]) => { const r = P.processRow(a, b); return `<tr><td>${a}→${b}</td>${P.TABLE_COLS.map(c => `<td class="cell">${r[c]}</td>`).join('')}</tr>`; }).join('')}</table>`);
     grp('shutter', 'left:300px;top:790px', '<button class="big">📷 拍照</button>');
-    grp('angles', 'left:300px;top:770px;width:1100px', `<div class="hd">一个周期 ${k1('T')} 对应 ${k1('2\\pi')}，用时 = （转过的角度 ÷ ${k1('2\\pi')}）× ${k1('T')}</div><div class="row">${P.ANGLE_BUTTONS.map(b => `<button data-key="${b.key}" aria-pressed="false"><span class="big">${k1(b.tex)}</span><span class="sm">用时 ${k1(b.time)}</span><span class="sm">${k1('x=' + b.x)}</span></button>`).join('')}<button data-key="go"><span class="big">继续</span></button></div>`);
+    const PHIS = [['0', 0, '0'], ['pi2', Math.PI / 2, '\\tfrac{\\pi}{2}'], ['pi', Math.PI, '\\pi'], ['p32', 3 * Math.PI / 2, '\\tfrac{3\\pi}{2}']];
+    grp('ctrl', 'left:300px;top:800px;display:flex;gap:10px;align-items:center', `<button data-k="play">暂停</button><span class="full sep">初相 ${k1('\\varphi')}</span>${PHIS.map(([key, v, t]) => `<button class="full phi" data-phi="${key}" data-v="${v}" aria-pressed="${key === '0'}">${k1(t)}</button>`).join('')}<button class="full" data-k="ang" aria-pressed="false">角度 ▾</button>`);
+    grp('angles', 'left:300px;top:880px;width:1100px', `<div class="row">${P.ANGLE_BUTTONS.map(b => `<button data-key="${b.key}" aria-pressed="false"><span class="big">${k1(b.tex)}</span><span class="sm">用时 ${k1(b.time)}</span><span class="sm">${k1('x=' + b.x)}</span></button>`).join('')}</div>`);
     grp('sliders', 'left:110px;top:600px;width:1290px', `
       <div class="s"><span>质量 ${k1('m')}</span><input type="range" data-k="m" min="0.5" max="4" step="0.1" value="1"><span class="val" data-v="m"></span></div>
       <div class="s"><span>劲度系数 ${k1('k')}</span><input type="range" data-k="k" min="10" max="80" step="1" value="25"><span class="val" data-v="k"></span></div>
@@ -82,18 +85,29 @@ export function lec7Board() {
     G.table.addEventListener('click', e => { const td = e.target.closest('td.cell'); if (td) { record(); td.classList.toggle('open'); } });
     G.mute.addEventListener('click', () => { SND.setMuted(!SND.isMuted()); const b = G.mute.querySelector('button'); b.setAttribute('aria-pressed', SND.isMuted()); b.textContent = SND.isMuted() ? '已静音' : '静音'; });
     G.shutter.addEventListener('click', () => { const g = W.graph; if (g.mode !== 'off') return; record(); g.mode = 'shots'; g.shots = []; g.shotT = W.T / 16; W.running = true; groups(); });
-    G.angles.addEventListener('click', e => {
+    G.ctrl.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; record();
-      if (b.dataset.key === 'go') { markAngle(null); W.running = true; return; }
+      if (b.dataset.k === 'play') { W.running = !W.running; if (W.running) markAngle(null); }
+      else if (b.dataset.k === 'ang') { W.angPanel = !W.angPanel; }
+      else if (b.dataset.phi) { W.phi = +b.dataset.v; W.theta = W.phi; markAngle(null); } // 换初相：从 t = 0 重新开始
+      syncCtrl(); groups();
+    });
+    G.angles.addEventListener('click', e => { // 从平衡位置出发（φ = 0）转过这个角度，停住
+      const b = e.target.closest('button'); if (!b) return; record();
       const btn = P.ANGLE_BUTTONS.find(x => x.key === b.dataset.key);
-      W.running = false; W.theta = btn.angle % (2 * Math.PI); markAngle(btn.key);
+      W.phi = 0; W.running = false; W.theta = btn.angle >= 2 * Math.PI ? 2 * Math.PI - 1e-4 : btn.angle; markAngle(btn.key); syncCtrl();
     });
     let sliderRec = 0;
     G.sliders.addEventListener('pointerdown', () => { record(); sliderRec = performance.now(); });
     G.sliders.addEventListener('input', () => { if (performance.now() - sliderRec > 1500) { record(); } sliderRec = performance.now(); syncSliders(); });
     syncSliders();
   }
-  function markAngle(key) { for (const b of G.angles.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.key === key && key !== 'go'); }
+  function markAngle(key) { for (const b of G.angles.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.key === key); }
+  function syncCtrl() {
+    G.ctrl.querySelector('[data-k=play]').textContent = W.running ? '暂停' : '播放';
+    for (const b of G.ctrl.querySelectorAll('.phi')) b.setAttribute('aria-pressed', Math.abs(+b.dataset.v - W.phi) < 1e-9);
+    G.ctrl.querySelector('[data-k=ang]').setAttribute('aria-pressed', W.angPanel);
+  }
   function syncSliders() {
     const s = W.sliders;
     for (const inp of G.sliders.querySelectorAll('input')) s[inp.dataset.k] = +inp.value;
@@ -108,8 +122,10 @@ export function lec7Board() {
     const g = W.graph, show = {
       mute: ['s2', 's4'].includes(sceneId), toggles: sceneId === 's2', table: sceneId === 's2', sliders: sceneId === 's7',
       shutter: sceneId === 's4' && g.mode === 'off',
-      angles: GRAPH_SCENES.includes(sceneId) && g.mode === 'live' && g.circle > 0.6,
+      ctrl: GRAPH_SCENES.includes(sceneId) && g.mode === 'live' && g.reveal >= 1,
+      angles: sceneId === 's4' && g.mode === 'live' && g.reveal >= 1 && W.angPanel,
     };
+    G.ctrl.dataset.full = sceneId === 's4'; // 镜 5、镜 6 只留暂停 / 播放
     for (const k in G) G[k].classList.toggle('on', !!show[k]);
   }
 
@@ -138,21 +154,21 @@ export function lec7Board() {
     const lay = LAYOUT[id];
     if (lay) Object.assign(W.tgt, lay, { alpha: 1 }); else W.tgt.alpha = 0;
     W.pend.tgt = id === 's1' ? 1 : 0; W.swingTgt = id === 's1' ? 1 : 0;
-    W.dragging = null; SND.dragStop(); W.thetaTgt = null; W.releaseAt = null; markAngle(null);
+    W.dragging = null; SND.dragStop(); W.thetaTgt = null; W.releaseAt = null; markAngle(null); W.angPanel = false;
     if (id === 'problem' || id === 's0') return;
     const g = W.graph, graphScene = GRAPH_SCENES.includes(id);
     g.tgt = graphScene ? 1 : 0;
     if (!graphScene) g.circleTgt = 0;
     if ((id === 's5' || id === 's6') && g.mode !== 'live') { g.mode = 'live'; g.reveal = 1; }
-    if (graphScene && g.mode === 'live') g.circleTgt = 1;
+    if (graphScene && g.mode === 'live') g.circleTgt = id === 's5' ? 0 : 1; // 读图那一幕不要圆
     if (id === 's1') { W.Atgt = 70; W.T = 1.6; W.running = true; W.showEnds = false; }
     if (id === 's2') { W.Atgt = 0; W.T = 2.0; W.running = true; W.showEnds = false; }
     if (id === 's3') { W.running = false; W.Atgt = 120; W.thetaTgt = Math.PI / 2; W.T = 1.8; W.showEnds = false; W.releaseAt = 1.3; } // 停在原长处，变形完从静止释放
-    if (graphScene) { W.Atgt = 150; W.T = 2.4; W.running = true; }
+    if (graphScene) { W.Atgt = 150; W.T = 2.4; W.running = true; if (G.ctrl) syncCtrl(); }
     if (id === 's7') { W.Atgt = W.sliders.A * PX_PER_CM; W.T = P.period(W.sliders.m, W.sliders.k); W.running = true; }
   }
   function renderProblem(sc) {
-    paper.querySelector('.lab b').textContent = sc.label; paper.querySelector('.lab span').textContent = sc.source;
+    paper.querySelector('.lab b').textContent = sc.label; paper.querySelector('.lab span').textContent = ''; // 小蔡定：题目不标出处
     const body = paper.querySelector('.pbody'); body.innerHTML = texInline(sc.html);
     const fit = () => {
       let size = 36; body.style.fontSize = size + 'px';
@@ -261,34 +277,41 @@ export function lec7Board() {
   const graphY = (eqY, theta) => eqY - P.position(W.A, theta);
   function drawGraph(c, geo, dt) {
     const g = W.graph; if (g.alpha < 0.01) return;
-    const eqY = geo.eq[1], { x0, x1, perT, cx } = GRAPH;
+    const eqY = geo.eq[1], { x0, x1, cx } = GRAPH;
     c.save(); c.globalAlpha = g.alpha;
     arrow(c, x0, eqY, x1 + 30, eqY, COL.ink2, 2.5, 14); arrow(c, x0, eqY + 190, x0, eqY - 200, COL.ink2, 2.5, 14);
-    L(c, 't', x1 + 30, eqY + 30); L(c, 'x', x0 - 26, eqY - 200); L(c, 'O', x0 - 22, eqY + 24);
+    L(c, 't', x1 + 34, eqY - 26); L(c, 'x', x0 - 26, eqY - 200); L(c, 'O', x0 - 22, eqY + 24);
     dashed(c, x0, eqY - W.A, x1, eqY - W.A, COL.line, 1.5); dashed(c, x0, eqY + W.A, x1, eqY + W.A, COL.line, 1.5);
-    const dTheta = 2 * Math.PI / perT;
     if (g.mode === 'shots') for (const s of g.shots) ball(c, s.x, s.y, 10, 0.6);
-    if (g.mode === 'live') {
+    if (g.mode === 'live') { // 单个周期：横轴 0～T 固定，点沿曲线走，走完从头来
       if (g.reveal < 1) g.reveal = Math.min(1, g.reveal + dt / 0.9);
+      const T = W.T, w = 2 * Math.PI / T, phi = W.phi, tx = t => x0 + (x1 - x0) * t / T;
+      const tNow = ((((W.theta - phi) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / w;
+      for (let k = 1; k <= 4; k++) {
+        const x = tx(k * T / 4); c.strokeStyle = COL.ink2; c.lineWidth = 2; c.beginPath(); c.moveTo(x, eqY - 7); c.lineTo(x, eqY + 7); c.stroke();
+        L(c, ['\\tfrac{T}{4}', '\\tfrac{T}{2}', '\\tfrac{3T}{4}', 'T'][k - 1], x, eqY + 34, COL.ink2, 24);
+      }
       const xEnd = x0 + (x1 - x0) * g.reveal;
       c.strokeStyle = COL.ink; c.lineWidth = 3.5; c.beginPath();
-      for (let x = x0; x <= xEnd; x += 2) { const y = graphY(eqY, W.theta - (x1 - x) * dTheta); x === x0 ? c.moveTo(x, y) : c.lineTo(x, y); }
+      for (let x = x0; x <= xEnd; x += 2) { const y = eqY - P.position(W.A, w * (x - x0) / (x1 - x0) * T + phi); x === x0 ? c.moveTo(x, y) : c.lineTo(x, y); }
       c.stroke();
       if (g.reveal < 1) for (const s of g.shots) ball(c, s.x, s.y, 10, 0.4 * (1 - g.reveal));
-      if (g.reveal >= 1 && g.circleTgt === 0 && GRAPH_SCENES.includes(sceneId)) g.circleTgt = 1;
-      const yNow = graphY(eqY, W.theta);
-      c.fillStyle = COL.ink; c.beginPath(); c.arc(x1, yNow, 7, 0, Math.PI * 2); c.fill();
+      if (g.reveal >= 1 && g.circleTgt === 0 && (sceneId === 's4' || sceneId === 's6')) g.circleTgt = 1;
+      const yNow = graphY(eqY, W.theta), xNow = tx(tNow);
+      if (!W.running) dashed(c, xNow, yNow, xNow, eqY, COL.ink3, 1.5); // 停住时竖一条虚线到 t 轴，方便读时刻
+      c.fillStyle = COL.ink; c.beginPath(); c.arc(xNow, yNow, 8, 0, Math.PI * 2); c.fill();
       if (g.circle > 0.01) {
         c.globalAlpha = g.alpha * g.circle;
         const A = W.A, px = cx + A * Math.cos(W.theta), py = eqY - A * Math.sin(W.theta);
         c.strokeStyle = COL.ink2; c.lineWidth = 2.5; c.beginPath(); c.arc(cx, eqY, A, 0, Math.PI * 2); c.stroke();
         dashed(c, cx - A - 20, eqY, cx + A + 20, eqY, COL.line, 1.5);
+        if (phi) { dashed(c, cx, eqY, cx + A * Math.cos(phi), eqY - A * Math.sin(phi), COL.ink3, 1.5); L(c, '\\varphi', cx + 58 * Math.cos(phi / 2), eqY - 58 * Math.sin(phi / 2), COL.ink3, 24); }
         c.strokeStyle = COL.ink3; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, eqY); c.lineTo(px, py); c.stroke();
         c.beginPath(); c.arc(cx, eqY, 34, 0, -(((W.theta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)), true); c.stroke();
         c.fillStyle = COL.ink; c.beginPath(); c.arc(cx, eqY, 5, 0, Math.PI * 2); c.fill();
-        dashed(c, geo.b[0] + W.osc.r + 6, yNow, px, py, COL.ink3, 2);
+        dashed(c, geo.b[0] + W.osc.r + 6, yNow, Math.max(px, xNow), yNow, COL.ink3, 2);
         ball(c, px, py, 14);
-      } else dashed(c, geo.b[0] + W.osc.r + 6, yNow, x1, yNow, COL.ink3, 2);
+      } else dashed(c, geo.b[0] + W.osc.r + 6, yNow, xNow, yNow, COL.ink3, 2);
     }
     c.restore();
   }
@@ -374,8 +397,7 @@ export function lec7Board() {
       const g = W.graph; g.alpha = ease(g.alpha, g.tgt, dt, 0.15); g.circle = ease(g.circle, g.circleTgt, dt, 0.2);
       if (sceneId === 's7') { const s = W.sliders; W.lw = 1.6 + s.k / 22; W.tgt.r = 22 + 12 * Math.cbrt(s.m); } else W.lw = 2.4;
       stepShots(dt);
-      const wantAngles = GRAPH_SCENES.includes(sceneId) && g.mode === 'live' && g.circle > 0.6;
-      if (G.angles.classList.contains('on') !== wantAngles) groups();
+      if (GRAPH_SCENES.includes(sceneId)) groups();
     },
     render(c) {
       const { ox, oy, scale } = api.view();

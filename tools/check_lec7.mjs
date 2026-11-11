@@ -64,9 +64,17 @@ await page.evaluate(() => window.__go(window.__lec7.SCENES.findIndex(s => s.id =
 await page.evaluate(() => { const g = window.__lec7.W.graph; g.mode = 'off'; g.circleTgt = 0; g.circle = 0; window.__go(window.__lec7.cur); }); await wait(500);
 await page.click('#l7-shutter button'); await wait(3000); await shot('s4_shots');
 await wait(5500); await shot('s4_live_circle');
+await page.click('#l7-ctrl button[data-k=ang]'); await wait(300);
 await page.click('#l7-angles button[data-key=pi6]'); await wait(400); await shot('s4_pi6');
 const s4 = await page.evaluate(() => { const W = window.__lec7.W; return { theta: W.theta, running: W.running, mode: W.graph.mode }; });
 if (Math.abs(s4.theta - Math.PI / 6) > 1e-6 || s4.running || s4.mode !== 'live') errors.push('镜 4 角度按钮异常：' + JSON.stringify(s4));
+await page.click('#l7-ctrl button[data-k=play]'); await wait(300);
+if (!(await page.evaluate('window.__lec7.W.running'))) errors.push('镜 4 播放按钮无效');
+await page.click('#l7-ctrl button[data-phi=pi2]'); await wait(500); await shot('s4_phi_pi2');
+const phi = await page.evaluate('window.__lec7.W.phi');
+if (Math.abs(phi - Math.PI / 2) > 1e-9) errors.push('镜 4 初相按钮无效：' + phi);
+await page.click('#l7-ctrl button[data-k=play]'); await wait(200);
+if (await page.evaluate('window.__lec7.W.running')) errors.push('镜 4 暂停按钮无效');
 
 // 镜 7：滑块
 await page.evaluate(() => window.__go(window.__lec7.SCENES.findIndex(s => s.id === 's7'))); await wait(1500);

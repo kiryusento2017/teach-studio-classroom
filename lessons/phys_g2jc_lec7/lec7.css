@@ -25,11 +25,13 @@
 #l7-table td.cell:active { background:var(--bg); }
 #l7-table td.cell.open { color:var(--ink); }
 
-#l7-angles .hd { font-size:24px; color:var(--ink2); margin-bottom:12px; }
-#l7-angles .row { display:grid; grid-template-columns:repeat(7,1fr); gap:10px; }
-#l7-angles button { min-height:140px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px; }
-#l7-angles button .big { font-size:30px; color:var(--ink); }
-#l7-angles button .sm { font-size:22px; color:var(--ink3); }
+#l7-ctrl .sep { margin-left:22px; font-size:24px; color:var(--ink2); }
+#l7-ctrl button.phi { min-width:84px; font-size:24px; }
+#l7-ctrl:not([data-full="true"]) .full { display:none; }
+#l7-angles .row { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+#l7-angles button { min-height:120px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px; }
+#l7-angles button .big { font-size:28px; color:var(--ink); }
+#l7-angles button .sm { font-size:21px; color:var(--ink3); white-space:nowrap; line-height:1.25; }
 #l7-angles button[aria-pressed="true"] .big, #l7-angles button[aria-pressed="true"] .sm { color:#fff; }
 
 #l7-sliders .s { display:grid; grid-template-columns:220px 1fr 170px; align-items:center; gap:24px; height:84px; font-size:28px; }
