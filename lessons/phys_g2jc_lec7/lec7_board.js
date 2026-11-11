@@ -278,8 +278,8 @@ export function lec7Board() {
     if (sceneId === 's1') for (const [s, x] of [['秋千', 305], ['竖直弹簧振子', 740], ['单摆', 1170]]) api.tex(c, s, x, 740, { size: 26, color: COL.ink2, align: 'center' });
 
   }
-  function drawOAB(c) { // 竖直振子（镜 1、镜 3）：标出 O（平衡位置）、B（最高点，镜 3 中即弹簧原长处）、A（最低点）
-    if (!['s1', 's3'].includes(sceneId) || W.osc.alpha < 0.9 || W.A < 8 || W.releaseAt != null) return;
+  function drawOAB(c) { // 镜 3 竖直弹簧振子：标出 O（平衡位置）、B（最高点，即弹簧原长处）、A（最低点）；镜 1 不标（小蔡定）
+    if (sceneId !== 's3' || W.osc.alpha < 0.9 || W.A < 8 || W.releaseAt != null) return;
     const { eq } = geom(), x0 = W.osc.px + W.osc.r + 14;
     for (const [name, y] of [['B', eq[1] - W.A], ['O', eq[1]], ['A', eq[1] + W.A]]) { dashed(c, x0, y, x0 + 46, y, COL.ink3, 1.5); L(c, name, x0 + 70, y); }
   }
@@ -311,9 +311,13 @@ export function lec7Board() {
       c.strokeStyle = COL.ink; c.lineWidth = 3.5; c.beginPath();
       for (let x = x0; x <= xEnd; x += 2) { const y = eqY - P.position(W.A, w * (x - x0) / (x1 - x0) * 2 * T + phi); x === x0 ? c.moveTo(x, y) : c.lineTo(x, y); }
       c.stroke();
-      for (let k = 1; k <= 4; k++) { // 刻度字画在曲线之后，垫一块底色，免得被曲线压住
-        const x = tx(k * T / 2); c.fillStyle = '#FDF6F0'; c.fillRect(x - 24, eqY + 13, 48, 44);
-        L(c, ['\\tfrac{T}{2}', 'T', '\\tfrac{3T}{2}', '2T'][k - 1], x, eqY + 34, COL.ink2, 24);
+      // 刻度字自己找空地：依次试 正下方、左下、右下、正上方，选第一个不被曲线穿过的位置（不再垫底色遮曲线）
+      const curveY = x => eqY - P.position(W.A, w * (x - x0) / (x1 - x0) * 2 * T + phi);
+      const clear = (cx, cy) => { for (let xx = cx - 22; xx <= cx + 22; xx += 4) { const yy = curveY(xx); if (yy > cy - 26 && yy < cy + 26) return false; } return true; };
+      for (let k = 1; k <= 4; k++) {
+        const x = tx(k * T / 2), spots = [[x, eqY + 36], [x - 30, eqY + 36], [x + 30, eqY + 36], [x, eqY - 36], [x - 30, eqY - 36], [x + 30, eqY - 36]];
+        const [lx, ly] = spots.find(([sx, sy]) => sx <= x1 + 30 && clear(sx, sy)) || spots[0];
+        L(c, ['\\tfrac{T}{2}', 'T', '\\tfrac{3T}{2}', '2T'][k - 1], lx, ly - 2, COL.ink2, 24);
       }
       if (g.reveal < 1) for (const s of g.shots) ball(c, s.x, s.y, 10, 0.4 * (1 - g.reveal));
       if (g.reveal >= 1 && g.circleTgt === 0 && (sceneId === 's4' || sceneId === 's6')) g.circleTgt = 1;
