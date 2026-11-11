@@ -71,6 +71,7 @@ export function lec7Board() {
     grp('table', 'left:110px;top:600px;width:1290px', `<div class="cap2">以向右为正方向</div><table><tr><th>过程</th>${P.TABLE_COLS.map(c => `<th>${c}</th>`).join('')}</tr>${P.TABLE_ROWS.map(([a, b]) => { const r = P.processRow(a, b); return `<tr><td>${a}→${b}</td>${P.TABLE_COLS.map(c => `<td class="cell">${r[c]}</td>`).join('')}</tr>`; }).join('')}</table>`);
     grp('shutter', 'left:300px;top:790px', '<button class="big">📷 拍照</button>');
     grp('single', 'left:300px;top:790px', '<button class="big">显示图像</button>');
+    grp('release', 'left:668px;top:820px', '<button class="big">从原长释放</button>');
     const PHIS = [['0', 0, '0'], ['pi2', Math.PI / 2, '\\tfrac{\\pi}{2}'], ['pi', Math.PI, '\\pi'], ['p32', 3 * Math.PI / 2, '\\tfrac{3\\pi}{2}']];
     grp('ctrl', 'left:300px;top:800px;display:flex;gap:10px;align-items:center', `<button data-k="play">暂停</button><span class="full sep">初相 ${k1('\\varphi')}</span>${PHIS.map(([key, v, t]) => `<button class="full phi" data-phi="${key}" data-v="${v}" aria-pressed="${key === '0'}">${k1(t)}</button>`).join('')}<button class="full" data-k="ang" aria-pressed="false">角度 ▾</button>`);
     grp('angles', 'left:300px;top:880px;width:1100px', `<div class="row">${P.ANGLE_BUTTONS.map(b => `<button data-key="${b.key}" aria-pressed="false"><span class="big">${k1(b.tex)}</span><span class="sm">用时 ${k1(b.time)}</span><span class="sm">${k1('x=' + b.x)}</span></button>`).join('')}</div>`);
@@ -86,6 +87,7 @@ export function lec7Board() {
     G.table.addEventListener('click', e => { const td = e.target.closest('td.cell'); if (td) { record(); td.classList.toggle('open'); } });
     G.mute.addEventListener('click', () => { SND.setMuted(!SND.isMuted()); const b = G.mute.querySelector('button'); b.setAttribute('aria-pressed', SND.isMuted()); b.textContent = SND.isMuted() ? '已静音' : '静音'; });
     G.shutter.addEventListener('click', () => { const g = W.graph; if (g.mode !== 'off') return; record(); g.mode = 'shots'; g.shots = []; g.shotT = W.T / 16; W.running = true; groups(); });
+    G.release.addEventListener('click', () => { record(); W.running = false; W.Atgt = 120; W.thetaTgt = Math.PI / 2; W.releaseAt = 0.8; }); // 回到原长（最高点）停一下，再从静止释放
     G.single.addEventListener('click', () => { const g = W.graph; if (g.mode !== 'strip') return; record(); g.mode = 'live'; g.reveal = 0; g.circleTgt = 0; W.running = true; groups(); }); // 照片收起，换成两个周期的干净图像
     G.ctrl.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; record();
@@ -125,6 +127,7 @@ export function lec7Board() {
       mute: ['s2', 's4'].includes(sceneId), toggles: sceneId === 's2', table: sceneId === 's2', sliders: sceneId === 's7',
       shutter: sceneId === 's4' && g.mode === 'off',
       single: sceneId === 's4' && g.mode === 'strip' && g.reveal >= 1,
+      release: sceneId === 's3',
       ctrl: GRAPH_SCENES.includes(sceneId) && g.mode === 'live' && g.reveal >= 1,
       angles: sceneId === 's4' && g.mode === 'live' && g.reveal >= 1 && W.angPanel,
     };
@@ -166,7 +169,7 @@ export function lec7Board() {
     if (graphScene && g.mode === 'live') g.circleTgt = id === 's5' ? 0 : 1; // 读图那一幕不要圆
     if (id === 's1') { W.Atgt = 70; W.T = 1.6; W.running = true; W.showEnds = false; }
     if (id === 's2') { W.Atgt = 0; W.T = 2.0; W.running = true; W.showEnds = false; }
-    if (id === 's3') { W.running = false; W.Atgt = 120; W.thetaTgt = Math.PI / 2; W.T = 1.8; W.showEnds = false; W.releaseAt = 1.3; } // 停在原长处，变形完从静止释放
+    if (id === 's3') { W.running = false; W.Atgt = 120; W.thetaTgt = Math.PI / 2; W.T = 1.8; W.showEnds = false; } // 停在原长处，等老师按「从原长释放」
     if (graphScene) { W.Atgt = 150; W.T = 2.4; W.running = true; if (G.ctrl) syncCtrl(); }
     if (id === 's7') { W.Atgt = W.sliders.A * PX_PER_CM; W.T = P.period(W.sliders.m, W.sliders.k); W.running = true; }
   }

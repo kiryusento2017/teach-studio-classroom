@@ -59,6 +59,14 @@ for (let k = 0; k < 12; k++) { await page.keyboard.press('PageUp'); await wait(6
 const st = await page.evaluate(() => ({ cur: window.__lec7.cur, arrows: Object.values(window.__lec7.W.arrows).some(Boolean) }));
 if (st.cur !== 2 || st.arrows) errors.push('倒带到底应停在本幕且开关全关：' + JSON.stringify(st));
 
+// 镜 3：进来停在原长不动，按「从原长释放」才振
+await page.evaluate(() => window.__go(window.__lec7.SCENES.findIndex(s => s.id === 's3'))); await wait(1800);
+if (await page.evaluate('window.__lec7.W.running')) errors.push('镜 3 进来应停在原长不动');
+await page.click('#l7-release button'); await wait(1500);
+const s3 = await page.evaluate(() => ({ running: window.__lec7.W.running, A: window.__lec7.W.A }));
+if (!s3.running || Math.abs(s3.A - 120) > 1) errors.push('镜 3 按释放后应以振幅 120 振动：' + JSON.stringify(s3));
+await shot('s3_released');
+
 // 镜 4：拍照 → 曲线 → 圆 → 角度按钮
 await page.evaluate(() => window.__go(window.__lec7.SCENES.findIndex(s => s.id === 's4'))); await wait(1500);
 await page.evaluate(() => { const g = window.__lec7.W.graph; g.mode = 'off'; g.circleTgt = 0; g.circle = 0; window.__go(window.__lec7.cur); }); await wait(500);
