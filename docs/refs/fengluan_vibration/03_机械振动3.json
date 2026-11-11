@@ -1,0 +1,9100 @@
+{
+  "font_size": 0.4,
+  "font_color": "#FFFFFF",
+  "background_alpha": 0.5,
+  "background_color": "#9C27B0",
+  "Stroke": "none",
+  "type": "AIsubtitle",
+  "lang": "zh",
+  "version": "v1.7.0.4",
+  "body": [
+    {
+      "from": 0.62,
+      "to": 2.04,
+      "sid": 1,
+      "location": 2,
+      "content": "在最开始来讲",
+      "music": 0.0
+    },
+    {
+      "from": 2.04,
+      "to": 6.189,
+      "sid": 2,
+      "location": 2,
+      "content": "我们其实昨天讲到了一个简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 6.189,
+      "to": 8.429,
+      "sid": 3,
+      "location": 2,
+      "content": "他关于这个平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 8.429,
+      "to": 10.269,
+      "sid": 4,
+      "location": 2,
+      "content": "O点可以左右怎么样振动",
+      "music": 0.0
+    },
+    {
+      "from": 10.269,
+      "to": 12.21,
+      "sid": 5,
+      "location": 2,
+      "content": "这里我这个图就代表着什么",
+      "music": 0.0
+    },
+    {
+      "from": 12.21,
+      "to": 14.05,
+      "sid": 6,
+      "location": 2,
+      "content": "那个弹簧的平衡位置在O",
+      "music": 0.0
+    },
+    {
+      "from": 14.05,
+      "to": 16.149,
+      "sid": 7,
+      "location": 2,
+      "content": "然后呢可以左右的振动",
+      "music": 0.0
+    },
+    {
+      "from": 16.149,
+      "to": 19.669,
+      "sid": 8,
+      "location": 2,
+      "content": "这个时候A点就是它的其中的一个最远的点",
+      "music": 0.0
+    },
+    {
+      "from": 19.669,
+      "to": 22.009,
+      "sid": 9,
+      "location": 2,
+      "content": "B点是另外一个OA的距离呢",
+      "music": 0.0
+    },
+    {
+      "from": 22.009,
+      "to": 23.469,
+      "sid": 10,
+      "location": 2,
+      "content": "就是它的一个振幅",
+      "music": 0.0
+    },
+    {
+      "from": 23.469,
+      "to": 24.349,
+      "sid": 11,
+      "location": 2,
+      "content": "没问题啊",
+      "music": 0.0
+    },
+    {
+      "from": 24.349,
+      "to": 26.75,
+      "sid": 12,
+      "location": 2,
+      "content": "OK让我们再来跟着呢",
+      "music": 0.0
+    },
+    {
+      "from": 26.75,
+      "to": 27.67,
+      "sid": 13,
+      "location": 2,
+      "content": "我们来分析一下",
+      "music": 0.0
+    },
+    {
+      "from": 27.67,
+      "to": 27.95,
+      "sid": 14,
+      "location": 2,
+      "content": "动态",
+      "music": 0.0
+    },
+    {
+      "from": 27.95,
+      "to": 31.849,
+      "sid": 15,
+      "location": 2,
+      "content": "分析下这些物理量从一个位置到另外一个位置",
+      "music": 0.0
+    },
+    {
+      "from": 31.849,
+      "to": 33.72,
+      "sid": 16,
+      "location": 2,
+      "content": "第一种我们看一下",
+      "music": 0.0
+    },
+    {
+      "from": 33.72,
+      "to": 35.62,
+      "sid": 17,
+      "location": 2,
+      "content": "如果这个弹簧振子",
+      "music": 0.0
+    },
+    {
+      "from": 35.62,
+      "to": 37.62,
+      "sid": 18,
+      "location": 2,
+      "content": "它从O点到A点",
+      "music": 0.0
+    },
+    {
+      "from": 37.62,
+      "to": 38.82,
+      "sid": 19,
+      "location": 2,
+      "content": "注意这个范围哈",
+      "music": 0.0
+    },
+    {
+      "from": 38.82,
+      "to": 40.4,
+      "sid": 20,
+      "location": 2,
+      "content": "O点是平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 40.4,
+      "to": 43.21,
+      "sid": 21,
+      "location": 2,
+      "content": "也就是弹簧的什么长圆长",
+      "music": 0.0
+    },
+    {
+      "from": 43.21,
+      "to": 45.35,
+      "sid": 22,
+      "location": 2,
+      "content": "它的弹簧弹力应该为零",
+      "music": 0.0
+    },
+    {
+      "from": 45.35,
+      "to": 48.72,
+      "sid": 23,
+      "location": 2,
+      "content": "现在我把它从O点往A点去拉",
+      "music": 0.0
+    },
+    {
+      "from": 48.72,
+      "to": 50.0,
+      "sid": 24,
+      "location": 2,
+      "content": "拉动的过程中",
+      "music": 0.0
+    },
+    {
+      "from": 50.0,
+      "to": 53.64,
+      "sid": 25,
+      "location": 2,
+      "content": "位移应该在于怎么样增大还是减小对了",
+      "music": 0.0
+    },
+    {
+      "from": 53.64,
+      "to": 55.42,
+      "sid": 26,
+      "location": 2,
+      "content": "位移肯定是在增大的",
+      "music": 0.0
+    },
+    {
+      "from": 55.42,
+      "to": 57.82,
+      "sid": 27,
+      "location": 2,
+      "content": "因为我们位移都是从O点出发",
+      "music": 0.0
+    },
+    {
+      "from": 57.82,
+      "to": 59.18,
+      "sid": 28,
+      "location": 2,
+      "content": "从O到A位移",
+      "music": 0.0
+    },
+    {
+      "from": 59.18,
+      "to": 60.48,
+      "sid": 29,
+      "location": 2,
+      "content": "那肯定是在增加的",
+      "music": 0.0
+    },
+    {
+      "from": 60.48,
+      "to": 62.29,
+      "sid": 30,
+      "location": 2,
+      "content": "那么速度在干嘛",
+      "music": 0.0
+    },
+    {
+      "from": 62.69,
+      "to": 64.61,
+      "sid": 31,
+      "location": 2,
+      "content": "因为你是往右边走的",
+      "music": 0.0
+    },
+    {
+      "from": 64.61,
+      "to": 66.11,
+      "sid": 32,
+      "location": 2,
+      "content": "弹簧弹力是往哪边的",
+      "music": 0.0
+    },
+    {
+      "from": 66.11,
+      "to": 66.83,
+      "sid": 33,
+      "location": 2,
+      "content": "往左",
+      "music": 0.0
+    },
+    {
+      "from": 66.83,
+      "to": 70.03,
+      "sid": 34,
+      "location": 2,
+      "content": "所以你的速度其实应该在减小",
+      "music": 0.0
+    },
+    {
+      "from": 70.03,
+      "to": 72.55,
+      "sid": 35,
+      "location": 2,
+      "content": "但是由于你距离平衡位置越来越远",
+      "music": 0.0
+    },
+    {
+      "from": 72.55,
+      "to": 74.55,
+      "sid": 36,
+      "location": 2,
+      "content": "你的加速度在增大",
+      "music": 0.0
+    },
+    {
+      "from": 74.55,
+      "to": 76.07,
+      "sid": 37,
+      "location": 2,
+      "content": "因为你的回复力在干嘛",
+      "music": 0.0
+    },
+    {
+      "from": 76.07,
+      "to": 79.01,
+      "sid": 38,
+      "location": 2,
+      "content": "增大相当于加速度就在增加",
+      "music": 0.0
+    },
+    {
+      "from": 79.01,
+      "to": 81.27,
+      "sid": 39,
+      "location": 2,
+      "content": "再来根据我的速度在减小",
+      "music": 0.0
+    },
+    {
+      "from": 81.27,
+      "to": 84.14,
+      "sid": 40,
+      "location": 2,
+      "content": "那么我的动能就在怎么样减小速度",
+      "music": 0.0
+    },
+    {
+      "from": 84.14,
+      "to": 85.22,
+      "sid": 41,
+      "location": 2,
+      "content": "减小动能减小",
+      "music": 0.0
+    },
+    {
+      "from": 85.22,
+      "to": 88.58,
+      "sid": 42,
+      "location": 2,
+      "content": "那另外一个能弹性势能就在增加",
+      "music": 0.0
+    },
+    {
+      "from": 88.58,
+      "to": 90.86,
+      "sid": 43,
+      "location": 2,
+      "content": "我还可以换一种方向来想",
+      "music": 0.0
+    },
+    {
+      "from": 90.86,
+      "to": 93.86,
+      "sid": 44,
+      "location": 2,
+      "content": "因为我的弹簧的伸长量在变长",
+      "music": 0.0
+    },
+    {
+      "from": 93.86,
+      "to": 97.35,
+      "sid": 45,
+      "location": 2,
+      "content": "所以我的那个势能再怎么样增加",
+      "music": 0.0
+    },
+    {
+      "from": 97.35,
+      "to": 98.45,
+      "sid": 46,
+      "location": 2,
+      "content": "这是第一种啊",
+      "music": 0.0
+    },
+    {
+      "from": 98.45,
+      "to": 101.07,
+      "sid": 47,
+      "location": 2,
+      "content": "但其实你发现没有这样的一个逻辑",
+      "music": 0.0
+    },
+    {
+      "from": 101.07,
+      "to": 102.29,
+      "sid": 48,
+      "location": 2,
+      "content": "不是特别的顺畅",
+      "music": 0.0
+    },
+    {
+      "from": 102.29,
+      "to": 104.95,
+      "sid": 49,
+      "location": 2,
+      "content": "所以我们来一个比较怎么样顺畅的逻辑",
+      "music": 0.0
+    },
+    {
+      "from": 104.95,
+      "to": 107.17,
+      "sid": 50,
+      "location": 2,
+      "content": "就下面来从B到谁",
+      "music": 0.0
+    },
+    {
+      "from": 107.17,
+      "to": 109.43,
+      "sid": 51,
+      "location": 2,
+      "content": "从B到O直观来讲",
+      "music": 0.0
+    },
+    {
+      "from": 109.43,
+      "to": 111.62,
+      "sid": 52,
+      "location": 2,
+      "content": "从B到O位移在干嘛",
+      "music": 0.0
+    },
+    {
+      "from": 111.62,
+      "to": 113.72,
+      "sid": 53,
+      "location": 2,
+      "content": "位移再减小",
+      "music": 0.0
+    },
+    {
+      "from": 113.72,
+      "to": 114.94,
+      "sid": 54,
+      "location": 2,
+      "content": "只要位移减小",
+      "music": 0.0
+    },
+    {
+      "from": 114.94,
+      "to": 117.59,
+      "sid": 55,
+      "location": 2,
+      "content": "我就能推出来看到什么",
+      "music": 0.0
+    },
+    {
+      "from": 117.59,
+      "to": 120.81,
+      "sid": 56,
+      "location": 2,
+      "content": "它的弹簧的形变量就在怎么样减小",
+      "music": 0.0
+    },
+    {
+      "from": 120.81,
+      "to": 121.83,
+      "sid": 57,
+      "location": 2,
+      "content": "弹簧的形变量",
+      "music": 0.0
+    },
+    {
+      "from": 121.83,
+      "to": 125.04,
+      "sid": 58,
+      "location": 2,
+      "content": "减小了它的弹性势能",
+      "music": 0.0
+    },
+    {
+      "from": 125.04,
+      "to": 127.54,
+      "sid": 59,
+      "location": 2,
+      "content": "或者说回复力就在怎么样减小",
+      "music": 0.0
+    },
+    {
+      "from": 127.54,
+      "to": 131.11,
+      "sid": 60,
+      "location": 2,
+      "content": "那么弹性势能EP就在干嘛减小",
+      "music": 0.0
+    },
+    {
+      "from": 131.11,
+      "to": 132.87,
+      "sid": 61,
+      "location": 2,
+      "content": "这三个量是一起的呀",
+      "music": 0.0
+    },
+    {
+      "from": 132.87,
+      "to": 135.21,
+      "sid": 62,
+      "location": 2,
+      "content": "位移就等同于弹簧的形变量",
+      "music": 0.0
+    },
+    {
+      "from": 135.21,
+      "to": 136.33,
+      "sid": 63,
+      "location": 2,
+      "content": "也等同于回复力",
+      "music": 0.0
+    },
+    {
+      "from": 136.33,
+      "to": 138.86,
+      "sid": 64,
+      "location": 2,
+      "content": "也等同于弹性势能",
+      "music": 0.0
+    },
+    {
+      "from": 138.86,
+      "to": 139.96,
+      "sid": 65,
+      "location": 2,
+      "content": "也等同于谁",
+      "music": 0.0
+    },
+    {
+      "from": 139.96,
+      "to": 142.22,
+      "sid": 66,
+      "location": 2,
+      "content": "也等同于它的加速度",
+      "music": 0.0
+    },
+    {
+      "from": 142.22,
+      "to": 145.66,
+      "sid": 67,
+      "location": 2,
+      "content": "OK所以这四个量子在干嘛减小",
+      "music": 0.0
+    },
+    {
+      "from": 145.66,
+      "to": 147.06,
+      "sid": 68,
+      "location": 2,
+      "content": "那有没有增大的嘞",
+      "music": 0.0
+    },
+    {
+      "from": 147.06,
+      "to": 149.64,
+      "sid": 69,
+      "location": 2,
+      "content": "有的因为我把是不弹回去了吗",
+      "music": 0.0
+    },
+    {
+      "from": 149.64,
+      "to": 151.24,
+      "sid": 70,
+      "location": 2,
+      "content": "从这个B点速度为零",
+      "music": 0.0
+    },
+    {
+      "from": 151.24,
+      "to": 152.08,
+      "sid": 71,
+      "location": 2,
+      "content": "往O点再弹",
+      "music": 0.0
+    },
+    {
+      "from": 152.08,
+      "to": 152.98,
+      "sid": 72,
+      "location": 2,
+      "content": "弹的过程中",
+      "music": 0.0
+    },
+    {
+      "from": 152.98,
+      "to": 155.2,
+      "sid": 73,
+      "location": 2,
+      "content": "它的速度在增大",
+      "music": 0.0
+    },
+    {
+      "from": 155.2,
+      "to": 157.08,
+      "sid": 74,
+      "location": 2,
+      "content": "所以V在增大",
+      "music": 0.0
+    },
+    {
+      "from": 157.08,
+      "to": 157.84,
+      "sid": 75,
+      "location": 2,
+      "content": "速度在增大",
+      "music": 0.0
+    },
+    {
+      "from": 157.84,
+      "to": 159.38,
+      "sid": 76,
+      "location": 2,
+      "content": "那有没有能量在增大",
+      "music": 0.0
+    },
+    {
+      "from": 159.38,
+      "to": 163.49,
+      "sid": 77,
+      "location": 2,
+      "content": "有的豆囊1K就在增加",
+      "music": 0.0
+    },
+    {
+      "from": 164.25,
+      "to": 166.67,
+      "sid": 78,
+      "location": 2,
+      "content": "OK这样简单的我们怎么样写一下",
+      "music": 0.0
+    },
+    {
+      "from": 166.67,
+      "to": 168.73,
+      "sid": 79,
+      "location": 2,
+      "content": "然后呢我们现在进入到怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 168.73,
+      "to": 172.785,
+      "sid": 80,
+      "location": 2,
+      "content": "下面一个点大点应该是第六点了",
+      "music": 0.0
+    },
+    {
+      "from": 173.57,
+      "to": 177.93,
+      "sid": 81,
+      "location": 2,
+      "content": "大点的第六点我们讲一个东西叫做对称性",
+      "music": 0.0
+    },
+    {
+      "from": 179.179,
+      "to": 184.33,
+      "sid": 82,
+      "location": 2,
+      "content": "因为这种运动它有很强的对称性对称",
+      "music": 0.0
+    },
+    {
+      "from": 184.33,
+      "to": 185.79,
+      "sid": 83,
+      "location": 2,
+      "content": "我们分为两个部分",
+      "music": 0.0
+    },
+    {
+      "from": 185.79,
+      "to": 187.43,
+      "sid": 84,
+      "location": 2,
+      "content": "一种叫做状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 187.43,
+      "to": 189.65,
+      "sid": 85,
+      "location": 2,
+      "content": "一种叫做过程对称",
+      "music": 0.0
+    },
+    {
+      "from": 189.65,
+      "to": 192.66,
+      "sid": 86,
+      "location": 2,
+      "content": "第一点状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 195.0,
+      "to": 196.94,
+      "sid": 87,
+      "location": 2,
+      "content": "这么吵嘞",
+      "music": 0.0
+    },
+    {
+      "from": 198.48,
+      "to": 199.84,
+      "sid": 88,
+      "location": 2,
+      "content": "是不是初中今天在考试",
+      "music": 0.0
+    },
+    {
+      "from": 201.92,
+      "to": 204.02,
+      "sid": 89,
+      "location": 2,
+      "content": "初三的他们为什么今天考试嘞",
+      "music": 0.0
+    },
+    {
+      "from": 204.02,
+      "to": 206.14,
+      "sid": 90,
+      "location": 2,
+      "content": "因为要清明节了哦",
+      "music": 0.0
+    },
+    {
+      "from": 206.14,
+      "to": 208.63,
+      "sid": 91,
+      "location": 2,
+      "content": "为啥放假之前考一下是吧",
+      "music": 0.0
+    },
+    {
+      "from": 208.63,
+      "to": 211.25,
+      "sid": 92,
+      "location": 2,
+      "content": "OK考完回去对吧",
+      "music": 0.0
+    },
+    {
+      "from": 211.25,
+      "to": 213.13,
+      "sid": 93,
+      "location": 2,
+      "content": "愧对列祖列宗是吧",
+      "music": 0.0
+    },
+    {
+      "from": 213.13,
+      "to": 214.05,
+      "sid": 94,
+      "location": 2,
+      "content": "好了",
+      "music": 0.0
+    },
+    {
+      "from": 214.05,
+      "to": 218.6,
+      "sid": 95,
+      "location": 2,
+      "content": "第一点对称性有状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 220.07,
+      "to": 222.67,
+      "sid": 96,
+      "location": 2,
+      "content": "状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 224.08,
+      "to": 225.2,
+      "sid": 97,
+      "location": 2,
+      "content": "你看这个名字",
+      "music": 0.0
+    },
+    {
+      "from": 225.2,
+      "to": 227.8,
+      "sid": 98,
+      "location": 2,
+      "content": "你就猜一猜什么叫做状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 228.39,
+      "to": 228.99,
+      "sid": 99,
+      "location": 2,
+      "content": "对了嘛",
+      "music": 0.0
+    },
+    {
+      "from": 228.99,
+      "to": 231.89,
+      "sid": 100,
+      "location": 2,
+      "content": "也就是它的运动状态是对称的",
+      "music": 0.0
+    },
+    {
+      "from": 231.89,
+      "to": 233.03,
+      "sid": 101,
+      "location": 2,
+      "content": "什么叫做状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 233.03,
+      "to": 239.249,
+      "sid": 102,
+      "location": 2,
+      "content": "就是说关于平衡位置O点写清楚啊",
+      "music": 0.0
+    },
+    {
+      "from": 239.249,
+      "to": 244.7,
+      "sid": 103,
+      "location": 2,
+      "content": "把这句话关于平衡位置O点",
+      "music": 0.0
+    },
+    {
+      "from": 246.66,
+      "to": 248.82,
+      "sid": 104,
+      "location": 2,
+      "content": "对称的位置",
+      "music": 0.0
+    },
+    {
+      "from": 250.32,
+      "to": 255.72,
+      "sid": 105,
+      "location": 2,
+      "content": "关于平衡位置O点对称的位置",
+      "music": 0.0
+    },
+    {
+      "from": 259.919,
+      "to": 264.159,
+      "sid": 106,
+      "location": 2,
+      "content": "关于平衡位置O点对称的位置",
+      "music": 0.0
+    },
+    {
+      "from": 264.159,
+      "to": 268.62,
+      "sid": 107,
+      "location": 2,
+      "content": "其各个物理状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 271.06,
+      "to": 275.62,
+      "sid": 108,
+      "location": 2,
+      "content": "其各个物理状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 276.85,
+      "to": 282.27,
+      "sid": 109,
+      "location": 2,
+      "content": "其各个物理状态在这个物理状态你写完了之后",
+      "music": 0.0
+    },
+    {
+      "from": 282.27,
+      "to": 284.1,
+      "sid": 110,
+      "location": 2,
+      "content": "后面写个小括号",
+      "music": 0.0
+    },
+    {
+      "from": 284.1,
+      "to": 285.88,
+      "sid": 111,
+      "location": 2,
+      "content": "什么叫做物理状态",
+      "music": 0.0
+    },
+    {
+      "from": 285.88,
+      "to": 289.28,
+      "sid": 112,
+      "location": 2,
+      "content": "是比如说它的速度",
+      "music": 0.0
+    },
+    {
+      "from": 289.28,
+      "to": 291.4,
+      "sid": 113,
+      "location": 2,
+      "content": "比如说它的加速度",
+      "music": 0.0
+    },
+    {
+      "from": 291.4,
+      "to": 293.02,
+      "sid": 114,
+      "location": 2,
+      "content": "比如说它受到的力",
+      "music": 0.0
+    },
+    {
+      "from": 293.02,
+      "to": 295.85,
+      "sid": 115,
+      "location": 2,
+      "content": "比如说他的什么位移",
+      "music": 0.0
+    },
+    {
+      "from": 295.85,
+      "to": 299.19,
+      "sid": 116,
+      "location": 2,
+      "content": "再比如说它的什么能量",
+      "music": 0.0
+    },
+    {
+      "from": 299.19,
+      "to": 301.44,
+      "sid": 117,
+      "location": 2,
+      "content": "但是能量我们一般不找懂吗",
+      "music": 0.0
+    },
+    {
+      "from": 301.44,
+      "to": 302.68,
+      "sid": 118,
+      "location": 2,
+      "content": "就这几个嘛",
+      "music": 0.0
+    },
+    {
+      "from": 302.68,
+      "to": 304.2,
+      "sid": 119,
+      "location": 2,
+      "content": "速度加速度",
+      "music": 0.0
+    },
+    {
+      "from": 304.2,
+      "to": 305.76,
+      "sid": 120,
+      "location": 2,
+      "content": "力跟什么位移",
+      "music": 0.0
+    },
+    {
+      "from": 305.76,
+      "to": 309.42,
+      "sid": 121,
+      "location": 2,
+      "content": "为什么动能弹性势能我没有写进去",
+      "music": 0.0
+    },
+    {
+      "from": 311.78,
+      "to": 313.26,
+      "sid": 122,
+      "location": 2,
+      "content": "你发现没有这几个量",
+      "music": 0.0
+    },
+    {
+      "from": 313.26,
+      "to": 315.34,
+      "sid": 123,
+      "location": 2,
+      "content": "你看这几个是有什么的",
+      "music": 0.0
+    },
+    {
+      "from": 315.34,
+      "to": 317.1,
+      "sid": 124,
+      "location": 2,
+      "content": "这几个是有方向的",
+      "music": 0.0
+    },
+    {
+      "from": 317.1,
+      "to": 318.38,
+      "sid": 125,
+      "location": 2,
+      "content": "所以我才讲什么对称",
+      "music": 0.0
+    },
+    {
+      "from": 318.38,
+      "to": 320.26,
+      "sid": 126,
+      "location": 2,
+      "content": "你这两个方向都没有",
+      "music": 0.0
+    },
+    {
+      "from": 320.26,
+      "to": 323.0,
+      "sid": 127,
+      "location": 2,
+      "content": "那就没有什么对称的意义是吧",
+      "music": 0.0
+    },
+    {
+      "from": 323.0,
+      "to": 323.88,
+      "sid": 128,
+      "location": 2,
+      "content": "懂我意思没有",
+      "music": 0.0
+    },
+    {
+      "from": 323.88,
+      "to": 329.76,
+      "sid": 129,
+      "location": 2,
+      "content": "OK所以其各个物理状态具有对称性",
+      "music": 0.0
+    },
+    {
+      "from": 330.05,
+      "to": 331.25,
+      "sid": 130,
+      "location": 2,
+      "content": "有人又要问了老师",
+      "music": 0.0
+    },
+    {
+      "from": 331.25,
+      "to": 332.37,
+      "sid": 131,
+      "location": 2,
+      "content": "老师什么是对称性",
+      "music": 0.0
+    },
+    {
+      "from": 333.77,
+      "to": 336.33,
+      "sid": 132,
+      "location": 2,
+      "content": "我说我也不知道什么是对称性",
+      "music": 0.0
+    },
+    {
+      "from": 337.04,
+      "to": 341.22,
+      "sid": 133,
+      "location": 2,
+      "content": "但是我知道有正电后就有负电荷",
+      "music": 0.0
+    },
+    {
+      "from": 341.22,
+      "to": 343.12,
+      "sid": 134,
+      "location": 2,
+      "content": "有阴就有阳对吧",
+      "music": 0.0
+    },
+    {
+      "from": 343.12,
+      "to": 345.52,
+      "sid": 135,
+      "location": 2,
+      "content": "有聪明的人就有什么就有笨的对吧",
+      "music": 0.0
+    },
+    {
+      "from": 345.52,
+      "to": 347.96,
+      "sid": 136,
+      "location": 2,
+      "content": "有努力学习的就有什么就有睡觉的是吧",
+      "music": 0.0
+    },
+    {
+      "from": 347.96,
+      "to": 349.31,
+      "sid": 137,
+      "location": 2,
+      "content": "这很简单",
+      "music": 0.0
+    },
+    {
+      "from": 349.59,
+      "to": 354.01,
+      "sid": 138,
+      "location": 2,
+      "content": "对称性的意思就是什么它的大小一致",
+      "music": 0.0
+    },
+    {
+      "from": 354.01,
+      "to": 356.37,
+      "sid": 139,
+      "location": 2,
+      "content": "方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 356.73,
+      "to": 360.01,
+      "sid": 140,
+      "location": 2,
+      "content": "所以你再写个括号及算哪里都写括号",
+      "music": 0.0
+    },
+    {
+      "from": 360.01,
+      "to": 363.17,
+      "sid": 141,
+      "location": 2,
+      "content": "写个集集大小相同",
+      "music": 0.0
+    },
+    {
+      "from": 363.17,
+      "to": 365.25,
+      "sid": 142,
+      "location": 2,
+      "content": "方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 365.83,
+      "to": 369.31,
+      "sid": 143,
+      "location": 2,
+      "content": "我要换一个red pen",
+      "music": 0.0
+    },
+    {
+      "from": 371.16,
+      "to": 374.68,
+      "sid": 144,
+      "location": 2,
+      "content": "即大小相同",
+      "music": 0.0
+    },
+    {
+      "from": 376.2,
+      "to": 379.12,
+      "sid": 145,
+      "location": 2,
+      "content": "方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 382.12,
+      "to": 386.25,
+      "sid": 146,
+      "location": 2,
+      "content": "打一个感叹号在友情提醒对吧",
+      "music": 0.0
+    },
+    {
+      "from": 386.25,
+      "to": 388.07,
+      "sid": 147,
+      "location": 2,
+      "content": "不该放在耳朵上的",
+      "music": 0.0
+    },
+    {
+      "from": 388.07,
+      "to": 389.39,
+      "sid": 148,
+      "location": 2,
+      "content": "不要放在耳朵上",
+      "music": 0.0
+    },
+    {
+      "from": 389.39,
+      "to": 391.25,
+      "sid": 149,
+      "location": 2,
+      "content": "我的眼睛又没瞎是吧",
+      "music": 0.0
+    },
+    {
+      "from": 391.25,
+      "to": 393.09,
+      "sid": 150,
+      "location": 2,
+      "content": "OK正确",
+      "music": 0.0
+    },
+    {
+      "from": 393.09,
+      "to": 395.42,
+      "sid": 151,
+      "location": 2,
+      "content": "OK第二点",
+      "music": 0.0
+    },
+    {
+      "from": 395.42,
+      "to": 398.9,
+      "sid": 152,
+      "location": 2,
+      "content": "这个叫做什么状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 398.9,
+      "to": 402.22,
+      "sid": 153,
+      "location": 2,
+      "content": "首先来讲哈为什么叫做状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 402.22,
+      "to": 405.6,
+      "sid": 154,
+      "location": 2,
+      "content": "它的核心是这个什么物理的状态",
+      "music": 0.0
+    },
+    {
+      "from": 405.6,
+      "to": 408.39,
+      "sid": 155,
+      "location": 2,
+      "content": "你记清楚物理的状态",
+      "music": 0.0
+    },
+    {
+      "from": 409.87,
+      "to": 411.33,
+      "sid": 156,
+      "location": 2,
+      "content": "这里其实多给你提一点",
+      "music": 0.0
+    },
+    {
+      "from": 411.33,
+      "to": 414.17,
+      "sid": 157,
+      "location": 2,
+      "content": "我们物理量一共其实可以分为两个量",
+      "music": 0.0
+    },
+    {
+      "from": 414.17,
+      "to": 415.69,
+      "sid": 158,
+      "location": 2,
+      "content": "一种叫做状态量",
+      "music": 0.0
+    },
+    {
+      "from": 415.69,
+      "to": 417.33,
+      "sid": 159,
+      "location": 2,
+      "content": "一种叫做过程量",
+      "music": 0.0
+    },
+    {
+      "from": 417.33,
+      "to": 419.41,
+      "sid": 160,
+      "location": 2,
+      "content": "我在这里给你提一嘴哈",
+      "music": 0.0
+    },
+    {
+      "from": 419.41,
+      "to": 421.69,
+      "sid": 161,
+      "location": 2,
+      "content": "一种叫做状态量",
+      "music": 0.0
+    },
+    {
+      "from": 422.77,
+      "to": 425.8,
+      "sid": 162,
+      "location": 2,
+      "content": "一种呢叫做过程量",
+      "music": 0.0
+    },
+    {
+      "from": 426.12,
+      "to": 428.08,
+      "sid": 163,
+      "location": 2,
+      "content": "这是物理的一个基础",
+      "music": 0.0
+    },
+    {
+      "from": 429.32,
+      "to": 430.3,
+      "sid": 164,
+      "location": 2,
+      "content": "我们看一下名字嘛",
+      "music": 0.0
+    },
+    {
+      "from": 430.3,
+      "to": 432.37,
+      "sid": 165,
+      "location": 2,
+      "content": "状态量很明显意味着什么",
+      "music": 0.0
+    },
+    {
+      "from": 432.37,
+      "to": 434.09,
+      "sid": 166,
+      "location": 2,
+      "content": "某一个物理状态",
+      "music": 0.0
+    },
+    {
+      "from": 434.09,
+      "to": 435.15,
+      "sid": 167,
+      "location": 2,
+      "content": "某一个瞬间",
+      "music": 0.0
+    },
+    {
+      "from": 435.15,
+      "to": 437.63,
+      "sid": 168,
+      "location": 2,
+      "content": "某一个点某一个位置",
+      "music": 0.0
+    },
+    {
+      "from": 437.63,
+      "to": 439.47,
+      "sid": 169,
+      "location": 2,
+      "content": "这种就称之为状态量",
+      "music": 0.0
+    },
+    {
+      "from": 439.47,
+      "to": 441.69,
+      "sid": 170,
+      "location": 2,
+      "content": "而过程量一般意味着什么",
+      "music": 0.0
+    },
+    {
+      "from": 441.69,
+      "to": 443.31,
+      "sid": 171,
+      "location": 2,
+      "content": "某一段过程",
+      "music": 0.0
+    },
+    {
+      "from": 443.31,
+      "to": 446.57,
+      "sid": 172,
+      "location": 2,
+      "content": "某一段时间它就跟时间跟时刻差不多",
+      "music": 0.0
+    },
+    {
+      "from": 446.57,
+      "to": 449.429,
+      "sid": 173,
+      "location": 2,
+      "content": "而我们在进行物理的列方程也是这样的",
+      "music": 0.0
+    },
+    {
+      "from": 449.429,
+      "to": 450.749,
+      "sid": 174,
+      "location": 2,
+      "content": "有的时候是状态方程",
+      "music": 0.0
+    },
+    {
+      "from": 450.749,
+      "to": 451.609,
+      "sid": 175,
+      "location": 2,
+      "content": "有的时候是什么",
+      "music": 0.0
+    },
+    {
+      "from": 451.609,
+      "to": 452.889,
+      "sid": 176,
+      "location": 2,
+      "content": "是过程方程",
+      "music": 0.0
+    },
+    {
+      "from": 452.889,
+      "to": 454.189,
+      "sid": 177,
+      "location": 2,
+      "content": "比如说我们的动能定理",
+      "music": 0.0
+    },
+    {
+      "from": 454.189,
+      "to": 456.309,
+      "sid": 178,
+      "location": 2,
+      "content": "就是很显然的一个什么过程",
+      "music": 0.0
+    },
+    {
+      "from": 456.309,
+      "to": 458.59,
+      "sid": 179,
+      "location": 2,
+      "content": "它是初位置跟末位置",
+      "music": 0.0
+    },
+    {
+      "from": 458.59,
+      "to": 461.61,
+      "sid": 180,
+      "location": 2,
+      "content": "中间他是不管他只管什么合外力做功",
+      "music": 0.0
+    },
+    {
+      "from": 461.61,
+      "to": 463.55,
+      "sid": 181,
+      "location": 2,
+      "content": "等于它动能的改变量",
+      "music": 0.0
+    },
+    {
+      "from": 463.55,
+      "to": 465.95,
+      "sid": 182,
+      "location": 2,
+      "content": "只需要管出没位置的什么动能",
+      "music": 0.0
+    },
+    {
+      "from": 465.95,
+      "to": 469.01,
+      "sid": 183,
+      "location": 2,
+      "content": "这种就很明显的一种状态方程哦",
+      "music": 0.0
+    },
+    {
+      "from": 469.01,
+      "to": 470.07,
+      "sid": 184,
+      "location": 2,
+      "content": "过的过程方程中",
+      "music": 0.0
+    },
+    {
+      "from": 470.07,
+      "to": 472.47,
+      "sid": 185,
+      "location": 2,
+      "content": "那有没有那种一瞬间的过状态呢",
+      "music": 0.0
+    },
+    {
+      "from": 472.47,
+      "to": 474.84,
+      "sid": 186,
+      "location": 2,
+      "content": "有的比如说我们的什么碰撞",
+      "music": 0.0
+    },
+    {
+      "from": 474.84,
+      "to": 476.96,
+      "sid": 187,
+      "location": 2,
+      "content": "碰撞过程就是一个什么瞬间",
+      "music": 0.0
+    },
+    {
+      "from": 476.96,
+      "to": 477.84,
+      "sid": 188,
+      "location": 2,
+      "content": "它虽然叫过程",
+      "music": 0.0
+    },
+    {
+      "from": 477.84,
+      "to": 479.22,
+      "sid": 189,
+      "location": 2,
+      "content": "但是是一个瞬间",
+      "music": 0.0
+    },
+    {
+      "from": 479.22,
+      "to": 481.54,
+      "sid": 190,
+      "location": 2,
+      "content": "它各自有各自的物理状态",
+      "music": 0.0
+    },
+    {
+      "from": 481.54,
+      "to": 484.109,
+      "sid": 191,
+      "location": 2,
+      "content": "还有比如说多一点的叫什么",
+      "music": 0.0
+    },
+    {
+      "from": 484.109,
+      "to": 485.46,
+      "sid": 192,
+      "location": 2,
+      "content": "叫这个加速度",
+      "music": 0.0
+    },
+    {
+      "from": 485.86,
+      "to": 487.3,
+      "sid": 193,
+      "location": 2,
+      "content": "A等于什么",
+      "music": 0.0
+    },
+    {
+      "from": 487.3,
+      "to": 489.72,
+      "sid": 194,
+      "location": 2,
+      "content": "F比上M那一瞬间的力",
+      "music": 0.0
+    },
+    {
+      "from": 489.72,
+      "to": 492.02,
+      "sid": 195,
+      "location": 2,
+      "content": "就决定了那一瞬间的什么加速度",
+      "music": 0.0
+    },
+    {
+      "from": 492.02,
+      "to": 493.86,
+      "sid": 196,
+      "location": 2,
+      "content": "所以他们两个的概念是不一样的",
+      "music": 0.0
+    },
+    {
+      "from": 493.86,
+      "to": 495.459,
+      "sid": 197,
+      "location": 2,
+      "content": "OK所以回到这里",
+      "music": 0.0
+    },
+    {
+      "from": 495.459,
+      "to": 496.539,
+      "sid": 198,
+      "location": 2,
+      "content": "这个人就比较简单了",
+      "music": 0.0
+    },
+    {
+      "from": 496.539,
+      "to": 497.659,
+      "sid": 199,
+      "location": 2,
+      "content": "我们举个例子",
+      "music": 0.0
+    },
+    {
+      "from": 497.659,
+      "to": 499.019,
+      "sid": 200,
+      "location": 2,
+      "content": "只要关于O点对称",
+      "music": 0.0
+    },
+    {
+      "from": 499.019,
+      "to": 501.899,
+      "sid": 201,
+      "location": 2,
+      "content": "那我的上面呢除两个点在这个位置",
+      "music": 0.0
+    },
+    {
+      "from": 501.899,
+      "to": 505.639,
+      "sid": 202,
+      "location": 2,
+      "content": "我们处于一个什么AOAB那么这点是C点",
+      "music": 0.0
+    },
+    {
+      "from": 505.639,
+      "to": 506.919,
+      "sid": 203,
+      "location": 2,
+      "content": "这点是什么D点",
+      "music": 0.0
+    },
+    {
+      "from": 506.919,
+      "to": 510.909,
+      "sid": 204,
+      "location": 2,
+      "content": "假设CD是关于这个O点怎么样对称",
+      "music": 0.0
+    },
+    {
+      "from": 510.909,
+      "to": 515.64,
+      "sid": 205,
+      "location": 2,
+      "content": "那我就可以讲C点的位移跟D点的位移是相相",
+      "music": 0.0
+    },
+    {
+      "from": 515.64,
+      "to": 516.48,
+      "sid": 206,
+      "location": 2,
+      "content": "怎么样呢",
+      "music": 0.0
+    },
+    {
+      "from": 517.52,
+      "to": 518.92,
+      "sid": 207,
+      "location": 2,
+      "content": "位移是大小相同",
+      "music": 0.0
+    },
+    {
+      "from": 518.92,
+      "to": 520.28,
+      "sid": 208,
+      "location": 2,
+      "content": "但是方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 520.28,
+      "to": 523.319,
+      "sid": 209,
+      "location": 2,
+      "content": "再来它的速度呢",
+      "music": 0.0
+    },
+    {
+      "from": 523.559,
+      "to": 525.459,
+      "sid": 210,
+      "location": 2,
+      "content": "这就有点诡异了",
+      "music": 0.0
+    },
+    {
+      "from": 525.459,
+      "to": 528.239,
+      "sid": 211,
+      "location": 2,
+      "content": "有可能大小方向都一样",
+      "music": 0.0
+    },
+    {
+      "from": 528.239,
+      "to": 531.46,
+      "sid": 212,
+      "location": 2,
+      "content": "也有可能大小相同",
+      "music": 0.0
+    },
+    {
+      "from": 531.46,
+      "to": 532.97,
+      "sid": 213,
+      "location": 2,
+      "content": "方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 532.97,
+      "to": 534.01,
+      "sid": 214,
+      "location": 2,
+      "content": "懂我意思",
+      "music": 0.0
+    },
+    {
+      "from": 534.01,
+      "to": 534.69,
+      "sid": 215,
+      "location": 2,
+      "content": "为什么",
+      "music": 0.0
+    },
+    {
+      "from": 534.69,
+      "to": 536.59,
+      "sid": 216,
+      "location": 2,
+      "content": "因为我的C点的速度可以往哪边",
+      "music": 0.0
+    },
+    {
+      "from": 536.59,
+      "to": 539.05,
+      "sid": 217,
+      "location": 2,
+      "content": "可以往右也可以往左",
+      "music": 0.0
+    },
+    {
+      "from": 539.05,
+      "to": 541.839,
+      "sid": 218,
+      "location": 2,
+      "content": "我的D点速度是不是也可以往右也可以往左",
+      "music": 0.0
+    },
+    {
+      "from": 541.839,
+      "to": 542.979,
+      "sid": 219,
+      "location": 2,
+      "content": "懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 542.979,
+      "to": 545.56,
+      "sid": 220,
+      "location": 2,
+      "content": "所以这里的话没办法",
+      "music": 0.0
+    },
+    {
+      "from": 545.56,
+      "to": 547.22,
+      "sid": 221,
+      "location": 2,
+      "content": "这一句话你想啊",
+      "music": 0.0
+    },
+    {
+      "from": 547.22,
+      "to": 549.08,
+      "sid": 222,
+      "location": 2,
+      "content": "所以即大小相同",
+      "music": 0.0
+    },
+    {
+      "from": 549.08,
+      "to": 550.18,
+      "sid": 223,
+      "location": 2,
+      "content": "方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 550.18,
+      "to": 552.26,
+      "sid": 224,
+      "location": 2,
+      "content": "这个事情是不是绝对的呢",
+      "music": 0.0
+    },
+    {
+      "from": 552.26,
+      "to": 553.52,
+      "sid": 225,
+      "location": 2,
+      "content": "不是绝对的",
+      "music": 0.0
+    },
+    {
+      "from": 553.52,
+      "to": 555.4,
+      "sid": 226,
+      "location": 2,
+      "content": "它有可能也会有什么",
+      "music": 0.0
+    },
+    {
+      "from": 555.4,
+      "to": 558.239,
+      "sid": 227,
+      "location": 2,
+      "content": "也会有一点点的那种就是区别",
+      "music": 0.0
+    },
+    {
+      "from": 558.239,
+      "to": 561.179,
+      "sid": 228,
+      "location": 2,
+      "content": "但是大小相同是怎么样的确定的",
+      "music": 0.0
+    },
+    {
+      "from": 561.179,
+      "to": 563.76,
+      "sid": 229,
+      "location": 2,
+      "content": "所以把这句话后面怎么样再写",
+      "music": 0.0
+    },
+    {
+      "from": 563.76,
+      "to": 565.18,
+      "sid": 230,
+      "location": 2,
+      "content": "即大小相同",
+      "music": 0.0
+    },
+    {
+      "from": 565.18,
+      "to": 565.96,
+      "sid": 231,
+      "location": 2,
+      "content": "方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 565.96,
+      "to": 568.92,
+      "sid": 232,
+      "location": 2,
+      "content": "但要注意什么",
+      "music": 0.0
+    },
+    {
+      "from": 570.42,
+      "to": 575.26,
+      "sid": 233,
+      "location": 2,
+      "content": "但要注意特殊情况",
+      "music": 0.0
+    },
+    {
+      "from": 577.04,
+      "to": 578.2,
+      "sid": 234,
+      "location": 2,
+      "content": "特殊的情况",
+      "music": 0.0
+    },
+    {
+      "from": 579.76,
+      "to": 580.8,
+      "sid": 235,
+      "location": 2,
+      "content": "有同学要问啦啦",
+      "music": 0.0
+    },
+    {
+      "from": 580.8,
+      "to": 582.19,
+      "sid": 236,
+      "location": 2,
+      "content": "什么是特殊情况",
+      "music": 0.0
+    },
+    {
+      "from": 582.19,
+      "to": 584.89,
+      "sid": 237,
+      "location": 2,
+      "content": "那只能你遇到题目的时候再说了呀是吧",
+      "music": 0.0
+    },
+    {
+      "from": 584.89,
+      "to": 586.24,
+      "sid": 238,
+      "location": 2,
+      "content": "但你首先记住一点",
+      "music": 0.0
+    },
+    {
+      "from": 586.24,
+      "to": 589.24,
+      "sid": 239,
+      "location": 2,
+      "content": "只要对称大小一定是一样的",
+      "music": 0.0
+    },
+    {
+      "from": 589.24,
+      "to": 590.86,
+      "sid": 240,
+      "location": 2,
+      "content": "方向呢难说",
+      "music": 0.0
+    },
+    {
+      "from": 590.86,
+      "to": 592.14,
+      "sid": 241,
+      "location": 2,
+      "content": "所以你可以怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 592.14,
+      "to": 593.86,
+      "sid": 242,
+      "location": 2,
+      "content": "这里边打一个波浪线就行了",
+      "music": 0.0
+    },
+    {
+      "from": 593.86,
+      "to": 595.319,
+      "sid": 243,
+      "location": 2,
+      "content": "这个东西是绝对绝对的",
+      "music": 0.0
+    },
+    {
+      "from": 595.319,
+      "to": 597.459,
+      "sid": 244,
+      "location": 2,
+      "content": "大小一定是相同的",
+      "music": 0.0
+    },
+    {
+      "from": 597.459,
+      "to": 601.079,
+      "sid": 245,
+      "location": 2,
+      "content": "OK再来这是第一个叫做状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 601.079,
+      "to": 604.639,
+      "sid": 246,
+      "location": 2,
+      "content": "那我们来讲第二个叫做过程对称",
+      "music": 0.0
+    },
+    {
+      "from": 605.32,
+      "to": 607.6,
+      "sid": 247,
+      "location": 2,
+      "content": "过程对称",
+      "music": 0.0
+    },
+    {
+      "from": 610.02,
+      "to": 612.5,
+      "sid": 248,
+      "location": 2,
+      "content": "跟那个状态对称的差不了多少",
+      "music": 0.0
+    },
+    {
+      "from": 612.5,
+      "to": 616.18,
+      "sid": 249,
+      "location": 2,
+      "content": "意思就是关于O点对称的过程",
+      "music": 0.0
+    },
+    {
+      "from": 617.46,
+      "to": 622.24,
+      "sid": 250,
+      "location": 2,
+      "content": "OK关于O点对称的过程",
+      "music": 0.0
+    },
+    {
+      "from": 624.06,
+      "to": 627.36,
+      "sid": 251,
+      "location": 2,
+      "content": "关于O点对称的过程",
+      "music": 0.0
+    },
+    {
+      "from": 627.64,
+      "to": 630.14,
+      "sid": 252,
+      "location": 2,
+      "content": "刚才是什么样的位置",
+      "music": 0.0
+    },
+    {
+      "from": 630.14,
+      "to": 631.64,
+      "sid": 253,
+      "location": 2,
+      "content": "刚才是对称的位置",
+      "music": 0.0
+    },
+    {
+      "from": 631.64,
+      "to": 634.04,
+      "sid": 254,
+      "location": 2,
+      "content": "现在是对称的过程",
+      "music": 0.0
+    },
+    {
+      "from": 636.18,
+      "to": 638.34,
+      "sid": 255,
+      "location": 2,
+      "content": "关于O点对称的过程",
+      "music": 0.0
+    },
+    {
+      "from": 638.34,
+      "to": 642.02,
+      "sid": 256,
+      "location": 2,
+      "content": "它们的什么有对称性",
+      "music": 0.0
+    },
+    {
+      "from": 642.47,
+      "to": 645.81,
+      "sid": 257,
+      "location": 2,
+      "content": "它们的各个过程量具有对称性",
+      "music": 0.0
+    },
+    {
+      "from": 645.81,
+      "to": 648.07,
+      "sid": 258,
+      "location": 2,
+      "content": "主要是指的时间",
+      "music": 0.0
+    },
+    {
+      "from": 649.48,
+      "to": 653.26,
+      "sid": 259,
+      "location": 2,
+      "content": "其过程量具有对称性",
+      "music": 0.0
+    },
+    {
+      "from": 653.26,
+      "to": 655.24,
+      "sid": 260,
+      "location": 2,
+      "content": "主要指时间",
+      "music": 0.0
+    },
+    {
+      "from": 658.46,
+      "to": 662.06,
+      "sid": 261,
+      "location": 2,
+      "content": "其过程量具有对称性",
+      "music": 0.0
+    },
+    {
+      "from": 665.16,
+      "to": 667.2,
+      "sid": 262,
+      "location": 2,
+      "content": "再写一个拿红色笔写嘛是吧",
+      "music": 0.0
+    },
+    {
+      "from": 667.2,
+      "to": 669.72,
+      "sid": 263,
+      "location": 2,
+      "content": "主要指的是时间",
+      "music": 0.0
+    },
+    {
+      "from": 671.16,
+      "to": 674.04,
+      "sid": 264,
+      "location": 2,
+      "content": "主要是指时间相同",
+      "music": 0.0
+    },
+    {
+      "from": 677.94,
+      "to": 679.42,
+      "sid": 265,
+      "location": 2,
+      "content": "对称的意思就是相同嘛",
+      "music": 0.0
+    },
+    {
+      "from": 681.34,
+      "to": 684.1,
+      "sid": 266,
+      "location": 2,
+      "content": "主要指的时间相同",
+      "music": 0.0
+    },
+    {
+      "from": 685.9,
+      "to": 688.26,
+      "sid": 267,
+      "location": 2,
+      "content": "学校之后我们还是在上面的图上面来看",
+      "music": 0.0
+    },
+    {
+      "from": 688.26,
+      "to": 690.1,
+      "sid": 268,
+      "location": 2,
+      "content": "这里我们想一下",
+      "music": 0.0
+    },
+    {
+      "from": 690.34,
+      "to": 692.98,
+      "sid": 269,
+      "location": 2,
+      "content": "如果我从C点整到什么",
+      "music": 0.0
+    },
+    {
+      "from": 692.98,
+      "to": 694.18,
+      "sid": 270,
+      "location": 2,
+      "content": "震到A点",
+      "music": 0.0
+    },
+    {
+      "from": 694.18,
+      "to": 697.66,
+      "sid": 271,
+      "location": 2,
+      "content": "另外一次呢我从D点整到B点",
+      "music": 0.0
+    },
+    {
+      "from": 697.66,
+      "to": 701.52,
+      "sid": 272,
+      "location": 2,
+      "content": "这两次振动它们关于这个O点是对称的",
+      "music": 0.0
+    },
+    {
+      "from": 701.52,
+      "to": 704.44,
+      "sid": 273,
+      "location": 2,
+      "content": "所以我可以说这个ca的时间一定等于谁",
+      "music": 0.0
+    },
+    {
+      "from": 704.44,
+      "to": 707.84,
+      "sid": 274,
+      "location": 2,
+      "content": "BD的时间跟我们的那种很朴素的那种想法",
+      "music": 0.0
+    },
+    {
+      "from": 707.84,
+      "to": 709.08,
+      "sid": 275,
+      "location": 2,
+      "content": "是一致的嘞对吧",
+      "music": 0.0
+    },
+    {
+      "from": 709.08,
+      "to": 710.0,
+      "sid": 276,
+      "location": 2,
+      "content": "他们两个对称啊",
+      "music": 0.0
+    },
+    {
+      "from": 710.0,
+      "to": 711.12,
+      "sid": 277,
+      "location": 2,
+      "content": "所以说时间一样",
+      "music": 0.0
+    },
+    {
+      "from": 711.12,
+      "to": 712.18,
+      "sid": 278,
+      "location": 2,
+      "content": "还有一点哈",
+      "music": 0.0
+    },
+    {
+      "from": 712.18,
+      "to": 713.72,
+      "sid": 279,
+      "location": 2,
+      "content": "从C到A的时间",
+      "music": 0.0
+    },
+    {
+      "from": 713.72,
+      "to": 716.41,
+      "sid": 280,
+      "location": 2,
+      "content": "跟从A到C到C的时间是一样的",
+      "music": 0.0
+    },
+    {
+      "from": 716.41,
+      "to": 718.39,
+      "sid": 281,
+      "location": 2,
+      "content": "他们是完全可逆的两个过程吗",
+      "music": 0.0
+    },
+    {
+      "from": 718.39,
+      "to": 719.65,
+      "sid": 282,
+      "location": 2,
+      "content": "从C到A的时间",
+      "music": 0.0
+    },
+    {
+      "from": 719.65,
+      "to": 722.38,
+      "sid": 283,
+      "location": 2,
+      "content": "跟从A到C的时间也是完全一致的",
+      "music": 0.0
+    },
+    {
+      "from": 722.38,
+      "to": 723.88,
+      "sid": 284,
+      "location": 2,
+      "content": "这种人在做什么题啊",
+      "music": 0.0
+    },
+    {
+      "from": 723.88,
+      "to": 727.0,
+      "sid": 285,
+      "location": 2,
+      "content": "做这种选择题让你去判断的时候非常的快速",
+      "music": 0.0
+    },
+    {
+      "from": 727.0,
+      "to": 730.33,
+      "sid": 286,
+      "location": 2,
+      "content": "OK这是两个关于它的一个状态对称",
+      "music": 0.0
+    },
+    {
+      "from": 730.33,
+      "to": 731.87,
+      "sid": 287,
+      "location": 2,
+      "content": "以及过程对称",
+      "music": 0.0
+    },
+    {
+      "from": 731.87,
+      "to": 733.19,
+      "sid": 288,
+      "location": 2,
+      "content": "就是不断的去做题",
+      "music": 0.0
+    },
+    {
+      "from": 733.19,
+      "to": 735.63,
+      "sid": 289,
+      "location": 2,
+      "content": "在题目中去反复的去想",
+      "music": 0.0
+    },
+    {
+      "from": 735.63,
+      "to": 738.05,
+      "sid": 290,
+      "location": 2,
+      "content": "当然你其实你也可以把它想明白的",
+      "music": 0.0
+    },
+    {
+      "from": 738.05,
+      "to": 740.23,
+      "sid": 291,
+      "location": 2,
+      "content": "为什么他们那个过程具有对称性",
+      "music": 0.0
+    },
+    {
+      "from": 740.23,
+      "to": 743.849,
+      "sid": 292,
+      "location": 2,
+      "content": "就是它每1/4个周期其实是什么",
+      "music": 0.0
+    },
+    {
+      "from": 743.849,
+      "to": 745.569,
+      "sid": 293,
+      "location": 2,
+      "content": "完全重复的",
+      "music": 0.0
+    },
+    {
+      "from": 745.569,
+      "to": 747.18,
+      "sid": 294,
+      "location": 2,
+      "content": "能听懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 747.18,
+      "to": 748.74,
+      "sid": 295,
+      "location": 2,
+      "content": "看起来是四个过程",
+      "music": 0.0
+    },
+    {
+      "from": 748.74,
+      "to": 751.92,
+      "sid": 296,
+      "location": 2,
+      "content": "由O到A从A回O再从O到B再从B回到O",
+      "music": 0.0
+    },
+    {
+      "from": 751.92,
+      "to": 753.9,
+      "sid": 297,
+      "location": 2,
+      "content": "看起来是四个过程构成一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 753.9,
+      "to": 756.29,
+      "sid": 298,
+      "location": 2,
+      "content": "但其实在数据上面来讲的话",
+      "music": 0.0
+    },
+    {
+      "from": 756.29,
+      "to": 759.37,
+      "sid": 299,
+      "location": 2,
+      "content": "它每1/4个周期都是一样的",
+      "music": 0.0
+    },
+    {
+      "from": 759.37,
+      "to": 760.85,
+      "sid": 300,
+      "location": 2,
+      "content": "只不过是一次是加速",
+      "music": 0.0
+    },
+    {
+      "from": 760.85,
+      "to": 762.069,
+      "sid": 301,
+      "location": 2,
+      "content": "一次是减速而已",
+      "music": 0.0
+    },
+    {
+      "from": 762.069,
+      "to": 763.369,
+      "sid": 302,
+      "location": 2,
+      "content": "能理解我意思了",
+      "music": 0.0
+    },
+    {
+      "from": 763.369,
+      "to": 765.289,
+      "sid": 303,
+      "location": 2,
+      "content": "OK所以这里比较简单",
+      "music": 0.0
+    },
+    {
+      "from": 765.289,
+      "to": 766.109,
+      "sid": 304,
+      "location": 2,
+      "content": "让我们再看",
+      "music": 0.0
+    },
+    {
+      "from": 766.109,
+      "to": 768.27,
+      "sid": 305,
+      "location": 2,
+      "content": "这是第六的大连吗",
+      "music": 0.0
+    },
+    {
+      "from": 768.27,
+      "to": 769.49,
+      "sid": 306,
+      "location": 2,
+      "content": "最后一个点了",
+      "music": 0.0
+    },
+    {
+      "from": 769.49,
+      "to": 771.51,
+      "sid": 307,
+      "location": 2,
+      "content": "第七个大点也是最重要的点",
+      "music": 0.0
+    },
+    {
+      "from": 771.51,
+      "to": 773.74,
+      "sid": 308,
+      "location": 2,
+      "content": "叫做周期性",
+      "music": 0.0
+    },
+    {
+      "from": 774.22,
+      "to": 775.84,
+      "sid": 309,
+      "location": 2,
+      "content": "之所以我们要学它",
+      "music": 0.0
+    },
+    {
+      "from": 775.84,
+      "to": 778.14,
+      "sid": 310,
+      "location": 2,
+      "content": "就是因为它有周期性",
+      "music": 0.0
+    },
+    {
+      "from": 778.52,
+      "to": 780.46,
+      "sid": 311,
+      "location": 2,
+      "content": "有一句话叫做什么对吧",
+      "music": 0.0
+    },
+    {
+      "from": 780.46,
+      "to": 781.98,
+      "sid": 312,
+      "location": 2,
+      "content": "叫万物并作",
+      "music": 0.0
+    },
+    {
+      "from": 781.98,
+      "to": 783.0,
+      "sid": 313,
+      "location": 2,
+      "content": "吾以观复",
+      "music": 0.0
+    },
+    {
+      "from": 783.0,
+      "to": 784.66,
+      "sid": 314,
+      "location": 2,
+      "content": "不知道你听说过没有啊",
+      "music": 0.0
+    },
+    {
+      "from": 784.66,
+      "to": 786.92,
+      "sid": 315,
+      "location": 2,
+      "content": "就是道德经里面的一句话对吧",
+      "music": 0.0
+    },
+    {
+      "from": 786.92,
+      "to": 788.92,
+      "sid": 316,
+      "location": 2,
+      "content": "就万事万物在这个世间运行",
+      "music": 0.0
+    },
+    {
+      "from": 788.92,
+      "to": 790.079,
+      "sid": 317,
+      "location": 2,
+      "content": "我就在在干什么",
+      "music": 0.0
+    },
+    {
+      "from": 790.079,
+      "to": 792.919,
+      "sid": 318,
+      "location": 2,
+      "content": "我就观察他们这样重复的规律",
+      "music": 0.0
+    },
+    {
+      "from": 792.919,
+      "to": 794.079,
+      "sid": 319,
+      "location": 2,
+      "content": "物理就是这样",
+      "music": 0.0
+    },
+    {
+      "from": 794.079,
+      "to": 795.519,
+      "sid": 320,
+      "location": 2,
+      "content": "如果我干一件事情",
+      "music": 0.0
+    },
+    {
+      "from": 795.519,
+      "to": 796.719,
+      "sid": 321,
+      "location": 2,
+      "content": "我在中国也能干成",
+      "music": 0.0
+    },
+    {
+      "from": 796.719,
+      "to": 797.719,
+      "sid": 322,
+      "location": 2,
+      "content": "在美国也能干成",
+      "music": 0.0
+    },
+    {
+      "from": 797.719,
+      "to": 799.079,
+      "sid": 323,
+      "location": 2,
+      "content": "在什么俄罗斯也能干成",
+      "music": 0.0
+    },
+    {
+      "from": 799.079,
+      "to": 800.33,
+      "sid": 324,
+      "location": 2,
+      "content": "说明这个事情怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 800.33,
+      "to": 802.43,
+      "sid": 325,
+      "location": 2,
+      "content": "它具有一定的规律",
+      "music": 0.0
+    },
+    {
+      "from": 802.43,
+      "to": 804.72,
+      "sid": 326,
+      "location": 2,
+      "content": "这种规律就是我们要研究的",
+      "music": 0.0
+    },
+    {
+      "from": 804.72,
+      "to": 807.68,
+      "sid": 327,
+      "location": 2,
+      "content": "而这样一个运动叫做简谐振动",
+      "music": 0.0
+    },
+    {
+      "from": 807.68,
+      "to": 809.14,
+      "sid": 328,
+      "location": 2,
+      "content": "或者说弹簧振子",
+      "music": 0.0
+    },
+    {
+      "from": 809.14,
+      "to": 811.82,
+      "sid": 329,
+      "location": 2,
+      "content": "它为什么我们要学不学习下其他的特殊的",
+      "music": 0.0
+    },
+    {
+      "from": 811.82,
+      "to": 814.23,
+      "sid": 330,
+      "location": 2,
+      "content": "因为这个玩意儿具有什么周期",
+      "music": 0.0
+    },
+    {
+      "from": 814.23,
+      "to": 816.55,
+      "sid": 331,
+      "location": 2,
+      "content": "而这个周期我只需要研究一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 816.55,
+      "to": 819.13,
+      "sid": 332,
+      "location": 2,
+      "content": "就能够推出后面所有的运动",
+      "music": 0.0
+    },
+    {
+      "from": 819.13,
+      "to": 821.67,
+      "sid": 333,
+      "location": 2,
+      "content": "OK所以它相对而言的话要简单一点",
+      "music": 0.0
+    },
+    {
+      "from": 821.67,
+      "to": 824.37,
+      "sid": 334,
+      "location": 2,
+      "content": "所以我们来看一下具体代表着哪些量化",
+      "music": 0.0
+    },
+    {
+      "from": 824.37,
+      "to": 828.53,
+      "sid": 335,
+      "location": 2,
+      "content": "主要是关于它的运动周期性怎么样来",
+      "music": 0.0
+    },
+    {
+      "from": 828.53,
+      "to": 830.879,
+      "sid": 336,
+      "location": 2,
+      "content": "第一点叫做什么呢",
+      "music": 0.0
+    },
+    {
+      "from": 830.879,
+      "to": 834.29,
+      "sid": 337,
+      "location": 2,
+      "content": "关于一个每经过一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 835.09,
+      "to": 837.97,
+      "sid": 338,
+      "location": 2,
+      "content": "每经过一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 839.219,
+      "to": 845.069,
+      "sid": 339,
+      "location": 2,
+      "content": "每经过一个T振子一定回到初位置",
+      "music": 0.0
+    },
+    {
+      "from": 845.629,
+      "to": 849.549,
+      "sid": 340,
+      "location": 2,
+      "content": "振子B回到初位置",
+      "music": 0.0
+    },
+    {
+      "from": 852.64,
+      "to": 853.36,
+      "sid": 341,
+      "location": 2,
+      "content": "注意哈",
+      "music": 0.0
+    },
+    {
+      "from": 853.36,
+      "to": 856.16,
+      "sid": 342,
+      "location": 2,
+      "content": "我这个初位置是什么意思",
+      "music": 0.0
+    },
+    {
+      "from": 859.1,
+      "to": 862.1,
+      "sid": 343,
+      "location": 2,
+      "content": "是不是说是平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 862.1,
+      "to": 864.48,
+      "sid": 344,
+      "location": 2,
+      "content": "那老师平衡位置就是出位置",
+      "music": 0.0
+    },
+    {
+      "from": 864.48,
+      "to": 866.14,
+      "sid": 345,
+      "location": 2,
+      "content": "对不对不对",
+      "music": 0.0
+    },
+    {
+      "from": 866.14,
+      "to": 868.97,
+      "sid": 346,
+      "location": 2,
+      "content": "平衡位置可以试出位置",
+      "music": 0.0
+    },
+    {
+      "from": 868.97,
+      "to": 873.35,
+      "sid": 347,
+      "location": 2,
+      "content": "但出位置不一定就是平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 873.35,
+      "to": 875.53,
+      "sid": 348,
+      "location": 2,
+      "content": "初位置只是指的什么",
+      "music": 0.0
+    },
+    {
+      "from": 875.53,
+      "to": 878.17,
+      "sid": 349,
+      "location": 2,
+      "content": "他出发的那个点",
+      "music": 0.0
+    },
+    {
+      "from": 878.17,
+      "to": 881.14,
+      "sid": 350,
+      "location": 2,
+      "content": "比如说我从O点出发",
+      "music": 0.0
+    },
+    {
+      "from": 881.14,
+      "to": 881.92,
+      "sid": 351,
+      "location": 2,
+      "content": "经过一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 881.92,
+      "to": 885.5,
+      "sid": 352,
+      "location": 2,
+      "content": "一定怎么样回到O那我从C点出发呢",
+      "music": 0.0
+    },
+    {
+      "from": 885.5,
+      "to": 888.27,
+      "sid": 353,
+      "location": 2,
+      "content": "经过一个周期他还是怎么样的",
+      "music": 0.0
+    },
+    {
+      "from": 888.27,
+      "to": 889.49,
+      "sid": 354,
+      "location": 2,
+      "content": "还是回C点",
+      "music": 0.0
+    },
+    {
+      "from": 889.49,
+      "to": 890.39,
+      "sid": 355,
+      "location": 2,
+      "content": "懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 890.39,
+      "to": 891.07,
+      "sid": 356,
+      "location": 2,
+      "content": "看一下吧",
+      "music": 0.0
+    },
+    {
+      "from": 891.07,
+      "to": 891.92,
+      "sid": 357,
+      "location": 2,
+      "content": "往右走",
+      "music": 0.0
+    },
+    {
+      "from": 891.92,
+      "to": 892.74,
+      "sid": 358,
+      "location": 2,
+      "content": "往左走",
+      "music": 0.0
+    },
+    {
+      "from": 892.74,
+      "to": 893.6,
+      "sid": 359,
+      "location": 2,
+      "content": "再往回走",
+      "music": 0.0
+    },
+    {
+      "from": 893.6,
+      "to": 895.04,
+      "sid": 360,
+      "location": 2,
+      "content": "这样走几走几段",
+      "music": 0.0
+    },
+    {
+      "from": 895.04,
+      "to": 896.64,
+      "sid": 361,
+      "location": 2,
+      "content": "一段两段三段",
+      "music": 0.0
+    },
+    {
+      "from": 896.64,
+      "to": 897.77,
+      "sid": 362,
+      "location": 2,
+      "content": "是不是回到C点吗",
+      "music": 0.0
+    },
+    {
+      "from": 897.77,
+      "to": 899.93,
+      "sid": 363,
+      "location": 2,
+      "content": "随便你从哪个地地点出发",
+      "music": 0.0
+    },
+    {
+      "from": 899.93,
+      "to": 900.99,
+      "sid": 364,
+      "location": 2,
+      "content": "经过一个周期之后",
+      "music": 0.0
+    },
+    {
+      "from": 900.99,
+      "to": 902.25,
+      "sid": 365,
+      "location": 2,
+      "content": "必然会回到谁",
+      "music": 0.0
+    },
+    {
+      "from": 902.25,
+      "to": 903.87,
+      "sid": 366,
+      "location": 2,
+      "content": "回到这个C点",
+      "music": 0.0
+    },
+    {
+      "from": 903.87,
+      "to": 904.75,
+      "sid": 367,
+      "location": 2,
+      "content": "这个没问题",
+      "music": 0.0
+    },
+    {
+      "from": 904.75,
+      "to": 906.28,
+      "sid": 368,
+      "location": 2,
+      "content": "它是一个周期的吗",
+      "music": 0.0
+    },
+    {
+      "from": 906.28,
+      "to": 907.34,
+      "sid": 369,
+      "location": 2,
+      "content": "就很像什么",
+      "music": 0.0
+    },
+    {
+      "from": 907.34,
+      "to": 908.7,
+      "sid": 370,
+      "location": 2,
+      "content": "你从6月开始出生",
+      "music": 0.0
+    },
+    {
+      "from": 908.7,
+      "to": 910.92,
+      "sid": 371,
+      "location": 2,
+      "content": "经过一年之后竟然还是6月",
+      "music": 0.0
+    },
+    {
+      "from": 912.04,
+      "to": 913.34,
+      "sid": 372,
+      "location": 2,
+      "content": "所以你要过生日",
+      "music": 0.0
+    },
+    {
+      "from": 913.34,
+      "to": 914.48,
+      "sid": 373,
+      "location": 2,
+      "content": "懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 914.48,
+      "to": 915.52,
+      "sid": 374,
+      "location": 2,
+      "content": "就这个道理吗",
+      "music": 0.0
+    },
+    {
+      "from": 915.52,
+      "to": 918.999,
+      "sid": 375,
+      "location": 2,
+      "content": "OK所以它叫每经过一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 918.999,
+      "to": 921.099,
+      "sid": 376,
+      "location": 2,
+      "content": "振子必然回到初位置",
+      "music": 0.0
+    },
+    {
+      "from": 921.099,
+      "to": 922.719,
+      "sid": 377,
+      "location": 2,
+      "content": "就这个意思好再来",
+      "music": 0.0
+    },
+    {
+      "from": 922.719,
+      "to": 924.4,
+      "sid": 378,
+      "location": 2,
+      "content": "那既然我转了一圈",
+      "music": 0.0
+    },
+    {
+      "from": 924.4,
+      "to": 926.26,
+      "sid": 379,
+      "location": 2,
+      "content": "好像我的位移没怎么变",
+      "music": 0.0
+    },
+    {
+      "from": 926.26,
+      "to": 927.98,
+      "sid": 380,
+      "location": 2,
+      "content": "但是有一个东西在变",
+      "music": 0.0
+    },
+    {
+      "from": 927.98,
+      "to": 929.48,
+      "sid": 381,
+      "location": 2,
+      "content": "什么东西变了",
+      "music": 0.0
+    },
+    {
+      "from": 929.48,
+      "to": 930.36,
+      "sid": 382,
+      "location": 2,
+      "content": "位移为零",
+      "music": 0.0
+    },
+    {
+      "from": 930.36,
+      "to": 932.94,
+      "sid": 383,
+      "location": 2,
+      "content": "但是路程是不是零",
+      "music": 0.0
+    },
+    {
+      "from": 932.94,
+      "to": 933.66,
+      "sid": 384,
+      "location": 2,
+      "content": "不是",
+      "music": 0.0
+    },
+    {
+      "from": 933.66,
+      "to": 934.96,
+      "sid": 385,
+      "location": 2,
+      "content": "那路程是多少呢",
+      "music": 0.0
+    },
+    {
+      "from": 934.96,
+      "to": 937.77,
+      "sid": 386,
+      "location": 2,
+      "content": "路程经过一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 939.05,
+      "to": 941.53,
+      "sid": 387,
+      "location": 2,
+      "content": "想一想它的路程",
+      "music": 0.0
+    },
+    {
+      "from": 943.1,
+      "to": 945.62,
+      "sid": 388,
+      "location": 2,
+      "content": "鹿城想一想啊",
+      "music": 0.0
+    },
+    {
+      "from": 946.74,
+      "to": 948.24,
+      "sid": 389,
+      "location": 2,
+      "content": "我先看一个最简单的吧",
+      "music": 0.0
+    },
+    {
+      "from": 948.24,
+      "to": 950.87,
+      "sid": 390,
+      "location": 2,
+      "content": "O点经过一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 950.87,
+      "to": 953.33,
+      "sid": 391,
+      "location": 2,
+      "content": "O到A是几个一个振幅",
+      "music": 0.0
+    },
+    {
+      "from": 953.33,
+      "to": 955.97,
+      "sid": 392,
+      "location": 2,
+      "content": "AA再回到欧是不是又是一个振幅",
+      "music": 0.0
+    },
+    {
+      "from": 955.97,
+      "to": 957.25,
+      "sid": 393,
+      "location": 2,
+      "content": "两个了",
+      "music": 0.0
+    },
+    {
+      "from": 957.25,
+      "to": 958.93,
+      "sid": 394,
+      "location": 2,
+      "content": "再来一个三个了",
+      "music": 0.0
+    },
+    {
+      "from": 958.93,
+      "to": 960.41,
+      "sid": 395,
+      "location": 2,
+      "content": "再来一个四个了",
+      "music": 0.0
+    },
+    {
+      "from": 960.41,
+      "to": 963.01,
+      "sid": 396,
+      "location": 2,
+      "content": "所以经过一个完整的周期",
+      "music": 0.0
+    },
+    {
+      "from": 963.01,
+      "to": 965.17,
+      "sid": 397,
+      "location": 2,
+      "content": "它的振幅应该是四个",
+      "music": 0.0
+    },
+    {
+      "from": 965.17,
+      "to": 971.19,
+      "sid": 398,
+      "location": 2,
+      "content": "那就写成多少4A路程为4A记住啊",
+      "music": 0.0
+    },
+    {
+      "from": 971.19,
+      "to": 974.589,
+      "sid": 399,
+      "location": 2,
+      "content": "这里只要你无论从哪个点出发",
+      "music": 0.0
+    },
+    {
+      "from": 974.589,
+      "to": 975.629,
+      "sid": 400,
+      "location": 2,
+      "content": "经过一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 975.629,
+      "to": 980.109,
+      "sid": 401,
+      "location": 2,
+      "content": "振幅一定是4A我在旁边再给你画一个图嘛",
+      "music": 0.0
+    },
+    {
+      "from": 980.48,
+      "to": 983.12,
+      "sid": 402,
+      "location": 2,
+      "content": "之前其实也画过了这个图",
+      "music": 0.0
+    },
+    {
+      "from": 984.86,
+      "to": 986.02,
+      "sid": 403,
+      "location": 2,
+      "content": "我们简单画一下",
+      "music": 0.0
+    },
+    {
+      "from": 986.02,
+      "to": 987.22,
+      "sid": 404,
+      "location": 2,
+      "content": "这里就",
+      "music": 0.0
+    },
+    {
+      "from": 991.04,
+      "to": 993.36,
+      "sid": 405,
+      "location": 2,
+      "content": "比如说我们从这个点开始走是吧",
+      "music": 0.0
+    },
+    {
+      "from": 993.36,
+      "to": 996.8,
+      "sid": 406,
+      "location": 2,
+      "content": "我开始往右边正这里正一截",
+      "music": 0.0
+    },
+    {
+      "from": 996.8,
+      "to": 999.28,
+      "sid": 407,
+      "location": 2,
+      "content": "然后呢再回来这里正一截",
+      "music": 0.0
+    },
+    {
+      "from": 999.28,
+      "to": 1001.08,
+      "sid": 408,
+      "location": 2,
+      "content": "然后呢再过去这样正一截",
+      "music": 0.0
+    },
+    {
+      "from": 1001.08,
+      "to": 1002.5,
+      "sid": 409,
+      "location": 2,
+      "content": "这是一个周期赛",
+      "music": 0.0
+    },
+    {
+      "from": 1002.5,
+      "to": 1005.94,
+      "sid": 410,
+      "location": 2,
+      "content": "发现没有它这一段距离跟我这一段距离叠起来",
+      "music": 0.0
+    },
+    {
+      "from": 1005.94,
+      "to": 1007.15,
+      "sid": 411,
+      "location": 2,
+      "content": "刚好是不是又是个2A",
+      "music": 0.0
+    },
+    {
+      "from": 1007.15,
+      "to": 1009.15,
+      "sid": 412,
+      "location": 2,
+      "content": "总的这个周期加起来是多少",
+      "music": 0.0
+    },
+    {
+      "from": 1009.15,
+      "to": 1010.39,
+      "sid": 413,
+      "location": 2,
+      "content": "仍然是4A",
+      "music": 0.0
+    },
+    {
+      "from": 1010.39,
+      "to": 1011.51,
+      "sid": 414,
+      "location": 2,
+      "content": "无论你从哪边走",
+      "music": 0.0
+    },
+    {
+      "from": 1011.51,
+      "to": 1012.31,
+      "sid": 415,
+      "location": 2,
+      "content": "最后走出来",
+      "music": 0.0
+    },
+    {
+      "from": 1012.31,
+      "to": 1015.25,
+      "sid": 416,
+      "location": 2,
+      "content": "一定是走出了什么样4A的一个路程",
+      "music": 0.0
+    },
+    {
+      "from": 1015.25,
+      "to": 1016.23,
+      "sid": 417,
+      "location": 2,
+      "content": "懂我意思",
+      "music": 0.0
+    },
+    {
+      "from": 1016.23,
+      "to": 1017.81,
+      "sid": 418,
+      "location": 2,
+      "content": "我这里让它震动是怎么样的",
+      "music": 0.0
+    },
+    {
+      "from": 1017.81,
+      "to": 1018.57,
+      "sid": 419,
+      "location": 2,
+      "content": "左右震动的吗",
+      "music": 0.0
+    },
+    {
+      "from": 1018.57,
+      "to": 1020.05,
+      "sid": 420,
+      "location": 2,
+      "content": "上下震动是不是一样的",
+      "music": 0.0
+    },
+    {
+      "from": 1020.05,
+      "to": 1020.89,
+      "sid": 421,
+      "location": 2,
+      "content": "懂我意思",
+      "music": 0.0
+    },
+    {
+      "from": 1020.89,
+      "to": 1022.31,
+      "sid": 422,
+      "location": 2,
+      "content": "上下震动也是一样的啊",
+      "music": 0.0
+    },
+    {
+      "from": 1022.31,
+      "to": 1024.39,
+      "sid": 423,
+      "location": 2,
+      "content": "竖直方向上的振动跟它是一样的",
+      "music": 0.0
+    },
+    {
+      "from": 1024.39,
+      "to": 1026.67,
+      "sid": 424,
+      "location": 2,
+      "content": "只不过我们习惯于用一个水平方向上的振子",
+      "music": 0.0
+    },
+    {
+      "from": 1026.67,
+      "to": 1027.15,
+      "sid": 425,
+      "location": 2,
+      "content": "来表示",
+      "music": 0.0
+    },
+    {
+      "from": 1027.15,
+      "to": 1028.37,
+      "sid": 426,
+      "location": 2,
+      "content": "比较简单一点好",
+      "music": 0.0
+    },
+    {
+      "from": 1028.37,
+      "to": 1029.01,
+      "sid": 427,
+      "location": 2,
+      "content": "这是第一个",
+      "music": 0.0
+    },
+    {
+      "from": 1029.01,
+      "to": 1030.33,
+      "sid": 428,
+      "location": 2,
+      "content": "每经过一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1030.33,
+      "to": 1031.85,
+      "sid": 429,
+      "location": 2,
+      "content": "它必然回到初位置",
+      "music": 0.0
+    },
+    {
+      "from": 1031.85,
+      "to": 1034.56,
+      "sid": 430,
+      "location": 2,
+      "content": "并且路程为4A好",
+      "music": 0.0
+    },
+    {
+      "from": 1035.04,
+      "to": 1037.8,
+      "sid": 431,
+      "location": 2,
+      "content": "第二个我们找一些特殊情况来看",
+      "music": 0.0
+    },
+    {
+      "from": 1037.8,
+      "to": 1041.16,
+      "sid": 432,
+      "location": 2,
+      "content": "每经过1/2周期",
+      "music": 0.0
+    },
+    {
+      "from": 1042.329,
+      "to": 1045.789,
+      "sid": 433,
+      "location": 2,
+      "content": "每经过1/2个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1045.789,
+      "to": 1048.609,
+      "sid": 434,
+      "location": 2,
+      "content": "正子怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1048.609,
+      "to": 1051.105,
+      "sid": 435,
+      "location": 2,
+      "content": "是不是还是回到初位置",
+      "music": 0.0
+    },
+    {
+      "from": 1051.44,
+      "to": 1052.48,
+      "sid": 436,
+      "location": 2,
+      "content": "不是了",
+      "music": 0.0
+    },
+    {
+      "from": 1054.16,
+      "to": 1057.84,
+      "sid": 437,
+      "location": 2,
+      "content": "镇子到对称位置",
+      "music": 0.0
+    },
+    {
+      "from": 1058.549,
+      "to": 1062.029,
+      "sid": 438,
+      "location": 2,
+      "content": "振子运动到对称位置",
+      "music": 0.0
+    },
+    {
+      "from": 1064.3,
+      "to": 1069.28,
+      "sid": 439,
+      "location": 2,
+      "content": "每经过1/2振子运动到对称位置",
+      "music": 0.0
+    },
+    {
+      "from": 1069.28,
+      "to": 1073.77,
+      "sid": 440,
+      "location": 2,
+      "content": "什么叫关于什么对称偶点对称扇是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1073.77,
+      "to": 1077.25,
+      "sid": 441,
+      "location": 2,
+      "content": "振子一定会运动到对称位置",
+      "music": 0.0
+    },
+    {
+      "from": 1078.08,
+      "to": 1079.48,
+      "sid": 442,
+      "location": 2,
+      "content": "但是这里要求你提一点",
+      "music": 0.0
+    },
+    {
+      "from": 1080.68,
+      "to": 1083.33,
+      "sid": 443,
+      "location": 2,
+      "content": "有的时候也是会回到出发点的",
+      "music": 0.0
+    },
+    {
+      "from": 1083.69,
+      "to": 1085.21,
+      "sid": 444,
+      "location": 2,
+      "content": "比如说从这个位置开始",
+      "music": 0.0
+    },
+    {
+      "from": 1087.13,
+      "to": 1090.41,
+      "sid": 445,
+      "location": 2,
+      "content": "我就从O点是不是开始经过半个周期看一下",
+      "music": 0.0
+    },
+    {
+      "from": 1090.41,
+      "to": 1093.08,
+      "sid": 446,
+      "location": 2,
+      "content": "这样过去是几个1/3",
+      "music": 0.0
+    },
+    {
+      "from": 1093.08,
+      "to": 1094.28,
+      "sid": 447,
+      "location": 2,
+      "content": "这样是不是回来了吗",
+      "music": 0.0
+    },
+    {
+      "from": 1094.28,
+      "to": 1096.0,
+      "sid": 448,
+      "location": 2,
+      "content": "就只有这个位置特殊一点",
+      "music": 0.0
+    },
+    {
+      "from": 1096.0,
+      "to": 1097.92,
+      "sid": 449,
+      "location": 2,
+      "content": "所以我们怎么样把特殊的记住",
+      "music": 0.0
+    },
+    {
+      "from": 1097.92,
+      "to": 1098.92,
+      "sid": 450,
+      "location": 2,
+      "content": "其他的就好解了",
+      "music": 0.0
+    },
+    {
+      "from": 1098.92,
+      "to": 1103.15,
+      "sid": 451,
+      "location": 2,
+      "content": "看那我们再找一些什么不特殊的不特殊的",
+      "music": 0.0
+    },
+    {
+      "from": 1103.15,
+      "to": 1105.19,
+      "sid": 452,
+      "location": 2,
+      "content": "比如说我从左边开始走",
+      "music": 0.0
+    },
+    {
+      "from": 1105.19,
+      "to": 1106.47,
+      "sid": 453,
+      "location": 2,
+      "content": "从这儿开始走",
+      "music": 0.0
+    },
+    {
+      "from": 1106.47,
+      "to": 1108.15,
+      "sid": 454,
+      "location": 2,
+      "content": "经过半个周期到哪里",
+      "music": 0.0
+    },
+    {
+      "from": 1108.15,
+      "to": 1110.11,
+      "sid": 455,
+      "location": 2,
+      "content": "刚好到右边是不对称的吧",
+      "music": 0.0
+    },
+    {
+      "from": 1110.11,
+      "to": 1110.67,
+      "sid": 456,
+      "location": 2,
+      "content": "没问题",
+      "music": 0.0
+    },
+    {
+      "from": 1110.67,
+      "to": 1112.23,
+      "sid": 457,
+      "location": 2,
+      "content": "那我从一半的地方走呢",
+      "music": 0.0
+    },
+    {
+      "from": 1112.23,
+      "to": 1113.41,
+      "sid": 458,
+      "location": 2,
+      "content": "从这个地方走呢",
+      "music": 0.0
+    },
+    {
+      "from": 1113.41,
+      "to": 1115.87,
+      "sid": 459,
+      "location": 2,
+      "content": "你想这一边是不是过去了",
+      "music": 0.0
+    },
+    {
+      "from": 1115.87,
+      "to": 1119.76,
+      "sid": 460,
+      "location": 2,
+      "content": "我要经过怎么样半个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1119.76,
+      "to": 1121.46,
+      "sid": 461,
+      "location": 2,
+      "content": "大家想我这里再回来",
+      "music": 0.0
+    },
+    {
+      "from": 1121.46,
+      "to": 1123.82,
+      "sid": 462,
+      "location": 2,
+      "content": "这里到没到半个周期没到到吧",
+      "music": 0.0
+    },
+    {
+      "from": 1123.82,
+      "to": 1125.37,
+      "sid": 463,
+      "location": 2,
+      "content": "你想我这里是不是差了一截",
+      "music": 0.0
+    },
+    {
+      "from": 1125.37,
+      "to": 1127.23,
+      "sid": 464,
+      "location": 2,
+      "content": "那我插这节谁来补呢",
+      "music": 0.0
+    },
+    {
+      "from": 1127.23,
+      "to": 1130.29,
+      "sid": 465,
+      "location": 2,
+      "content": "在左边是不是再补什么一节就行了",
+      "music": 0.0
+    },
+    {
+      "from": 1130.29,
+      "to": 1131.49,
+      "sid": 466,
+      "location": 2,
+      "content": "我这里插了一截",
+      "music": 0.0
+    },
+    {
+      "from": 1131.49,
+      "to": 1133.72,
+      "sid": 467,
+      "location": 2,
+      "content": "这个是不是时间半个周期的吗",
+      "music": 0.0
+    },
+    {
+      "from": 1133.72,
+      "to": 1136.82,
+      "sid": 468,
+      "location": 2,
+      "content": "我整个这样过去过来是不是才算整个半个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1136.82,
+      "to": 1138.22,
+      "sid": 469,
+      "location": 2,
+      "content": "我这里是不是少了一截",
+      "music": 0.0
+    },
+    {
+      "from": 1138.22,
+      "to": 1140.0,
+      "sid": 470,
+      "location": 2,
+      "content": "我少的这一节谁来给",
+      "music": 0.0
+    },
+    {
+      "from": 1140.0,
+      "to": 1140.78,
+      "sid": 471,
+      "location": 2,
+      "content": "那就怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1140.78,
+      "to": 1142.74,
+      "sid": 472,
+      "location": 2,
+      "content": "对这一节没有的嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1142.74,
+      "to": 1144.06,
+      "sid": 473,
+      "location": 2,
+      "content": "那我就在左边怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1144.06,
+      "to": 1146.1,
+      "sid": 474,
+      "location": 2,
+      "content": "同样是不是补一页就行了",
+      "music": 0.0
+    },
+    {
+      "from": 1146.1,
+      "to": 1147.58,
+      "sid": 475,
+      "location": 2,
+      "content": "左边补出来这一节",
+      "music": 0.0
+    },
+    {
+      "from": 1147.58,
+      "to": 1150.229,
+      "sid": 476,
+      "location": 2,
+      "content": "你想我补的这一节跟这一节",
+      "music": 0.0
+    },
+    {
+      "from": 1150.229,
+      "to": 1152.069,
+      "sid": 477,
+      "location": 2,
+      "content": "他两个应该是完全一致的",
+      "music": 0.0
+    },
+    {
+      "from": 1152.069,
+      "to": 1153.95,
+      "sid": 478,
+      "location": 2,
+      "content": "所以我肯定到哪个位置",
+      "music": 0.0
+    },
+    {
+      "from": 1153.95,
+      "to": 1155.49,
+      "sid": 479,
+      "location": 2,
+      "content": "是不是左边这个位置",
+      "music": 0.0
+    },
+    {
+      "from": 1155.49,
+      "to": 1158.07,
+      "sid": 480,
+      "location": 2,
+      "content": "左边这个跟原来这个位置怎么样对称的位置",
+      "music": 0.0
+    },
+    {
+      "from": 1158.07,
+      "to": 1158.91,
+      "sid": 481,
+      "location": 2,
+      "content": "不就行了吗",
+      "music": 0.0
+    },
+    {
+      "from": 1158.91,
+      "to": 1159.87,
+      "sid": 482,
+      "location": 2,
+      "content": "懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 1159.87,
+      "to": 1162.49,
+      "sid": 483,
+      "location": 2,
+      "content": "就有一点点这种割补法的感觉",
+      "music": 0.0
+    },
+    {
+      "from": 1162.49,
+      "to": 1165.05,
+      "sid": 484,
+      "location": 2,
+      "content": "注意看我们肯定是这样过去",
+      "music": 0.0
+    },
+    {
+      "from": 1165.05,
+      "to": 1166.87,
+      "sid": 485,
+      "location": 2,
+      "content": "这样回来肯定是半个周期吗",
+      "music": 0.0
+    },
+    {
+      "from": 1166.87,
+      "to": 1168.19,
+      "sid": 486,
+      "location": 2,
+      "content": "但是我如果从一个",
+      "music": 0.0
+    },
+    {
+      "from": 1168.19,
+      "to": 1169.87,
+      "sid": 487,
+      "location": 2,
+      "content": "不是那种特殊位置的地方出发",
+      "music": 0.0
+    },
+    {
+      "from": 1169.87,
+      "to": 1171.24,
+      "sid": 488,
+      "location": 2,
+      "content": "这里是不是缺了一截",
+      "music": 0.0
+    },
+    {
+      "from": 1171.24,
+      "to": 1172.12,
+      "sid": 489,
+      "location": 2,
+      "content": "缺了这一节",
+      "music": 0.0
+    },
+    {
+      "from": 1172.12,
+      "to": 1173.56,
+      "sid": 490,
+      "location": 2,
+      "content": "我最后是不是要补回来",
+      "music": 0.0
+    },
+    {
+      "from": 1173.56,
+      "to": 1175.44,
+      "sid": 491,
+      "location": 2,
+      "content": "我缺的这节我要补回来",
+      "music": 0.0
+    },
+    {
+      "from": 1175.44,
+      "to": 1175.88,
+      "sid": 492,
+      "location": 2,
+      "content": "缺的这节",
+      "music": 0.0
+    },
+    {
+      "from": 1175.88,
+      "to": 1178.08,
+      "sid": 493,
+      "location": 2,
+      "content": "那不就是这两个一对对称的吗",
+      "music": 0.0
+    },
+    {
+      "from": 1178.35,
+      "to": 1179.35,
+      "sid": 494,
+      "location": 2,
+      "content": "懂我意思",
+      "music": 0.0
+    },
+    {
+      "from": 1179.35,
+      "to": 1181.33,
+      "sid": 495,
+      "location": 2,
+      "content": "所以把这个结论记清楚啊是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1181.33,
+      "to": 1183.97,
+      "sid": 496,
+      "location": 2,
+      "content": "证明的话我们就不再简单的证明了",
+      "music": 0.0
+    },
+    {
+      "from": 1184.33,
+      "to": 1185.49,
+      "sid": 497,
+      "location": 2,
+      "content": "当然也可以证明",
+      "music": 0.0
+    },
+    {
+      "from": 1185.49,
+      "to": 1188.81,
+      "sid": 498,
+      "location": 2,
+      "content": "其实这里的我们先写结论啊",
+      "music": 0.0
+    },
+    {
+      "from": 1188.81,
+      "to": 1190.05,
+      "sid": 499,
+      "location": 2,
+      "content": "最后我再给你证一下嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1190.05,
+      "to": 1192.23,
+      "sid": 500,
+      "location": 2,
+      "content": "刚才我们是利用这种画图来证的吗",
+      "music": 0.0
+    },
+    {
+      "from": 1192.23,
+      "to": 1194.77,
+      "sid": 501,
+      "location": 2,
+      "content": "结论就是正子B运动到对称位置",
+      "music": 0.0
+    },
+    {
+      "from": 1194.77,
+      "to": 1196.09,
+      "sid": 502,
+      "location": 2,
+      "content": "那既然运动到对称位置",
+      "music": 0.0
+    },
+    {
+      "from": 1196.09,
+      "to": 1197.719,
+      "sid": 503,
+      "location": 2,
+      "content": "就可以满足什么了",
+      "music": 0.0
+    },
+    {
+      "from": 1197.719,
+      "to": 1199.819,
+      "sid": 504,
+      "location": 2,
+      "content": "可以满足是不是状态对称了吧",
+      "music": 0.0
+    },
+    {
+      "from": 1199.819,
+      "to": 1202.199,
+      "sid": 505,
+      "location": 2,
+      "content": "也可以满足什么过程是不是对称",
+      "music": 0.0
+    },
+    {
+      "from": 1202.199,
+      "to": 1203.279,
+      "sid": 506,
+      "location": 2,
+      "content": "所以来了",
+      "music": 0.0
+    },
+    {
+      "from": 1203.279,
+      "to": 1206.039,
+      "sid": 507,
+      "location": 2,
+      "content": "那他的路程是多少呢",
+      "music": 0.0
+    },
+    {
+      "from": 1207.38,
+      "to": 1208.5,
+      "sid": 508,
+      "location": 2,
+      "content": "想一想他的路程",
+      "music": 0.0
+    },
+    {
+      "from": 1209.9,
+      "to": 1211.02,
+      "sid": 509,
+      "location": 2,
+      "content": "刚才已经画了嘛是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1211.02,
+      "to": 1211.58,
+      "sid": 510,
+      "location": 2,
+      "content": "我刚才说了",
+      "music": 0.0
+    },
+    {
+      "from": 1211.58,
+      "to": 1213.3,
+      "sid": 511,
+      "location": 2,
+      "content": "是不是把这一节给他补回来",
+      "music": 0.0
+    },
+    {
+      "from": 1213.3,
+      "to": 1214.64,
+      "sid": 512,
+      "location": 2,
+      "content": "要补回来的话",
+      "music": 0.0
+    },
+    {
+      "from": 1214.64,
+      "to": 1217.65,
+      "sid": 513,
+      "location": 2,
+      "content": "多少二A1定是2A",
+      "music": 0.0
+    },
+    {
+      "from": 1217.65,
+      "to": 1220.57,
+      "sid": 514,
+      "location": 2,
+      "content": "因为我这里是一个什么最一般的位置吗",
+      "music": 0.0
+    },
+    {
+      "from": 1220.57,
+      "to": 1221.87,
+      "sid": 515,
+      "location": 2,
+      "content": "这边缺多少",
+      "music": 0.0
+    },
+    {
+      "from": 1221.87,
+      "to": 1223.79,
+      "sid": 516,
+      "location": 2,
+      "content": "左边就要补多少",
+      "music": 0.0
+    },
+    {
+      "from": 1223.79,
+      "to": 1225.25,
+      "sid": 517,
+      "location": 2,
+      "content": "你得补回来才行呢",
+      "music": 0.0
+    },
+    {
+      "from": 1225.25,
+      "to": 1226.77,
+      "sid": 518,
+      "location": 2,
+      "content": "所以说路程一定是多少",
+      "music": 0.0
+    },
+    {
+      "from": 1226.77,
+      "to": 1228.87,
+      "sid": 519,
+      "location": 2,
+      "content": "2A好了",
+      "music": 0.0
+    },
+    {
+      "from": 1228.87,
+      "to": 1230.25,
+      "sid": 520,
+      "location": 2,
+      "content": "这两个结论比较简单",
+      "music": 0.0
+    },
+    {
+      "from": 1230.25,
+      "to": 1233.21,
+      "sid": 521,
+      "location": 2,
+      "content": "然后我们再减一的证明一下怎么减一证明啊",
+      "music": 0.0
+    },
+    {
+      "from": 1233.21,
+      "to": 1238.05,
+      "sid": 522,
+      "location": 2,
+      "content": "写出来它的振动方程由什么",
+      "music": 0.0
+    },
+    {
+      "from": 1238.05,
+      "to": 1244.22,
+      "sid": 523,
+      "location": 2,
+      "content": "X应该等于什么A倍的sin欧米伽T",
+      "music": 0.0
+    },
+    {
+      "from": 1244.22,
+      "to": 1245.18,
+      "sid": 524,
+      "location": 2,
+      "content": "我们就这样吧",
+      "music": 0.0
+    },
+    {
+      "from": 1245.18,
+      "to": 1246.86,
+      "sid": 525,
+      "location": 2,
+      "content": "假设它是一个这样震动的吗",
+      "music": 0.0
+    },
+    {
+      "from": 1246.86,
+      "to": 1250.3,
+      "sid": 526,
+      "location": 2,
+      "content": "现在初位置是不是我不知道",
+      "music": 0.0
+    },
+    {
+      "from": 1250.3,
+      "to": 1251.84,
+      "sid": 527,
+      "location": 2,
+      "content": "那我就这样来",
+      "music": 0.0
+    },
+    {
+      "from": 1251.84,
+      "to": 1255.82,
+      "sid": 528,
+      "location": 2,
+      "content": "假设X1第一次的初位置嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1255.82,
+      "to": 1261.02,
+      "sid": 529,
+      "location": 2,
+      "content": "等于sin欧米伽RT我就这样",
+      "music": 0.0
+    },
+    {
+      "from": 1261.02,
+      "to": 1263.52,
+      "sid": 530,
+      "location": 2,
+      "content": "我写一个什么T1没问题吧",
+      "music": 0.0
+    },
+    {
+      "from": 1263.52,
+      "to": 1265.96,
+      "sid": 531,
+      "location": 2,
+      "content": "在某一时刻他是不是出位置",
+      "music": 0.0
+    },
+    {
+      "from": 1265.96,
+      "to": 1269.36,
+      "sid": 532,
+      "location": 2,
+      "content": "那么我需要振动多少震动",
+      "music": 0.0
+    },
+    {
+      "from": 1269.36,
+      "to": 1271.33,
+      "sid": 533,
+      "location": 2,
+      "content": "震动是不是1/2周期",
+      "music": 0.0
+    },
+    {
+      "from": 1271.33,
+      "to": 1272.81,
+      "sid": 534,
+      "location": 2,
+      "content": "我振动1/2周期",
+      "music": 0.0
+    },
+    {
+      "from": 1272.81,
+      "to": 1275.01,
+      "sid": 535,
+      "location": 2,
+      "content": "就相当于我要把我的相位往后面推",
+      "music": 0.0
+    },
+    {
+      "from": 1275.01,
+      "to": 1276.15,
+      "sid": 536,
+      "location": 2,
+      "content": "是不是1/2周期",
+      "music": 0.0
+    },
+    {
+      "from": 1276.15,
+      "to": 1278.01,
+      "sid": 537,
+      "location": 2,
+      "content": "把相位往后面推",
+      "music": 0.0
+    },
+    {
+      "from": 1278.01,
+      "to": 1282.49,
+      "sid": 538,
+      "location": 2,
+      "content": "1/2周期就说明我的整个相位要加多少",
+      "music": 0.0
+    },
+    {
+      "from": 1282.49,
+      "to": 1284.31,
+      "sid": 539,
+      "location": 2,
+      "content": "加个派还是二派",
+      "music": 0.0
+    },
+    {
+      "from": 1284.31,
+      "to": 1285.77,
+      "sid": 540,
+      "location": 2,
+      "content": "一个周期是多少",
+      "music": 0.0
+    },
+    {
+      "from": 1285.77,
+      "to": 1289.05,
+      "sid": 541,
+      "location": 2,
+      "content": "二派我要往后面推半个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1289.05,
+      "to": 1291.62,
+      "sid": 542,
+      "location": 2,
+      "content": "就是角度要往后面推派",
+      "music": 0.0
+    },
+    {
+      "from": 1291.62,
+      "to": 1297.56,
+      "sid": 543,
+      "location": 2,
+      "content": "所以X42那就该等于什么还是A倍的什么",
+      "music": 0.0
+    },
+    {
+      "from": 1299.49,
+      "to": 1301.33,
+      "sid": 544,
+      "location": 2,
+      "content": "欧米伽T1是原来的吗",
+      "music": 0.0
+    },
+    {
+      "from": 1301.33,
+      "to": 1302.99,
+      "sid": 545,
+      "location": 2,
+      "content": "欧比在原来的基础上加个多少",
+      "music": 0.0
+    },
+    {
+      "from": 1302.99,
+      "to": 1305.09,
+      "sid": 546,
+      "location": 2,
+      "content": "加个派不是加个二分之派了",
+      "music": 0.0
+    },
+    {
+      "from": 1305.09,
+      "to": 1307.25,
+      "sid": 547,
+      "location": 2,
+      "content": "加个派我要加个派",
+      "music": 0.0
+    },
+    {
+      "from": 1307.25,
+      "to": 1311.85,
+      "sid": 548,
+      "location": 2,
+      "content": "大家sin欧米伽T1加派等于什么的",
+      "music": 0.0
+    },
+    {
+      "from": 1311.85,
+      "to": 1314.449,
+      "sid": 549,
+      "location": 2,
+      "content": "学过sin函数的噻这玩意儿",
+      "music": 0.0
+    },
+    {
+      "from": 1314.449,
+      "to": 1322.9,
+      "sid": 550,
+      "location": 2,
+      "content": "所以X2极X1就该等于什么负的多少X2",
+      "music": 0.0
+    },
+    {
+      "from": 1322.9,
+      "to": 1326.37,
+      "sid": 551,
+      "location": 2,
+      "content": "那就说明在你经过了半个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1326.37,
+      "to": 1329.31,
+      "sid": 552,
+      "location": 2,
+      "content": "在你的相位多了一个派之后",
+      "music": 0.0
+    },
+    {
+      "from": 1329.31,
+      "to": 1333.29,
+      "sid": 553,
+      "location": 2,
+      "content": "你的位移刚好是原来位移的什么相反数",
+      "music": 0.0
+    },
+    {
+      "from": 1333.29,
+      "to": 1335.17,
+      "sid": 554,
+      "location": 2,
+      "content": "那不就是到了对称位置了吗",
+      "music": 0.0
+    },
+    {
+      "from": 1335.17,
+      "to": 1336.17,
+      "sid": 555,
+      "location": 2,
+      "content": "懂了没有",
+      "music": 0.0
+    },
+    {
+      "from": 1336.17,
+      "to": 1337.87,
+      "sid": 556,
+      "location": 2,
+      "content": "你推出来一定是对称位置",
+      "music": 0.0
+    },
+    {
+      "from": 1337.87,
+      "to": 1341.02,
+      "sid": 557,
+      "location": 2,
+      "content": "即对称位置即位移对称嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1341.02,
+      "to": 1341.7,
+      "sid": 558,
+      "location": 2,
+      "content": "我们来吧",
+      "music": 0.0
+    },
+    {
+      "from": 1341.7,
+      "to": 1342.86,
+      "sid": 559,
+      "location": 2,
+      "content": "你位移都对称",
+      "music": 0.0
+    },
+    {
+      "from": 1342.86,
+      "to": 1346.749,
+      "sid": 560,
+      "location": 2,
+      "content": "那其他的全都对称了呢是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1346.749,
+      "to": 1348.829,
+      "sid": 561,
+      "location": 2,
+      "content": "你的位移既然是它的对面位置",
+      "music": 0.0
+    },
+    {
+      "from": 1348.829,
+      "to": 1350.949,
+      "sid": 562,
+      "location": 2,
+      "content": "那其他的位置肯定就不用多说了",
+      "music": 0.0
+    },
+    {
+      "from": 1350.949,
+      "to": 1352.129,
+      "sid": 563,
+      "location": 2,
+      "content": "能理解吧",
+      "music": 0.0
+    },
+    {
+      "from": 1352.129,
+      "to": 1354.469,
+      "sid": 564,
+      "location": 2,
+      "content": "好所以这就是我们用证明的方法",
+      "music": 0.0
+    },
+    {
+      "from": 1354.469,
+      "to": 1357.189,
+      "sid": 565,
+      "location": 2,
+      "content": "用这种sin的函数来讲价格多少",
+      "music": 0.0
+    },
+    {
+      "from": 1357.189,
+      "to": 1359.89,
+      "sid": 566,
+      "location": 2,
+      "content": "那最后一个我们还可以用这种图片",
+      "music": 0.0
+    },
+    {
+      "from": 1359.89,
+      "to": 1361.11,
+      "sid": 567,
+      "location": 2,
+      "content": "反正我是比较推荐的",
+      "music": 0.0
+    },
+    {
+      "from": 1361.11,
+      "to": 1362.55,
+      "sid": 568,
+      "location": 2,
+      "content": "怎么样用这个的",
+      "music": 0.0
+    },
+    {
+      "from": 1362.55,
+      "to": 1364.07,
+      "sid": 569,
+      "location": 2,
+      "content": "这个一看就明白了是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1364.07,
+      "to": 1364.91,
+      "sid": 570,
+      "location": 2,
+      "content": "这里缺一节",
+      "music": 0.0
+    },
+    {
+      "from": 1364.91,
+      "to": 1366.07,
+      "sid": 571,
+      "location": 2,
+      "content": "你把那些补回来就行了呀",
+      "music": 0.0
+    },
+    {
+      "from": 1366.07,
+      "to": 1367.09,
+      "sid": 572,
+      "location": 2,
+      "content": "是吧好",
+      "music": 0.0
+    },
+    {
+      "from": 1367.09,
+      "to": 1368.11,
+      "sid": 573,
+      "location": 2,
+      "content": "这是第二点",
+      "music": 0.0
+    },
+    {
+      "from": 1369.19,
+      "to": 1370.17,
+      "sid": 574,
+      "location": 2,
+      "content": "有周期",
+      "music": 0.3589743129519888
+    },
+    {
+      "from": 1370.17,
+      "to": 1371.63,
+      "sid": 575,
+      "location": 2,
+      "content": "有1/2周期",
+      "music": 0.15602835772852072
+    },
+    {
+      "from": 1371.63,
+      "to": 1374.39,
+      "sid": 576,
+      "location": 2,
+      "content": "那你说下一个是多少了",
+      "music": 0.0
+    },
+    {
+      "from": 1377.0,
+      "to": 1378.72,
+      "sid": 577,
+      "location": 2,
+      "content": "对了",
+      "music": 0.0
+    },
+    {
+      "from": 1378.72,
+      "to": 1383.04,
+      "sid": 578,
+      "location": 2,
+      "content": "每经过1/4周期",
+      "music": 0.0
+    },
+    {
+      "from": 1383.81,
+      "to": 1388.01,
+      "sid": 579,
+      "location": 2,
+      "content": "来用你朴素的观念想一下该多少了",
+      "music": 0.0
+    },
+    {
+      "from": 1388.36,
+      "to": 1389.8,
+      "sid": 580,
+      "location": 2,
+      "content": "每经过1/4周期",
+      "music": 0.0
+    },
+    {
+      "from": 1391.0,
+      "to": 1392.52,
+      "sid": 581,
+      "location": 2,
+      "content": "对了嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1392.52,
+      "to": 1394.82,
+      "sid": 582,
+      "location": 2,
+      "content": "每经过1/4周期",
+      "music": 0.0
+    },
+    {
+      "from": 1394.82,
+      "to": 1398.06,
+      "sid": 583,
+      "location": 2,
+      "content": "我们先选一个什么最简单的位置",
+      "music": 0.0
+    },
+    {
+      "from": 1398.06,
+      "to": 1400.26,
+      "sid": 584,
+      "location": 2,
+      "content": "这个位置刚好走过去",
+      "music": 0.0
+    },
+    {
+      "from": 1400.26,
+      "to": 1401.74,
+      "sid": 585,
+      "location": 2,
+      "content": "是不是A好",
+      "music": 0.0
+    },
+    {
+      "from": 1401.74,
+      "to": 1404.17,
+      "sid": 586,
+      "location": 2,
+      "content": "那就到此为止了吗",
+      "music": 0.0
+    },
+    {
+      "from": 1404.17,
+      "to": 1408.35,
+      "sid": 587,
+      "location": 2,
+      "content": "我说的是每经过1/4周期",
+      "music": 0.0
+    },
+    {
+      "from": 1408.35,
+      "to": 1409.97,
+      "sid": 588,
+      "location": 2,
+      "content": "是不是只能从中间走",
+      "music": 0.0
+    },
+    {
+      "from": 1411.17,
+      "to": 1413.835,
+      "sid": 589,
+      "location": 2,
+      "content": "那我是不是能够从右边走",
+      "music": 0.0
+    },
+    {
+      "from": 1414.13,
+      "to": 1417.31,
+      "sid": 590,
+      "location": 2,
+      "content": "哎来看哈",
+      "music": 0.0
+    },
+    {
+      "from": 1417.31,
+      "to": 1418.79,
+      "sid": 591,
+      "location": 2,
+      "content": "从右边走",
+      "music": 0.0
+    },
+    {
+      "from": 1418.79,
+      "to": 1421.199,
+      "sid": 592,
+      "location": 2,
+      "content": "这里有没有1/4周期没有",
+      "music": 0.0
+    },
+    {
+      "from": 1421.199,
+      "to": 1421.919,
+      "sid": 593,
+      "location": 2,
+      "content": "那怎么办",
+      "music": 0.0
+    },
+    {
+      "from": 1421.919,
+      "to": 1424.019,
+      "sid": 594,
+      "location": 2,
+      "content": "不回头往回走",
+      "music": 0.0
+    },
+    {
+      "from": 1424.019,
+      "to": 1425.859,
+      "sid": 595,
+      "location": 2,
+      "content": "往回走多少呢",
+      "music": 0.0
+    },
+    {
+      "from": 1425.859,
+      "to": 1427.639,
+      "sid": 596,
+      "location": 2,
+      "content": "走那个差的那种",
+      "music": 0.0
+    },
+    {
+      "from": 1427.639,
+      "to": 1429.039,
+      "sid": 597,
+      "location": 2,
+      "content": "走差的那一段",
+      "music": 0.0
+    },
+    {
+      "from": 1429.039,
+      "to": 1431.119,
+      "sid": 598,
+      "location": 2,
+      "content": "但是能不能直接这样走",
+      "music": 0.0
+    },
+    {
+      "from": 1431.119,
+      "to": 1435.77,
+      "sid": 599,
+      "location": 2,
+      "content": "差的这对我这一对儿哦",
+      "music": 0.0
+    },
+    {
+      "from": 1436.81,
+      "to": 1438.65,
+      "sid": 600,
+      "location": 2,
+      "content": "往回走",
+      "music": 0.0
+    },
+    {
+      "from": 1438.65,
+      "to": 1439.67,
+      "sid": 601,
+      "location": 2,
+      "content": "那就这样吧",
+      "music": 0.0
+    },
+    {
+      "from": 1439.67,
+      "to": 1441.57,
+      "sid": 602,
+      "location": 2,
+      "content": "我比如我这里是不是画个虚线",
+      "music": 0.0
+    },
+    {
+      "from": 1441.57,
+      "to": 1447.86,
+      "sid": 603,
+      "location": 2,
+      "content": "这样吧啊这两段加起来好",
+      "music": 0.0
+    },
+    {
+      "from": 1447.86,
+      "to": 1449.35,
+      "sid": 604,
+      "location": 2,
+      "content": "我懂你意思了",
+      "music": 0.0
+    },
+    {
+      "from": 1449.35,
+      "to": 1451.23,
+      "sid": 605,
+      "location": 2,
+      "content": "我来了我懂了",
+      "music": 0.0
+    },
+    {
+      "from": 1451.23,
+      "to": 1451.83,
+      "sid": 606,
+      "location": 2,
+      "content": "震动啊",
+      "music": 0.0
+    },
+    {
+      "from": 1451.83,
+      "to": 1453.04,
+      "sid": 607,
+      "location": 2,
+      "content": "震动啊是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1453.04,
+      "to": 1455.2,
+      "sid": 608,
+      "location": 2,
+      "content": "我这里是不是插了这一节",
+      "music": 0.0
+    },
+    {
+      "from": 1455.2,
+      "to": 1456.92,
+      "sid": 609,
+      "location": 2,
+      "content": "那我这里要怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1456.92,
+      "to": 1459.04,
+      "sid": 610,
+      "location": 2,
+      "content": "是不是补坏这一节",
+      "music": 0.0
+    },
+    {
+      "from": 1459.7,
+      "to": 1461.3,
+      "sid": 611,
+      "location": 2,
+      "content": "我问你一个问题",
+      "music": 0.0
+    },
+    {
+      "from": 1462.46,
+      "to": 1464.54,
+      "sid": 612,
+      "location": 2,
+      "content": "你插的这一节的速度",
+      "music": 0.0
+    },
+    {
+      "from": 1464.54,
+      "to": 1467.11,
+      "sid": 613,
+      "location": 2,
+      "content": "跟你这一节的速度能一样吗",
+      "music": 0.0
+    },
+    {
+      "from": 1467.51,
+      "to": 1469.19,
+      "sid": 614,
+      "location": 2,
+      "content": "你能把位移说成一样",
+      "music": 0.0
+    },
+    {
+      "from": 1469.19,
+      "to": 1470.69,
+      "sid": 615,
+      "location": 2,
+      "content": "但是速度能一样吗",
+      "music": 0.0
+    },
+    {
+      "from": 1470.69,
+      "to": 1471.73,
+      "sid": 616,
+      "location": 2,
+      "content": "不一样",
+      "music": 0.0
+    },
+    {
+      "from": 1471.73,
+      "to": 1472.57,
+      "sid": 617,
+      "location": 2,
+      "content": "发现没有",
+      "music": 0.0
+    },
+    {
+      "from": 1472.57,
+      "to": 1477.149,
+      "sid": 618,
+      "location": 2,
+      "content": "这一节的速度肯定比后面的速度要怎么样要大",
+      "music": 0.0
+    },
+    {
+      "from": 1477.149,
+      "to": 1478.409,
+      "sid": 619,
+      "location": 2,
+      "content": "它更靠近什么",
+      "music": 0.0
+    },
+    {
+      "from": 1481.494,
+      "to": 1482.52,
+      "sid": 620,
+      "location": 2,
+      "content": "注意啊",
+      "music": 0.0
+    },
+    {
+      "from": 1482.52,
+      "to": 1483.44,
+      "sid": 621,
+      "location": 2,
+      "content": "中间是平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1483.44,
+      "to": 1484.16,
+      "sid": 622,
+      "location": 2,
+      "content": "右边是A点",
+      "music": 0.0
+    },
+    {
+      "from": 1484.16,
+      "to": 1484.94,
+      "sid": 623,
+      "location": 2,
+      "content": "左边是什么啊",
+      "music": 0.0
+    },
+    {
+      "from": 1484.94,
+      "to": 1487.06,
+      "sid": 624,
+      "location": 2,
+      "content": "B点你在旁边",
+      "music": 0.0
+    },
+    {
+      "from": 1487.06,
+      "to": 1489.02,
+      "sid": 625,
+      "location": 2,
+      "content": "中间是速度肯定最大",
+      "music": 0.0
+    },
+    {
+      "from": 1489.02,
+      "to": 1490.52,
+      "sid": 626,
+      "location": 2,
+      "content": "在两头速度为几",
+      "music": 0.0
+    },
+    {
+      "from": 1490.52,
+      "to": 1491.86,
+      "sid": 627,
+      "location": 2,
+      "content": "速度为零的",
+      "music": 0.0
+    },
+    {
+      "from": 1491.86,
+      "to": 1493.62,
+      "sid": 628,
+      "location": 2,
+      "content": "所以你这里虽然差了一截",
+      "music": 0.0
+    },
+    {
+      "from": 1493.62,
+      "to": 1497.1,
+      "sid": 629,
+      "location": 2,
+      "content": "但你直接把这些补到这个位置行不行不行",
+      "music": 0.0
+    },
+    {
+      "from": 1497.1,
+      "to": 1499.33,
+      "sid": 630,
+      "location": 2,
+      "content": "这两个运动根本就不一样",
+      "music": 0.0
+    },
+    {
+      "from": 1499.33,
+      "to": 1500.65,
+      "sid": 631,
+      "location": 2,
+      "content": "懂我意思",
+      "music": 0.0
+    },
+    {
+      "from": 1500.65,
+      "to": 1502.13,
+      "sid": 632,
+      "location": 2,
+      "content": "最多补到哪里",
+      "music": 0.0
+    },
+    {
+      "from": 1502.13,
+      "to": 1504.65,
+      "sid": 633,
+      "location": 2,
+      "content": "除非你把这一节是不是补到左边来",
+      "music": 0.0
+    },
+    {
+      "from": 1504.65,
+      "to": 1506.889,
+      "sid": 634,
+      "location": 2,
+      "content": "那它运动就不完整了噻",
+      "music": 0.0
+    },
+    {
+      "from": 1506.889,
+      "to": 1508.689,
+      "sid": 635,
+      "location": 2,
+      "content": "你先往右边正",
+      "music": 0.0
+    },
+    {
+      "from": 1508.689,
+      "to": 1510.049,
+      "sid": 636,
+      "location": 2,
+      "content": "突然间正正到这平位置",
+      "music": 0.0
+    },
+    {
+      "from": 1510.049,
+      "to": 1511.7,
+      "sid": 637,
+      "location": 2,
+      "content": "往左可以",
+      "music": 0.0
+    },
+    {
+      "from": 1511.7,
+      "to": 1512.94,
+      "sid": 638,
+      "location": 2,
+      "content": "所以你发现没有",
+      "music": 0.0
+    },
+    {
+      "from": 1512.94,
+      "to": 1514.4,
+      "sid": 639,
+      "location": 2,
+      "content": "这里有点问题了哟",
+      "music": 0.0
+    },
+    {
+      "from": 1514.76,
+      "to": 1516.12,
+      "sid": 640,
+      "location": 2,
+      "content": "所以这个图记住啊",
+      "music": 0.0
+    },
+    {
+      "from": 1516.12,
+      "to": 1518.12,
+      "sid": 641,
+      "location": 2,
+      "content": "不能直接把这个位移补到这个地方",
+      "music": 0.0
+    },
+    {
+      "from": 1519.2,
+      "to": 1521.0,
+      "sid": 642,
+      "location": 2,
+      "content": "所以你的四分之T怎么操作",
+      "music": 0.0
+    },
+    {
+      "from": 1521.0,
+      "to": 1522.44,
+      "sid": 643,
+      "location": 2,
+      "content": "那就换图",
+      "music": 0.0
+    },
+    {
+      "from": 1522.44,
+      "to": 1524.82,
+      "sid": 644,
+      "location": 2,
+      "content": "这个图就搞不倒四了",
+      "music": 0.0
+    },
+    {
+      "from": 1524.82,
+      "to": 1525.88,
+      "sid": 645,
+      "location": 2,
+      "content": "所以我们来怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1525.88,
+      "to": 1530.88,
+      "sid": 646,
+      "location": 2,
+      "content": "画出一个你最喜欢的正弦图像",
+      "music": 0.0
+    },
+    {
+      "from": 1531.2,
+      "to": 1532.84,
+      "sid": 647,
+      "location": 2,
+      "content": "我们来画啊",
+      "music": 0.0
+    },
+    {
+      "from": 1536.58,
+      "to": 1539.04,
+      "sid": 648,
+      "location": 2,
+      "content": "一定要画的怎么样漂亮哈",
+      "music": 0.0
+    },
+    {
+      "from": 1539.04,
+      "to": 1541.42,
+      "sid": 649,
+      "location": 2,
+      "content": "这里必须要画的漂亮",
+      "music": 0.0
+    },
+    {
+      "from": 1541.42,
+      "to": 1543.06,
+      "sid": 650,
+      "location": 2,
+      "content": "这个图自己画一个",
+      "music": 0.0
+    },
+    {
+      "from": 1543.06,
+      "to": 1544.98,
+      "sid": 651,
+      "location": 2,
+      "content": "而且稍微画大一点哈",
+      "music": 0.0
+    },
+    {
+      "from": 1545.51,
+      "to": 1546.67,
+      "sid": 652,
+      "location": 2,
+      "content": "自己稍微画大一点吧",
+      "music": 0.0
+    },
+    {
+      "from": 1546.67,
+      "to": 1549.19,
+      "sid": 653,
+      "location": 2,
+      "content": "这个图真的就是手把手教学了",
+      "music": 0.0
+    },
+    {
+      "from": 1549.19,
+      "to": 1550.63,
+      "sid": 654,
+      "location": 2,
+      "content": "我们现在",
+      "music": 0.0
+    },
+    {
+      "from": 1573.88,
+      "to": 1575.72,
+      "sid": 655,
+      "location": 2,
+      "content": "这里我给你画一画的怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1575.72,
+      "to": 1577.929,
+      "sid": 656,
+      "location": 2,
+      "content": "稍微NE个一点",
+      "music": 0.0
+    },
+    {
+      "from": 1577.929,
+      "to": 1579.289,
+      "sid": 657,
+      "location": 2,
+      "content": "你们怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1579.289,
+      "to": 1581.329,
+      "sid": 658,
+      "location": 2,
+      "content": "你们也跟着一起画",
+      "music": 0.0
+    },
+    {
+      "from": 1581.329,
+      "to": 1582.009,
+      "sid": 659,
+      "location": 2,
+      "content": "好看一点啊",
+      "music": 0.0
+    },
+    {
+      "from": 1583.249,
+      "to": 1585.609,
+      "sid": 660,
+      "location": 2,
+      "content": "我给的是个XT图像啊",
+      "music": 0.0
+    },
+    {
+      "from": 1585.77,
+      "to": 1588.25,
+      "sid": 661,
+      "location": 2,
+      "content": "这是X啊",
+      "music": 0.0
+    },
+    {
+      "from": 1590.84,
+      "to": 1592.4,
+      "sid": 662,
+      "location": 2,
+      "content": "你们也尽量怎么画",
+      "music": 0.0
+    },
+    {
+      "from": 1592.4,
+      "to": 1593.68,
+      "sid": 663,
+      "location": 2,
+      "content": "你可以画怎么样画的",
+      "music": 0.0
+    },
+    {
+      "from": 1593.68,
+      "to": 1595.46,
+      "sid": 664,
+      "location": 2,
+      "content": "画两个矩形出来",
+      "music": 0.0
+    },
+    {
+      "from": 1595.46,
+      "to": 1600.96,
+      "sid": 665,
+      "location": 2,
+      "content": "两个正方形相当于我除一些点在这里",
+      "music": 0.0
+    },
+    {
+      "from": 1604.3,
+      "to": 1607.24,
+      "sid": 666,
+      "location": 2,
+      "content": "主要的目的呢就是把图画标准了的话",
+      "music": 0.0
+    },
+    {
+      "from": 1607.24,
+      "to": 1610.02,
+      "sid": 667,
+      "location": 2,
+      "content": "学起来稍微简单一点",
+      "music": 0.0
+    },
+    {
+      "from": 1616.96,
+      "to": 1619.44,
+      "sid": 668,
+      "location": 2,
+      "content": "这里就显示出了一个",
+      "music": 0.0
+    },
+    {
+      "from": 1620.96,
+      "to": 1622.8,
+      "sid": 669,
+      "location": 2,
+      "content": "我是强迫症头啊",
+      "music": 0.0
+    },
+    {
+      "from": 1622.8,
+      "to": 1626.2,
+      "sid": 670,
+      "location": 2,
+      "content": "高手真正的高手作图一定是严谨的",
+      "music": 0.0
+    },
+    {
+      "from": 1627.32,
+      "to": 1628.32,
+      "sid": 671,
+      "location": 2,
+      "content": "比如说你看对吧",
+      "music": 0.0
+    },
+    {
+      "from": 1628.32,
+      "to": 1630.48,
+      "sid": 672,
+      "location": 2,
+      "content": "我作图就比较严谨",
+      "music": 0.0
+    },
+    {
+      "from": 1631.169,
+      "to": 1633.389,
+      "sid": 673,
+      "location": 2,
+      "content": "这里是一个振幅A",
+      "music": 0.0
+    },
+    {
+      "from": 1633.389,
+      "to": 1634.129,
+      "sid": 674,
+      "location": 2,
+      "content": "注意啊",
+      "music": 0.0
+    },
+    {
+      "from": 1634.129,
+      "to": 1634.829,
+      "sid": 675,
+      "location": 2,
+      "content": "这整幅A哈",
+      "music": 0.0
+    },
+    {
+      "from": 1634.829,
+      "to": 1637.069,
+      "sid": 676,
+      "location": 2,
+      "content": "这里是整幅什么负的A",
+      "music": 0.0
+    },
+    {
+      "from": 1637.069,
+      "to": 1640.089,
+      "sid": 677,
+      "location": 2,
+      "content": "现在画出一个怎么样正弦",
+      "music": 0.0
+    },
+    {
+      "from": 1648.98,
+      "to": 1651.22,
+      "sid": 678,
+      "location": 2,
+      "content": "画的稍微不是那么的漂亮",
+      "music": 0.0
+    },
+    {
+      "from": 1651.22,
+      "to": 1654.42,
+      "sid": 679,
+      "location": 2,
+      "content": "但是呢凑合着看吧是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1654.74,
+      "to": 1656.54,
+      "sid": 680,
+      "location": 2,
+      "content": "这里是O点",
+      "music": 0.0
+    },
+    {
+      "from": 1656.54,
+      "to": 1658.06,
+      "sid": 681,
+      "location": 2,
+      "content": "然后这里是多少",
+      "music": 0.0
+    },
+    {
+      "from": 1658.06,
+      "to": 1659.96,
+      "sid": 682,
+      "location": 2,
+      "content": "1/2个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1659.96,
+      "to": 1662.42,
+      "sid": 683,
+      "location": 2,
+      "content": "这里刚好是一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1662.42,
+      "to": 1666.62,
+      "sid": 684,
+      "location": 2,
+      "content": "所以前面这个位置应该是1/4个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1666.62,
+      "to": 1671.05,
+      "sid": 685,
+      "location": 2,
+      "content": "这里应该是3/4个周期好",
+      "music": 0.0
+    },
+    {
+      "from": 1671.05,
+      "to": 1676.22,
+      "sid": 686,
+      "location": 2,
+      "content": "这是一个简单的简谐振动的振动图像",
+      "music": 0.0
+    },
+    {
+      "from": 1676.22,
+      "to": 1681.63,
+      "sid": 687,
+      "location": 2,
+      "content": "现在我们的目的就是把这个图像给他分析清楚",
+      "music": 0.0
+    },
+    {
+      "from": 1681.63,
+      "to": 1683.39,
+      "sid": 688,
+      "location": 2,
+      "content": "在周期二分之周期",
+      "music": 0.0
+    },
+    {
+      "from": 1683.39,
+      "to": 1684.23,
+      "sid": 689,
+      "location": 2,
+      "content": "这种我们就不讲了",
+      "music": 0.0
+    },
+    {
+      "from": 1684.23,
+      "to": 1685.07,
+      "sid": 690,
+      "location": 2,
+      "content": "比较简单吧",
+      "music": 0.0
+    },
+    {
+      "from": 1685.07,
+      "to": 1686.89,
+      "sid": 691,
+      "location": 2,
+      "content": "关键就是这个1/4周期",
+      "music": 0.0
+    },
+    {
+      "from": 1686.89,
+      "to": 1688.47,
+      "sid": 692,
+      "location": 2,
+      "content": "我们看一看",
+      "music": 0.0
+    },
+    {
+      "from": 1688.91,
+      "to": 1690.51,
+      "sid": 693,
+      "location": 2,
+      "content": "经过1/4周期",
+      "music": 0.0
+    },
+    {
+      "from": 1690.51,
+      "to": 1692.03,
+      "sid": 694,
+      "location": 2,
+      "content": "我可以取最简单的",
+      "music": 0.0
+    },
+    {
+      "from": 1692.03,
+      "to": 1694.55,
+      "sid": 695,
+      "location": 2,
+      "content": "从这里这个点往里面走",
+      "music": 0.0
+    },
+    {
+      "from": 1694.55,
+      "to": 1695.55,
+      "sid": 696,
+      "location": 2,
+      "content": "往1/4",
+      "music": 0.0
+    },
+    {
+      "from": 1695.55,
+      "to": 1696.94,
+      "sid": 697,
+      "location": 2,
+      "content": "是不是这里走",
+      "music": 0.0
+    },
+    {
+      "from": 1697.18,
+      "to": 1699.17,
+      "sid": 698,
+      "location": 2,
+      "content": "从O位置到达哪里",
+      "music": 0.0
+    },
+    {
+      "from": 1699.17,
+      "to": 1700.61,
+      "sid": 699,
+      "location": 2,
+      "content": "到达振幅A的位置",
+      "music": 0.0
+    },
+    {
+      "from": 1700.61,
+      "to": 1702.83,
+      "sid": 700,
+      "location": 2,
+      "content": "我从原点就是平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1702.83,
+      "to": 1705.05,
+      "sid": 701,
+      "location": 2,
+      "content": "到达了一个怎么样A的位置",
+      "music": 0.0
+    },
+    {
+      "from": 1705.05,
+      "to": 1707.33,
+      "sid": 702,
+      "location": 2,
+      "content": "那位移或者路程是多少",
+      "music": 0.0
+    },
+    {
+      "from": 1707.57,
+      "to": 1708.91,
+      "sid": 703,
+      "location": 2,
+      "content": "路程就是A噻",
+      "music": 0.0
+    },
+    {
+      "from": 1708.91,
+      "to": 1714.23,
+      "sid": 704,
+      "location": 2,
+      "content": "我从这个平衡位置到达了什么最远的点吗",
+      "music": 0.0
+    },
+    {
+      "from": 1714.23,
+      "to": 1715.51,
+      "sid": 705,
+      "location": 2,
+      "content": "这里再提一点啊",
+      "music": 0.0
+    },
+    {
+      "from": 1715.51,
+      "to": 1718.75,
+      "sid": 706,
+      "location": 2,
+      "content": "这个位移图像是不是代表这个球在这样这样走",
+      "music": 0.0
+    },
+    {
+      "from": 1719.58,
+      "to": 1721.56,
+      "sid": 707,
+      "location": 2,
+      "content": "是不是球在这样往右边走",
+      "music": 0.0
+    },
+    {
+      "from": 1721.56,
+      "to": 1723.53,
+      "sid": 708,
+      "location": 2,
+      "content": "球没有往右边走哈",
+      "music": 0.0
+    },
+    {
+      "from": 1723.53,
+      "to": 1726.61,
+      "sid": 709,
+      "location": 2,
+      "content": "是球一直在怎么样上下振动",
+      "music": 0.0
+    },
+    {
+      "from": 1726.61,
+      "to": 1728.85,
+      "sid": 710,
+      "location": 2,
+      "content": "只不过我们为了观察它的一个振动情况",
+      "music": 0.0
+    },
+    {
+      "from": 1728.85,
+      "to": 1732.139,
+      "sid": 711,
+      "location": 2,
+      "content": "我们把它怎么样按照时间是不是排列开来了吗",
+      "music": 0.0
+    },
+    {
+      "from": 1732.139,
+      "to": 1732.699,
+      "sid": 712,
+      "location": 2,
+      "content": "注意啊",
+      "music": 0.0
+    },
+    {
+      "from": 1732.699,
+      "to": 1734.499,
+      "sid": 713,
+      "location": 2,
+      "content": "千万不要以为这个球在往右边走哈",
+      "music": 0.0
+    },
+    {
+      "from": 1734.499,
+      "to": 1735.219,
+      "sid": 714,
+      "location": 2,
+      "content": "球没有",
+      "music": 0.0
+    },
+    {
+      "from": 1735.219,
+      "to": 1736.659,
+      "sid": 715,
+      "location": 2,
+      "content": "只不过我们分析的时候可以理解",
+      "music": 0.0
+    },
+    {
+      "from": 1736.659,
+      "to": 1739.9,
+      "sid": 716,
+      "location": 2,
+      "content": "为什么往上往下这样拆开好了",
+      "music": 0.0
+    },
+    {
+      "from": 1739.9,
+      "to": 1740.62,
+      "sid": 717,
+      "location": 2,
+      "content": "现在来",
+      "music": 0.0
+    },
+    {
+      "from": 1741.7,
+      "to": 1743.08,
+      "sid": 718,
+      "location": 2,
+      "content": "反正我的目的是什么",
+      "music": 0.0
+    },
+    {
+      "from": 1743.08,
+      "to": 1744.68,
+      "sid": 719,
+      "location": 2,
+      "content": "一定要经过多久",
+      "music": 0.0
+    },
+    {
+      "from": 1744.68,
+      "to": 1748.38,
+      "sid": 720,
+      "location": 2,
+      "content": "四分之1T的时间时间给你卡死了",
+      "music": 0.0
+    },
+    {
+      "from": 1748.38,
+      "to": 1750.52,
+      "sid": 721,
+      "location": 2,
+      "content": "但是由于这个球的运动",
+      "music": 0.0
+    },
+    {
+      "from": 1750.52,
+      "to": 1752.07,
+      "sid": 722,
+      "location": 2,
+      "content": "它不是一个匀速运动",
+      "music": 0.0
+    },
+    {
+      "from": 1752.07,
+      "to": 1754.07,
+      "sid": 723,
+      "location": 2,
+      "content": "也不是一个匀变速运动",
+      "music": 0.0
+    },
+    {
+      "from": 1754.07,
+      "to": 1756.639,
+      "sid": 724,
+      "location": 2,
+      "content": "它每个位置的速度是怎么样的",
+      "music": 0.0
+    },
+    {
+      "from": 1756.639,
+      "to": 1757.579,
+      "sid": 725,
+      "location": 2,
+      "content": "不一样的",
+      "music": 0.0
+    },
+    {
+      "from": 1757.579,
+      "to": 1758.999,
+      "sid": 726,
+      "location": 2,
+      "content": "有的地方速度快",
+      "music": 0.0
+    },
+    {
+      "from": 1758.999,
+      "to": 1760.619,
+      "sid": 727,
+      "location": 2,
+      "content": "有的地方速度小",
+      "music": 0.0
+    },
+    {
+      "from": 1760.619,
+      "to": 1764.06,
+      "sid": 728,
+      "location": 2,
+      "content": "就跟你怎么样去食堂打汤一样的是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1764.06,
+      "to": 1766.34,
+      "sid": 729,
+      "location": 2,
+      "content": "有的地方那个汤比较怎么样浓稠一些",
+      "music": 0.0
+    },
+    {
+      "from": 1766.34,
+      "to": 1767.6,
+      "sid": 730,
+      "location": 2,
+      "content": "有的地方那个汤怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1767.6,
+      "to": 1768.38,
+      "sid": 731,
+      "location": 2,
+      "content": "没什么料",
+      "music": 0.0
+    },
+    {
+      "from": 1768.38,
+      "to": 1769.36,
+      "sid": 732,
+      "location": 2,
+      "content": "懂了没",
+      "music": 0.0
+    },
+    {
+      "from": 1769.36,
+      "to": 1771.7,
+      "sid": 733,
+      "location": 2,
+      "content": "但是我都只允许你打一勺",
+      "music": 0.0
+    },
+    {
+      "from": 1771.7,
+      "to": 1775.909,
+      "sid": 734,
+      "location": 2,
+      "content": "那你肯定去哪里去那个汤比较浓的地方是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1775.909,
+      "to": 1777.969,
+      "sid": 735,
+      "location": 2,
+      "content": "或者跟打饭是一样的嘛是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1777.969,
+      "to": 1779.249,
+      "sid": 736,
+      "location": 2,
+      "content": "菜虽然说都是一样",
+      "music": 0.0
+    },
+    {
+      "from": 1779.249,
+      "to": 1781.409,
+      "sid": 737,
+      "location": 2,
+      "content": "但是有的地方那个菜怎么样好吃一些",
+      "music": 0.0
+    },
+    {
+      "from": 1781.409,
+      "to": 1783.249,
+      "sid": 738,
+      "location": 2,
+      "content": "有的地方那个菜怎么样难吃一些",
+      "music": 0.0
+    },
+    {
+      "from": 1783.249,
+      "to": 1784.149,
+      "sid": 739,
+      "location": 2,
+      "content": "那你去哪里嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1784.149,
+      "to": 1785.82,
+      "sid": 740,
+      "location": 2,
+      "content": "都允许你打一勺的话",
+      "music": 0.0
+    },
+    {
+      "from": 1785.82,
+      "to": 1788.2,
+      "sid": 741,
+      "location": 2,
+      "content": "我肯定去那个好吃的地方打呀是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1788.2,
+      "to": 1789.37,
+      "sid": 742,
+      "location": 2,
+      "content": "就这道理",
+      "music": 0.0
+    },
+    {
+      "from": 1789.37,
+      "to": 1792.13,
+      "sid": 743,
+      "location": 2,
+      "content": "现在就是时间已经卡死了",
+      "music": 0.0
+    },
+    {
+      "from": 1792.13,
+      "to": 1794.25,
+      "sid": 744,
+      "location": 2,
+      "content": "只能是多少四分之T",
+      "music": 0.0
+    },
+    {
+      "from": 1794.25,
+      "to": 1796.98,
+      "sid": 745,
+      "location": 2,
+      "content": "而它的路程跟什么有关",
+      "music": 0.0
+    },
+    {
+      "from": 1797.34,
+      "to": 1800.899,
+      "sid": 746,
+      "location": 2,
+      "content": "时间定死路程根速度有关",
+      "music": 0.0
+    },
+    {
+      "from": 1800.899,
+      "to": 1803.599,
+      "sid": 747,
+      "location": 2,
+      "content": "而这些速度每个地方又不一样",
+      "music": 0.0
+    },
+    {
+      "from": 1803.599,
+      "to": 1807.139,
+      "sid": 748,
+      "location": 2,
+      "content": "如果我想要它跑得最慢的地方",
+      "music": 0.0
+    },
+    {
+      "from": 1807.139,
+      "to": 1815.33,
+      "sid": 749,
+      "location": 2,
+      "content": "该去哪里找速度哪里就是这个位置振幅的位置",
+      "music": 0.0
+    },
+    {
+      "from": 1815.33,
+      "to": 1817.45,
+      "sid": 750,
+      "location": 2,
+      "content": "因为他到整幅位置速度是几",
+      "music": 0.0
+    },
+    {
+      "from": 1817.45,
+      "to": 1818.57,
+      "sid": 751,
+      "location": 2,
+      "content": "这里速度是零",
+      "music": 0.0
+    },
+    {
+      "from": 1818.57,
+      "to": 1820.25,
+      "sid": 752,
+      "location": 2,
+      "content": "两头的速度怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1820.61,
+      "to": 1821.21,
+      "sid": 753,
+      "location": 2,
+      "content": "满满的",
+      "music": 0.0
+    },
+    {
+      "from": 1821.21,
+      "to": 1822.81,
+      "sid": 754,
+      "location": 2,
+      "content": "是不是在增大到哪里",
+      "music": 0.0
+    },
+    {
+      "from": 1822.81,
+      "to": 1824.1,
+      "sid": 755,
+      "location": 2,
+      "content": "速度最大",
+      "music": 0.0
+    },
+    {
+      "from": 1824.1,
+      "to": 1825.92,
+      "sid": 756,
+      "location": 2,
+      "content": "平衡位置这种O点啊",
+      "music": 0.0
+    },
+    {
+      "from": 1825.92,
+      "to": 1826.76,
+      "sid": 757,
+      "location": 2,
+      "content": "二分之T啊",
+      "music": 0.0
+    },
+    {
+      "from": 1826.76,
+      "to": 1828.18,
+      "sid": 758,
+      "location": 2,
+      "content": "T时刻懂了噻",
+      "music": 0.0
+    },
+    {
+      "from": 1828.18,
+      "to": 1832.84,
+      "sid": 759,
+      "location": 2,
+      "content": "所以第一个如果我要找它的最小的路程",
+      "music": 0.0
+    },
+    {
+      "from": 1832.84,
+      "to": 1834.36,
+      "sid": 760,
+      "location": 2,
+      "content": "跟着我们一起想了",
+      "music": 0.0
+    },
+    {
+      "from": 1834.36,
+      "to": 1836.04,
+      "sid": 761,
+      "location": 2,
+      "content": "我现在是教你思考",
+      "music": 0.0
+    },
+    {
+      "from": 1836.04,
+      "to": 1839.09,
+      "sid": 762,
+      "location": 2,
+      "content": "不是教你带来了怎么样背答案",
+      "music": 0.0
+    },
+    {
+      "from": 1839.49,
+      "to": 1846.36,
+      "sid": 763,
+      "location": 2,
+      "content": "所以第一个小点我们要找路程最小的点",
+      "music": 0.0
+    },
+    {
+      "from": 1846.36,
+      "to": 1848.98,
+      "sid": 764,
+      "location": 2,
+      "content": "根据目的来想方法",
+      "music": 0.0
+    },
+    {
+      "from": 1848.98,
+      "to": 1856.32,
+      "sid": 765,
+      "location": 2,
+      "content": "找路程最小即什么最小即V最小",
+      "music": 0.0
+    },
+    {
+      "from": 1856.64,
+      "to": 1859.58,
+      "sid": 766,
+      "location": 2,
+      "content": "但是他的V有没有一个绝对的最小点",
+      "music": 0.0
+    },
+    {
+      "from": 1859.58,
+      "to": 1862.63,
+      "sid": 767,
+      "location": 2,
+      "content": "有哪里振幅位置",
+      "music": 0.0
+    },
+    {
+      "from": 1862.63,
+      "to": 1864.37,
+      "sid": 768,
+      "location": 2,
+      "content": "四分之T速度是几零",
+      "music": 0.0
+    },
+    {
+      "from": 1864.37,
+      "to": 1867.6,
+      "sid": 769,
+      "location": 2,
+      "content": "但我能不能把四分之T都放到零这个位置",
+      "music": 0.0
+    },
+    {
+      "from": 1867.6,
+      "to": 1868.96,
+      "sid": 770,
+      "location": 2,
+      "content": "你只有多多久吗",
+      "music": 0.0
+    },
+    {
+      "from": 1868.96,
+      "to": 1871.2,
+      "sid": 771,
+      "location": 2,
+      "content": "那个零只有那么一瞬间",
+      "music": 0.0
+    },
+    {
+      "from": 1871.2,
+      "to": 1872.04,
+      "sid": 772,
+      "location": 2,
+      "content": "是不是才是零",
+      "music": 0.0
+    },
+    {
+      "from": 1872.04,
+      "to": 1874.16,
+      "sid": 773,
+      "location": 2,
+      "content": "但是我的时间是一个段",
+      "music": 0.0
+    },
+    {
+      "from": 1874.16,
+      "to": 1875.409,
+      "sid": 774,
+      "location": 2,
+      "content": "怎么办",
+      "music": 0.0
+    },
+    {
+      "from": 1875.689,
+      "to": 1879.92,
+      "sid": 775,
+      "location": 2,
+      "content": "对一共我要有1/4个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1879.92,
+      "to": 1882.52,
+      "sid": 776,
+      "location": 2,
+      "content": "然后呢这里的速度虽然说是为零的",
+      "music": 0.0
+    },
+    {
+      "from": 1882.52,
+      "to": 1884.18,
+      "sid": 777,
+      "location": 2,
+      "content": "但是呢只有最短的短短的一瞬间",
+      "music": 0.0
+    },
+    {
+      "from": 1884.18,
+      "to": 1885.24,
+      "sid": 778,
+      "location": 2,
+      "content": "怎么办",
+      "music": 0.0
+    },
+    {
+      "from": 1885.24,
+      "to": 1888.02,
+      "sid": 779,
+      "location": 2,
+      "content": "我就左边是不是可以放一些",
+      "music": 0.0
+    },
+    {
+      "from": 1888.02,
+      "to": 1890.06,
+      "sid": 780,
+      "location": 2,
+      "content": "右边是不是也可以放一些",
+      "music": 0.0
+    },
+    {
+      "from": 1890.06,
+      "to": 1892.18,
+      "sid": 781,
+      "location": 2,
+      "content": "我把我这个四分之D拆成多少",
+      "music": 0.0
+    },
+    {
+      "from": 1893.82,
+      "to": 1894.93,
+      "sid": 782,
+      "location": 2,
+      "content": "拆成多少",
+      "music": 0.0
+    },
+    {
+      "from": 1894.93,
+      "to": 1899.21,
+      "sid": 783,
+      "location": 2,
+      "content": "拆成两个八分之T均匀的放在这个最小速度",
+      "music": 0.0
+    },
+    {
+      "from": 1899.21,
+      "to": 1904.05,
+      "sid": 784,
+      "location": 2,
+      "content": "什么两左右两边就框进了一段什么",
+      "music": 0.0
+    },
+    {
+      "from": 1904.05,
+      "to": 1906.13,
+      "sid": 785,
+      "location": 2,
+      "content": "相对而言是最小的速度",
+      "music": 0.0
+    },
+    {
+      "from": 1907.29,
+      "to": 1911.13,
+      "sid": 786,
+      "location": 2,
+      "content": "懂我意思没有能理解唉",
+      "music": 0.0
+    },
+    {
+      "from": 1912.25,
+      "to": 1913.56,
+      "sid": 787,
+      "location": 2,
+      "content": "这就很像是什么",
+      "music": 0.0
+    },
+    {
+      "from": 1913.56,
+      "to": 1914.86,
+      "sid": 788,
+      "location": 2,
+      "content": "我只挑什么",
+      "music": 0.0
+    },
+    {
+      "from": 1914.86,
+      "to": 1917.36,
+      "sid": 789,
+      "location": 2,
+      "content": "我只挑五个人去怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1917.36,
+      "to": 1918.36,
+      "sid": 790,
+      "location": 2,
+      "content": "我只挑六个人嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1918.36,
+      "to": 1920.36,
+      "sid": 791,
+      "location": 2,
+      "content": "我只挑六个人去参加一个什么",
+      "music": 0.0
+    },
+    {
+      "from": 1920.36,
+      "to": 1922.0,
+      "sid": 792,
+      "location": 2,
+      "content": "最棒的夏令营是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1922.0,
+      "to": 1923.5,
+      "sid": 793,
+      "location": 2,
+      "content": "那我挑六个什么样的人呢",
+      "music": 0.0
+    },
+    {
+      "from": 1923.5,
+      "to": 1925.46,
+      "sid": 794,
+      "location": 2,
+      "content": "最棒最棒对吧",
+      "music": 0.0
+    },
+    {
+      "from": 1925.46,
+      "to": 1928.54,
+      "sid": 795,
+      "location": 2,
+      "content": "我把你们班的第一名怎么样复制六份行不行",
+      "music": 0.0
+    },
+    {
+      "from": 1928.54,
+      "to": 1929.62,
+      "sid": 796,
+      "location": 2,
+      "content": "倒不倒四",
+      "music": 0.0
+    },
+    {
+      "from": 1929.62,
+      "to": 1930.42,
+      "sid": 797,
+      "location": 2,
+      "content": "他只有一个人",
+      "music": 0.0
+    },
+    {
+      "from": 1930.42,
+      "to": 1931.02,
+      "sid": 798,
+      "location": 2,
+      "content": "你知道吧",
+      "music": 0.0
+    },
+    {
+      "from": 1931.02,
+      "to": 1931.9,
+      "sid": 799,
+      "location": 2,
+      "content": "怎么办嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1931.9,
+      "to": 1933.96,
+      "sid": 800,
+      "location": 2,
+      "content": "前六名是不就行了嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1933.96,
+      "to": 1935.23,
+      "sid": 801,
+      "location": 2,
+      "content": "对不对",
+      "music": 0.0
+    },
+    {
+      "from": 1935.23,
+      "to": 1936.15,
+      "sid": 802,
+      "location": 2,
+      "content": "懂了没",
+      "music": 0.0
+    },
+    {
+      "from": 1936.15,
+      "to": 1936.97,
+      "sid": 803,
+      "location": 2,
+      "content": "相反的对吧",
+      "music": 0.0
+    },
+    {
+      "from": 1936.97,
+      "to": 1939.85,
+      "sid": 804,
+      "location": 2,
+      "content": "我要拉出一堆人去怎么样去打架",
+      "music": 0.0
+    },
+    {
+      "from": 1939.85,
+      "to": 1941.57,
+      "sid": 805,
+      "location": 2,
+      "content": "那我就拉一堆什么嘞",
+      "music": 0.0
+    },
+    {
+      "from": 1941.57,
+      "to": 1942.61,
+      "sid": 806,
+      "location": 2,
+      "content": "我就拉一堆",
+      "music": 0.0
+    },
+    {
+      "from": 1942.61,
+      "to": 1943.37,
+      "sid": 807,
+      "location": 2,
+      "content": "是不是最能打的嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1943.37,
+      "to": 1944.93,
+      "sid": 808,
+      "location": 2,
+      "content": "但最能打的只有几个人",
+      "music": 0.0
+    },
+    {
+      "from": 1944.93,
+      "to": 1946.95,
+      "sid": 809,
+      "location": 2,
+      "content": "只有是不是那一个都能打",
+      "music": 0.0
+    },
+    {
+      "from": 1946.95,
+      "to": 1949.05,
+      "sid": 810,
+      "location": 2,
+      "content": "但相对一个那个最能打的周围",
+      "music": 0.0
+    },
+    {
+      "from": 1949.05,
+      "to": 1950.89,
+      "sid": 811,
+      "location": 2,
+      "content": "是不是还有两个二把手对吧",
+      "music": 0.0
+    },
+    {
+      "from": 1950.89,
+      "to": 1951.69,
+      "sid": 812,
+      "location": 2,
+      "content": "比二把手还难的",
+      "music": 0.0
+    },
+    {
+      "from": 1951.69,
+      "to": 1953.19,
+      "sid": 813,
+      "location": 2,
+      "content": "是不是还有个三把手是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1953.19,
+      "to": 1955.139,
+      "sid": 814,
+      "location": 2,
+      "content": "这样一来是不是就五个人了吗",
+      "music": 0.0
+    },
+    {
+      "from": 1955.139,
+      "to": 1955.979,
+      "sid": 815,
+      "location": 2,
+      "content": "等会来",
+      "music": 0.0
+    },
+    {
+      "from": 1955.979,
+      "to": 1958.459,
+      "sid": 816,
+      "location": 2,
+      "content": "虽然我不能够把那个最强的人复制六份",
+      "music": 0.0
+    },
+    {
+      "from": 1958.459,
+      "to": 1961.619,
+      "sid": 817,
+      "location": 2,
+      "content": "但是我可以怎么样按照那个强弱强弱",
+      "music": 0.0
+    },
+    {
+      "from": 1961.619,
+      "to": 1964.26,
+      "sid": 818,
+      "location": 2,
+      "content": "我去把周围的是不是都把给他弄起来",
+      "music": 0.0
+    },
+    {
+      "from": 1964.26,
+      "to": 1965.18,
+      "sid": 819,
+      "location": 2,
+      "content": "这是不是一样的吗",
+      "music": 0.0
+    },
+    {
+      "from": 1965.18,
+      "to": 1966.4,
+      "sid": 820,
+      "location": 2,
+      "content": "我要找最弱的怎么办嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1966.4,
+      "to": 1967.74,
+      "sid": 821,
+      "location": 2,
+      "content": "最弱的只有那么一个",
+      "music": 0.0
+    },
+    {
+      "from": 1967.74,
+      "to": 1970.1,
+      "sid": 822,
+      "location": 2,
+      "content": "但是呢我又要挑很多怎么办嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1970.1,
+      "to": 1972.74,
+      "sid": 823,
+      "location": 2,
+      "content": "我就沿着那个最弱的周边是不是去找",
+      "music": 0.0
+    },
+    {
+      "from": 1972.74,
+      "to": 1976.03,
+      "sid": 824,
+      "location": 2,
+      "content": "把那相对而言最多的那部分是框进来",
+      "music": 0.0
+    },
+    {
+      "from": 1976.03,
+      "to": 1977.13,
+      "sid": 825,
+      "location": 2,
+      "content": "明白了没",
+      "music": 0.0
+    },
+    {
+      "from": 1977.13,
+      "to": 1978.69,
+      "sid": 826,
+      "location": 2,
+      "content": "所以跟生活是一样的",
+      "music": 0.0
+    },
+    {
+      "from": 1978.69,
+      "to": 1979.59,
+      "sid": 827,
+      "location": 2,
+      "content": "那来了",
+      "music": 0.0
+    },
+    {
+      "from": 1979.59,
+      "to": 1981.75,
+      "sid": 828,
+      "location": 2,
+      "content": "我的时间要一共是四分之T",
+      "music": 0.0
+    },
+    {
+      "from": 1981.75,
+      "to": 1983.23,
+      "sid": 829,
+      "location": 2,
+      "content": "那我就把它分成多少",
+      "music": 0.0
+    },
+    {
+      "from": 1983.23,
+      "to": 1986.35,
+      "sid": 830,
+      "location": 2,
+      "content": "两个八分之一八分之一",
+      "music": 0.0
+    },
+    {
+      "from": 1986.35,
+      "to": 1987.97,
+      "sid": 831,
+      "location": 2,
+      "content": "记住在图上面怎么画哈",
+      "music": 0.0
+    },
+    {
+      "from": 1987.97,
+      "to": 1989.43,
+      "sid": 832,
+      "location": 2,
+      "content": "应该是多少",
+      "music": 0.0
+    },
+    {
+      "from": 1989.43,
+      "to": 1990.67,
+      "sid": 833,
+      "location": 2,
+      "content": "将将好",
+      "music": 0.0
+    },
+    {
+      "from": 1990.67,
+      "to": 1991.75,
+      "sid": 834,
+      "location": 2,
+      "content": "这里的多少",
+      "music": 0.0
+    },
+    {
+      "from": 1991.75,
+      "to": 1993.51,
+      "sid": 835,
+      "location": 2,
+      "content": "一半",
+      "music": 0.0
+    },
+    {
+      "from": 1995.6,
+      "to": 1998.52,
+      "sid": 836,
+      "location": 2,
+      "content": "来了这里是1/8个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1998.52,
+      "to": 1999.42,
+      "sid": 837,
+      "location": 2,
+      "content": "那右边该多少",
+      "music": 0.0
+    },
+    {
+      "from": 1999.42,
+      "to": 2000.909,
+      "sid": 838,
+      "location": 2,
+      "content": "是不是写1/8",
+      "music": 0.0
+    },
+    {
+      "from": 2000.909,
+      "to": 2002.589,
+      "sid": 839,
+      "location": 2,
+      "content": "再加上这个1/4啊",
+      "music": 0.0
+    },
+    {
+      "from": 2002.589,
+      "to": 2003.569,
+      "sid": 840,
+      "location": 2,
+      "content": "八分之几",
+      "music": 0.0
+    },
+    {
+      "from": 2003.569,
+      "to": 2005.549,
+      "sid": 841,
+      "location": 2,
+      "content": "八分之3T",
+      "music": 0.0
+    },
+    {
+      "from": 2005.549,
+      "to": 2008.129,
+      "sid": 842,
+      "location": 2,
+      "content": "然后这两个一定是怎么样的对称的",
+      "music": 0.0
+    },
+    {
+      "from": 2008.129,
+      "to": 2010.345,
+      "sid": 843,
+      "location": 2,
+      "content": "这里你可以再写一个",
+      "music": 0.0
+    },
+    {
+      "from": 2010.71,
+      "to": 2012.03,
+      "sid": 844,
+      "location": 2,
+      "content": "来了这个位置",
+      "music": 0.0
+    },
+    {
+      "from": 2012.03,
+      "to": 2013.75,
+      "sid": 845,
+      "location": 2,
+      "content": "那我八分之T时候",
+      "music": 0.0
+    },
+    {
+      "from": 2013.75,
+      "to": 2016.31,
+      "sid": 846,
+      "location": 2,
+      "content": "它的振动的那个位移是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2020.38,
+      "to": 2021.82,
+      "sid": 847,
+      "location": 2,
+      "content": "他说是1/2",
+      "music": 0.0
+    },
+    {
+      "from": 2021.82,
+      "to": 2025.47,
+      "sid": 848,
+      "location": 2,
+      "content": "你水瓶的是一半",
+      "music": 0.0
+    },
+    {
+      "from": 2025.47,
+      "to": 2026.51,
+      "sid": 849,
+      "location": 2,
+      "content": "数值就是一半才多",
+      "music": 0.0
+    },
+    {
+      "from": 2026.51,
+      "to": 2028.11,
+      "sid": 850,
+      "location": 2,
+      "content": "简单个事儿",
+      "music": 0.0
+    },
+    {
+      "from": 2029.22,
+      "to": 2030.54,
+      "sid": 851,
+      "location": 2,
+      "content": "你数学老师要死在那了",
+      "music": 0.0
+    },
+    {
+      "from": 2030.54,
+      "to": 2034.48,
+      "sid": 852,
+      "location": 2,
+      "content": "都会一个正弦函数多少水平的一半",
+      "music": 0.0
+    },
+    {
+      "from": 2034.48,
+      "to": 2035.28,
+      "sid": 853,
+      "location": 2,
+      "content": "数值的概一半",
+      "music": 0.0
+    },
+    {
+      "from": 2037.28,
+      "to": 2038.56,
+      "sid": 854,
+      "location": 2,
+      "content": "要吐血了哦",
+      "music": 0.0
+    },
+    {
+      "from": 2038.56,
+      "to": 2042.119,
+      "sid": 855,
+      "location": 2,
+      "content": "7/8是多少个度啊",
+      "music": 0.0
+    },
+    {
+      "from": 2042.119,
+      "to": 2043.339,
+      "sid": 856,
+      "location": 2,
+      "content": "不是45",
+      "music": 0.0
+    },
+    {
+      "from": 2043.339,
+      "to": 2045.159,
+      "sid": 857,
+      "location": 2,
+      "content": "一个周期是多少吗",
+      "music": 0.0
+    },
+    {
+      "from": 2045.159,
+      "to": 2047.359,
+      "sid": 858,
+      "location": 2,
+      "content": "是二派二派",
+      "music": 0.0
+    },
+    {
+      "from": 2047.359,
+      "to": 2049.159,
+      "sid": 859,
+      "location": 2,
+      "content": "那1/8个周期是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2049.159,
+      "to": 2051.059,
+      "sid": 860,
+      "location": 2,
+      "content": "四分之派多少度吗",
+      "music": 0.0
+    },
+    {
+      "from": 2051.059,
+      "to": 2052.839,
+      "sid": 861,
+      "location": 2,
+      "content": "45度sin",
+      "music": 0.0
+    },
+    {
+      "from": 2052.839,
+      "to": 2053.839,
+      "sid": 862,
+      "location": 2,
+      "content": "45度是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2053.839,
+      "to": 2055.439,
+      "sid": 863,
+      "location": 2,
+      "content": "二分之根号二",
+      "music": 0.0
+    },
+    {
+      "from": 2055.439,
+      "to": 2058.06,
+      "sid": 864,
+      "location": 2,
+      "content": "所以我写个二分之根二是不是就完事了",
+      "music": 0.0
+    },
+    {
+      "from": 2058.06,
+      "to": 2060.74,
+      "sid": 865,
+      "location": 2,
+      "content": "正确还在那对了嘛",
+      "music": 0.0
+    },
+    {
+      "from": 2060.74,
+      "to": 2061.9,
+      "sid": 866,
+      "location": 2,
+      "content": "你有一个A倍的嘛",
+      "music": 0.0
+    },
+    {
+      "from": 2061.9,
+      "to": 2065.34,
+      "sid": 867,
+      "location": 2,
+      "content": "所以多少A2分之根号2A",
+      "music": 0.0
+    },
+    {
+      "from": 2065.34,
+      "to": 2070.96,
+      "sid": 868,
+      "location": 2,
+      "content": "所以答案就是我取到了怎么样速度最慢的一截",
+      "music": 0.0
+    },
+    {
+      "from": 2070.96,
+      "to": 2073.88,
+      "sid": 869,
+      "location": 2,
+      "content": "就是从八分之T到哪里",
+      "music": 0.0
+    },
+    {
+      "from": 2074.28,
+      "to": 2076.68,
+      "sid": 870,
+      "location": 2,
+      "content": "到这个八分之3D是不是这一节",
+      "music": 0.0
+    },
+    {
+      "from": 2076.68,
+      "to": 2080.43,
+      "sid": 871,
+      "location": 2,
+      "content": "这一节他从一个二分之根号2A走到了几",
+      "music": 0.0
+    },
+    {
+      "from": 2080.43,
+      "to": 2082.49,
+      "sid": 872,
+      "location": 2,
+      "content": "走到了A再从A是不是走回来了",
+      "music": 0.0
+    },
+    {
+      "from": 2082.49,
+      "to": 2084.45,
+      "sid": 873,
+      "location": 2,
+      "content": "对一共路程该怎么算",
+      "music": 0.0
+    },
+    {
+      "from": 2084.45,
+      "to": 2086.37,
+      "sid": 874,
+      "location": 2,
+      "content": "二的二分之",
+      "music": 0.0
+    },
+    {
+      "from": 2086.37,
+      "to": 2090.69,
+      "sid": 875,
+      "location": 2,
+      "content": "把那个A减个二分之根号A再括起来乘以二",
+      "music": 0.0
+    },
+    {
+      "from": 2090.69,
+      "to": 2092.84,
+      "sid": 876,
+      "location": 2,
+      "content": "所以开始写",
+      "music": 0.0
+    },
+    {
+      "from": 2092.84,
+      "to": 2097.29,
+      "sid": 877,
+      "location": 2,
+      "content": "所以它的路程L就该等于什么二倍",
+      "music": 0.0
+    },
+    {
+      "from": 2097.93,
+      "to": 2103.73,
+      "sid": 878,
+      "location": 2,
+      "content": "叫做A减二分之根号2A我们写一下",
+      "music": 0.0
+    },
+    {
+      "from": 2103.73,
+      "to": 2104.89,
+      "sid": 879,
+      "location": 2,
+      "content": "那就是答案是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2104.89,
+      "to": 2107.34,
+      "sid": 880,
+      "location": 2,
+      "content": "二减根号二",
+      "music": 0.0
+    },
+    {
+      "from": 2107.34,
+      "to": 2112.9,
+      "sid": 881,
+      "location": 2,
+      "content": "括起来乘以什么A这个位移就是最小位移",
+      "music": 0.0
+    },
+    {
+      "from": 2114.34,
+      "to": 2115.34,
+      "sid": 882,
+      "location": 2,
+      "content": "懂了嘞",
+      "music": 0.0
+    },
+    {
+      "from": 2115.34,
+      "to": 2117.38,
+      "sid": 883,
+      "location": 2,
+      "content": "当然我既可以是前面这一节",
+      "music": 0.0
+    },
+    {
+      "from": 2117.38,
+      "to": 2118.53,
+      "sid": 884,
+      "location": 2,
+      "content": "也可以哪一节",
+      "music": 0.0
+    },
+    {
+      "from": 2118.53,
+      "to": 2121.13,
+      "sid": 885,
+      "location": 2,
+      "content": "最下面是不是也还有个取一截一样的嘛",
+      "music": 0.0
+    },
+    {
+      "from": 2121.13,
+      "to": 2121.99,
+      "sid": 886,
+      "location": 2,
+      "content": "对称的嘛是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2121.99,
+      "to": 2123.37,
+      "sid": 887,
+      "location": 2,
+      "content": "但后面我就不写了是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2123.37,
+      "to": 2126.79,
+      "sid": 888,
+      "location": 2,
+      "content": "就是在这个帽子这个地方取这一解",
+      "music": 0.0
+    },
+    {
+      "from": 2127.07,
+      "to": 2128.47,
+      "sid": 889,
+      "location": 2,
+      "content": "懂我意思了",
+      "music": 0.0
+    },
+    {
+      "from": 2128.47,
+      "to": 2131.43,
+      "sid": 890,
+      "location": 2,
+      "content": "你还还可以有一个什么比较形象的比喻是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2131.43,
+      "to": 2132.51,
+      "sid": 891,
+      "location": 2,
+      "content": "就是爬山一样",
+      "music": 0.0
+    },
+    {
+      "from": 2132.51,
+      "to": 2133.99,
+      "sid": 892,
+      "location": 2,
+      "content": "这不像一座山吗",
+      "music": 0.0
+    },
+    {
+      "from": 2133.99,
+      "to": 2135.27,
+      "sid": 893,
+      "location": 2,
+      "content": "你越往山顶爬",
+      "music": 0.0
+    },
+    {
+      "from": 2135.27,
+      "to": 2136.35,
+      "sid": 894,
+      "location": 2,
+      "content": "你是不是就越累",
+      "music": 0.0
+    },
+    {
+      "from": 2136.35,
+      "to": 2138.71,
+      "sid": 895,
+      "location": 2,
+      "content": "速度是不是就越慢对吧",
+      "music": 0.0
+    },
+    {
+      "from": 2138.71,
+      "to": 2140.49,
+      "sid": 896,
+      "location": 2,
+      "content": "我们都找一段时间的话",
+      "music": 0.0
+    },
+    {
+      "from": 2140.49,
+      "to": 2143.47,
+      "sid": 897,
+      "location": 2,
+      "content": "你最开始那段时间肯定跑得最快吗",
+      "music": 0.0
+    },
+    {
+      "from": 2143.47,
+      "to": 2144.69,
+      "sid": 898,
+      "location": 2,
+      "content": "是不是跑得最远",
+      "music": 0.0
+    },
+    {
+      "from": 2144.69,
+      "to": 2147.15,
+      "sid": 899,
+      "location": 2,
+      "content": "而你到山顶之前是不是跑得最慢",
+      "music": 0.0
+    },
+    {
+      "from": 2147.15,
+      "to": 2148.45,
+      "sid": 900,
+      "location": 2,
+      "content": "懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 2148.45,
+      "to": 2149.95,
+      "sid": 901,
+      "location": 2,
+      "content": "就跟跑步是一样的呗",
+      "music": 0.0
+    },
+    {
+      "from": 2149.95,
+      "to": 2151.19,
+      "sid": 902,
+      "location": 2,
+      "content": "不同的时间段",
+      "music": 0.0
+    },
+    {
+      "from": 2151.19,
+      "to": 2154.38,
+      "sid": 903,
+      "location": 2,
+      "content": "你相同的时间那个平均速度一不一样不一样",
+      "music": 0.0
+    },
+    {
+      "from": 2154.38,
+      "to": 2156.38,
+      "sid": 904,
+      "location": 2,
+      "content": "肯定是越到后面跑的怎么样越累",
+      "music": 0.0
+    },
+    {
+      "from": 2156.38,
+      "to": 2157.86,
+      "sid": 905,
+      "location": 2,
+      "content": "那肯定平均速度越慢",
+      "music": 0.0
+    },
+    {
+      "from": 2157.86,
+      "to": 2159.52,
+      "sid": 906,
+      "location": 2,
+      "content": "越开始能量怎么样越强",
+      "music": 0.0
+    },
+    {
+      "from": 2159.52,
+      "to": 2160.67,
+      "sid": 907,
+      "location": 2,
+      "content": "平均速度越快",
+      "music": 0.0
+    },
+    {
+      "from": 2160.67,
+      "to": 2162.95,
+      "sid": 908,
+      "location": 2,
+      "content": "就跟你们去那个环湖健步走是一样的",
+      "music": 0.0
+    },
+    {
+      "from": 2162.95,
+      "to": 2164.67,
+      "sid": 909,
+      "location": 2,
+      "content": "你上午一个小时能走多久",
+      "music": 0.0
+    },
+    {
+      "from": 2164.67,
+      "to": 2166.59,
+      "sid": 910,
+      "location": 2,
+      "content": "跟下午一个小时走多久是不一样的",
+      "music": 0.0
+    },
+    {
+      "from": 2166.59,
+      "to": 2167.83,
+      "sid": 911,
+      "location": 2,
+      "content": "上午一般也走的比较快",
+      "music": 0.0
+    },
+    {
+      "from": 2167.83,
+      "to": 2168.51,
+      "sid": 912,
+      "location": 2,
+      "content": "比较兴奋一点",
+      "music": 0.0
+    },
+    {
+      "from": 2168.51,
+      "to": 2169.15,
+      "sid": 913,
+      "location": 2,
+      "content": "大家是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2169.15,
+      "to": 2171.56,
+      "sid": 914,
+      "location": 2,
+      "content": "中午吃完饭之后就怎么样就不想走了是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2171.56,
+      "to": 2173.3,
+      "sid": 915,
+      "location": 2,
+      "content": "就在那磨磨蹭蹭磨磨蹭蹭的对吧",
+      "music": 0.0
+    },
+    {
+      "from": 2173.3,
+      "to": 2176.47,
+      "sid": 916,
+      "location": 2,
+      "content": "就在这OK能理解他好",
+      "music": 0.0
+    },
+    {
+      "from": 2176.47,
+      "to": 2177.35,
+      "sid": 917,
+      "location": 2,
+      "content": "就这一对",
+      "music": 0.0
+    },
+    {
+      "from": 2177.35,
+      "to": 2179.91,
+      "sid": 918,
+      "location": 2,
+      "content": "那这一对我们已经找到什么了",
+      "music": 0.0
+    },
+    {
+      "from": 2179.91,
+      "to": 2181.49,
+      "sid": 919,
+      "location": 2,
+      "content": "路程是不是最小的",
+      "music": 0.0
+    },
+    {
+      "from": 2181.49,
+      "to": 2182.33,
+      "sid": 920,
+      "location": 2,
+      "content": "那来了吗",
+      "music": 0.0
+    },
+    {
+      "from": 2182.33,
+      "to": 2185.23,
+      "sid": 921,
+      "location": 2,
+      "content": "找一个什么有没有路程最大的",
+      "music": 0.0
+    },
+    {
+      "from": 2185.23,
+      "to": 2186.45,
+      "sid": 922,
+      "location": 2,
+      "content": "有了",
+      "music": 0.0
+    },
+    {
+      "from": 2186.45,
+      "to": 2188.43,
+      "sid": 923,
+      "location": 2,
+      "content": "那怎么操操作",
+      "music": 0.0
+    },
+    {
+      "from": 2191.12,
+      "to": 2193.52,
+      "sid": 924,
+      "location": 2,
+      "content": "找路程最大",
+      "music": 0.0
+    },
+    {
+      "from": 2193.52,
+      "to": 2195.64,
+      "sid": 925,
+      "location": 2,
+      "content": "有的同学又问了哎",
+      "music": 0.0
+    },
+    {
+      "from": 2195.64,
+      "to": 2196.84,
+      "sid": 926,
+      "location": 2,
+      "content": "那老师就是这样的呀",
+      "music": 0.0
+    },
+    {
+      "from": 2196.84,
+      "to": 2198.84,
+      "sid": 927,
+      "location": 2,
+      "content": "就是从O点怎么样倒的",
+      "music": 0.0
+    },
+    {
+      "from": 2198.84,
+      "to": 2200.76,
+      "sid": 928,
+      "location": 2,
+      "content": "这个A的这个东西14多长",
+      "music": 0.0
+    },
+    {
+      "from": 2200.76,
+      "to": 2201.34,
+      "sid": 929,
+      "location": 2,
+      "content": "你看对吧",
+      "music": 0.0
+    },
+    {
+      "from": 2201.34,
+      "to": 2202.75,
+      "sid": 930,
+      "location": 2,
+      "content": "A的嘛",
+      "music": 0.0
+    },
+    {
+      "from": 2203.07,
+      "to": 2203.51,
+      "sid": 931,
+      "location": 2,
+      "content": "Right",
+      "music": 0.0
+    },
+    {
+      "from": 2205.59,
+      "to": 2206.83,
+      "sid": 932,
+      "location": 2,
+      "content": "真的吗",
+      "music": 0.0
+    },
+    {
+      "from": 2207.17,
+      "to": 2208.19,
+      "sid": 933,
+      "location": 2,
+      "content": "你想啊",
+      "music": 0.0
+    },
+    {
+      "from": 2208.19,
+      "to": 2210.01,
+      "sid": 934,
+      "location": 2,
+      "content": "真的是从O点到这个四分之T",
+      "music": 0.0
+    },
+    {
+      "from": 2210.01,
+      "to": 2212.77,
+      "sid": 935,
+      "location": 2,
+      "content": "这里就是最大的吗",
+      "music": 0.0
+    },
+    {
+      "from": 2213.1,
+      "to": 2213.94,
+      "sid": 936,
+      "location": 2,
+      "content": "一样的逻辑",
+      "music": 0.0
+    },
+    {
+      "from": 2213.94,
+      "to": 2217.04,
+      "sid": 937,
+      "location": 2,
+      "content": "我们来我要找路程最大就是找什么",
+      "music": 0.0
+    },
+    {
+      "from": 2217.04,
+      "to": 2217.54,
+      "sid": 938,
+      "location": 2,
+      "content": "找",
+      "music": 0.0
+    },
+    {
+      "from": 2219.66,
+      "to": 2221.0,
+      "sid": 939,
+      "location": 2,
+      "content": "V最怎么样的",
+      "music": 0.0
+    },
+    {
+      "from": 2221.0,
+      "to": 2224.29,
+      "sid": 940,
+      "location": 2,
+      "content": "最大的来了",
+      "music": 0.0
+    },
+    {
+      "from": 2224.29,
+      "to": 2225.43,
+      "sid": 941,
+      "location": 2,
+      "content": "我的O点",
+      "music": 0.0
+    },
+    {
+      "from": 2225.43,
+      "to": 2226.31,
+      "sid": 942,
+      "location": 2,
+      "content": "这里速度是大的",
+      "music": 0.0
+    },
+    {
+      "from": 2226.31,
+      "to": 2226.91,
+      "sid": 943,
+      "location": 2,
+      "content": "我知道",
+      "music": 0.0
+    },
+    {
+      "from": 2226.91,
+      "to": 2229.26,
+      "sid": 944,
+      "location": 2,
+      "content": "但是你这边的速度是几",
+      "music": 0.0
+    },
+    {
+      "from": 2229.58,
+      "to": 2231.04,
+      "sid": 945,
+      "location": 2,
+      "content": "你这个7/4是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2231.04,
+      "to": 2232.51,
+      "sid": 946,
+      "location": 2,
+      "content": "是零的吗",
+      "music": 0.0
+    },
+    {
+      "from": 2232.51,
+      "to": 2234.35,
+      "sid": 947,
+      "location": 2,
+      "content": "那这个零我不想要啊是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2234.35,
+      "to": 2236.15,
+      "sid": 948,
+      "location": 2,
+      "content": "你这个这段很慢的吗",
+      "music": 0.0
+    },
+    {
+      "from": 2238.99,
+      "to": 2241.1,
+      "sid": 949,
+      "location": 2,
+      "content": "我在右边画是不行了",
+      "music": 0.0
+    },
+    {
+      "from": 2241.1,
+      "to": 2243.48,
+      "sid": 950,
+      "location": 2,
+      "content": "我左边是不是还可以补一截",
+      "music": 0.0
+    },
+    {
+      "from": 2243.48,
+      "to": 2244.66,
+      "sid": 951,
+      "location": 2,
+      "content": "但我不想在左边补",
+      "music": 0.0
+    },
+    {
+      "from": 2244.66,
+      "to": 2245.37,
+      "sid": 952,
+      "location": 2,
+      "content": "我怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2245.37,
+      "to": 2246.91,
+      "sid": 953,
+      "location": 2,
+      "content": "我在右边去补",
+      "music": 0.0
+    },
+    {
+      "from": 2246.91,
+      "to": 2251.41,
+      "sid": 954,
+      "location": 2,
+      "content": "你看到了这一节是不是四分之T我八分之T吗",
+      "music": 0.0
+    },
+    {
+      "from": 2251.41,
+      "to": 2253.52,
+      "sid": 955,
+      "location": 2,
+      "content": "我在这一节往里边",
+      "music": 0.0
+    },
+    {
+      "from": 2253.52,
+      "to": 2255.96,
+      "sid": 956,
+      "location": 2,
+      "content": "我再在这一节往右边",
+      "music": 0.0
+    },
+    {
+      "from": 2255.96,
+      "to": 2259.32,
+      "sid": 957,
+      "location": 2,
+      "content": "我再给他怎么样补充一个",
+      "music": 0.0
+    },
+    {
+      "from": 2259.32,
+      "to": 2262.18,
+      "sid": 958,
+      "location": 2,
+      "content": "这里该是八分之几个T",
+      "music": 0.0
+    },
+    {
+      "from": 2263.26,
+      "to": 2266.78,
+      "sid": 959,
+      "location": 2,
+      "content": "八分之5T这玩意是58个T",
+      "music": 0.0
+    },
+    {
+      "from": 2266.78,
+      "to": 2269.3,
+      "sid": 960,
+      "location": 2,
+      "content": "然后我做一个什么虚线",
+      "music": 0.0
+    },
+    {
+      "from": 2270.529,
+      "to": 2271.649,
+      "sid": 961,
+      "location": 2,
+      "content": "注意看这里",
+      "music": 0.0
+    },
+    {
+      "from": 2271.649,
+      "to": 2275.329,
+      "sid": 962,
+      "location": 2,
+      "content": "那么对应过来它的负向位置应该是多大",
+      "music": 0.0
+    },
+    {
+      "from": 2276.4,
+      "to": 2279.48,
+      "sid": 963,
+      "location": 2,
+      "content": "还是一个正弦的吧",
+      "music": 0.0
+    },
+    {
+      "from": 2279.48,
+      "to": 2280.82,
+      "sid": 964,
+      "location": 2,
+      "content": "该是负的多少",
+      "music": 0.0
+    },
+    {
+      "from": 2280.82,
+      "to": 2285.52,
+      "sid": 965,
+      "location": 2,
+      "content": "二分之根号2A你发现没有",
+      "music": 0.0
+    },
+    {
+      "from": 2285.52,
+      "to": 2287.3,
+      "sid": 966,
+      "location": 2,
+      "content": "我似乎找到一个好地方哦",
+      "music": 0.0
+    },
+    {
+      "from": 2288.34,
+      "to": 2292.5,
+      "sid": 967,
+      "location": 2,
+      "content": "从这个八分之3T这一节往哪个地方走",
+      "music": 0.0
+    },
+    {
+      "from": 2292.5,
+      "to": 2295.36,
+      "sid": 968,
+      "location": 2,
+      "content": "往平衡位置是不是走速度是不是越来越快",
+      "music": 0.0
+    },
+    {
+      "from": 2295.36,
+      "to": 2297.88,
+      "sid": 969,
+      "location": 2,
+      "content": "后面这一节是不是速度越来越慢",
+      "music": 0.0
+    },
+    {
+      "from": 2297.88,
+      "to": 2301.529,
+      "sid": 970,
+      "location": 2,
+      "content": "但是这一节的话它就没包含什么了",
+      "music": 0.0
+    },
+    {
+      "from": 2301.529,
+      "to": 2302.949,
+      "sid": 971,
+      "location": 2,
+      "content": "没包含零了呀",
+      "music": 0.0
+    },
+    {
+      "from": 2302.949,
+      "to": 2304.369,
+      "sid": 972,
+      "location": 2,
+      "content": "肯定这一节的速度",
+      "music": 0.0
+    },
+    {
+      "from": 2304.369,
+      "to": 2305.969,
+      "sid": 973,
+      "location": 2,
+      "content": "肯定比你最开始这个0~4分之T",
+      "music": 0.0
+    },
+    {
+      "from": 2305.969,
+      "to": 2307.51,
+      "sid": 974,
+      "location": 2,
+      "content": "要怎么样要更快",
+      "music": 0.0
+    },
+    {
+      "from": 2307.51,
+      "to": 2310.03,
+      "sid": 975,
+      "location": 2,
+      "content": "我是在最大速度两边是不是去找的",
+      "music": 0.0
+    },
+    {
+      "from": 2310.03,
+      "to": 2311.24,
+      "sid": 976,
+      "location": 2,
+      "content": "是懂了吧",
+      "music": 0.0
+    },
+    {
+      "from": 2311.24,
+      "to": 2313.72,
+      "sid": 977,
+      "location": 2,
+      "content": "虽然我不能一直保持这个中间的最大速度",
+      "music": 0.0
+    },
+    {
+      "from": 2313.72,
+      "to": 2314.56,
+      "sid": 978,
+      "location": 2,
+      "content": "但是我怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2314.56,
+      "to": 2316.04,
+      "sid": 979,
+      "location": 2,
+      "content": "我两头的速度是不是相对而言",
+      "music": 0.0
+    },
+    {
+      "from": 2316.04,
+      "to": 2317.57,
+      "sid": 980,
+      "location": 2,
+      "content": "也比其他的位置要快",
+      "music": 0.0
+    },
+    {
+      "from": 2317.57,
+      "to": 2318.73,
+      "sid": 981,
+      "location": 2,
+      "content": "能理解人",
+      "music": 0.0
+    },
+    {
+      "from": 2318.73,
+      "to": 2323.91,
+      "sid": 982,
+      "location": 2,
+      "content": "那请问这一节八分之3T到八分之5T是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2324.11,
+      "to": 2326.35,
+      "sid": 983,
+      "location": 2,
+      "content": "看我从正的二分之根号二",
+      "music": 0.0
+    },
+    {
+      "from": 2326.35,
+      "to": 2328.63,
+      "sid": 984,
+      "location": 2,
+      "content": "到了负的二分之根号二",
+      "music": 0.0
+    },
+    {
+      "from": 2328.63,
+      "to": 2331.09,
+      "sid": 985,
+      "location": 2,
+      "content": "答案就是根号2A",
+      "music": 0.0
+    },
+    {
+      "from": 2331.09,
+      "to": 2339.07,
+      "sid": 986,
+      "location": 2,
+      "content": "所以这个L就等于21个二分之根号2A",
+      "music": 0.06302520876000993
+    },
+    {
+      "from": 2339.07,
+      "to": 2340.31,
+      "sid": 987,
+      "location": 2,
+      "content": "答案就是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2340.31,
+      "to": 2344.99,
+      "sid": 988,
+      "location": 2,
+      "content": "根号2A然后我们再把它写出来",
+      "music": 0.0
+    },
+    {
+      "from": 2344.99,
+      "to": 2349.47,
+      "sid": 989,
+      "location": 2,
+      "content": "上面那个是八分之T到什么八分之3T",
+      "music": 0.0
+    },
+    {
+      "from": 2349.47,
+      "to": 2354.27,
+      "sid": 990,
+      "location": 2,
+      "content": "八分之T到八分之3T",
+      "music": 0.0
+    },
+    {
+      "from": 2354.27,
+      "to": 2360.88,
+      "sid": 991,
+      "location": 2,
+      "content": "下面这个应该是八分之3T到八分之5T",
+      "music": 0.0
+    },
+    {
+      "from": 2360.88,
+      "to": 2364.819,
+      "sid": 992,
+      "location": 2,
+      "content": "这样取得了两个比较好的位置",
+      "music": 0.0
+    },
+    {
+      "from": 2365.899,
+      "to": 2367.0,
+      "sid": 993,
+      "location": 2,
+      "content": "懂我意思",
+      "music": 0.0
+    },
+    {
+      "from": 2367.0,
+      "to": 2368.86,
+      "sid": 994,
+      "location": 2,
+      "content": "所以这样的话你会发现",
+      "music": 0.0
+    },
+    {
+      "from": 2368.86,
+      "to": 2373.37,
+      "sid": 995,
+      "location": 2,
+      "content": "根据你的目的来找我们需要的一些条件",
+      "music": 0.0
+    },
+    {
+      "from": 2373.37,
+      "to": 2375.51,
+      "sid": 996,
+      "location": 2,
+      "content": "要聪明一点对吧",
+      "music": 0.0
+    },
+    {
+      "from": 2375.51,
+      "to": 2376.79,
+      "sid": 997,
+      "location": 2,
+      "content": "就跟很多人一样",
+      "music": 0.0
+    },
+    {
+      "from": 2376.79,
+      "to": 2378.33,
+      "sid": 998,
+      "location": 2,
+      "content": "犯错挨打就立正就行了",
+      "music": 0.0
+    },
+    {
+      "from": 2378.33,
+      "to": 2380.1,
+      "sid": 999,
+      "location": 2,
+      "content": "不要在那里怎么样解释",
+      "music": 0.0
+    },
+    {
+      "from": 2380.1,
+      "to": 2381.34,
+      "sid": 1000,
+      "location": 2,
+      "content": "记住记住一点",
+      "music": 0.0
+    },
+    {
+      "from": 2381.34,
+      "to": 2382.62,
+      "sid": 1001,
+      "location": 2,
+      "content": "无论是面对你的领导",
+      "music": 0.0
+    },
+    {
+      "from": 2382.62,
+      "to": 2383.34,
+      "sid": 1002,
+      "location": 2,
+      "content": "还是面对什么",
+      "music": 0.0
+    },
+    {
+      "from": 2383.34,
+      "to": 2384.42,
+      "sid": 1003,
+      "location": 2,
+      "content": "面对你的什么老师",
+      "music": 0.0
+    },
+    {
+      "from": 2384.42,
+      "to": 2385.75,
+      "sid": 1004,
+      "location": 2,
+      "content": "或者面对你的同学们",
+      "music": 0.0
+    },
+    {
+      "from": 2385.75,
+      "to": 2387.07,
+      "sid": 1005,
+      "location": 2,
+      "content": "当一个人再怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2387.07,
+      "to": 2387.99,
+      "sid": 1006,
+      "location": 2,
+      "content": "他在指责你的时候",
+      "music": 0.0
+    },
+    {
+      "from": 2387.99,
+      "to": 2390.51,
+      "sid": 1007,
+      "location": 2,
+      "content": "而且你跟他的地位又怎么样不对等的时候",
+      "music": 0.0
+    },
+    {
+      "from": 2390.51,
+      "to": 2391.85,
+      "sid": 1008,
+      "location": 2,
+      "content": "千万不要去解释",
+      "music": 0.0
+    },
+    {
+      "from": 2391.85,
+      "to": 2393.29,
+      "sid": 1009,
+      "location": 2,
+      "content": "你只要解释一句话",
+      "music": 0.0
+    },
+    {
+      "from": 2393.29,
+      "to": 2394.21,
+      "sid": 1010,
+      "location": 2,
+      "content": "那就是在对抗",
+      "music": 0.0
+    },
+    {
+      "from": 2395.29,
+      "to": 2397.41,
+      "sid": 1011,
+      "location": 2,
+      "content": "包括老师也是老师说怎么没交作业",
+      "music": 0.0
+    },
+    {
+      "from": 2397.41,
+      "to": 2398.59,
+      "sid": 1012,
+      "location": 2,
+      "content": "你突然跟他说",
+      "music": 0.0
+    },
+    {
+      "from": 2398.59,
+      "to": 2400.07,
+      "sid": 1013,
+      "location": 2,
+      "content": "老师其实我骄傲的是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2400.07,
+      "to": 2400.65,
+      "sid": 1014,
+      "location": 2,
+      "content": "一看",
+      "music": 0.0
+    },
+    {
+      "from": 2400.65,
+      "to": 2401.71,
+      "sid": 1015,
+      "location": 2,
+      "content": "然后他又会说",
+      "music": 0.0
+    },
+    {
+      "from": 2401.71,
+      "to": 2402.63,
+      "sid": 1016,
+      "location": 2,
+      "content": "其实你真的骄傲的",
+      "music": 0.0
+    },
+    {
+      "from": 2402.63,
+      "to": 2404.51,
+      "sid": 1017,
+      "location": 2,
+      "content": "但他他就会马上说什么",
+      "music": 0.0
+    },
+    {
+      "from": 2404.51,
+      "to": 2406.35,
+      "sid": 1018,
+      "location": 2,
+      "content": "一看写的作文这么垃圾对吧",
+      "music": 0.0
+    },
+    {
+      "from": 2406.35,
+      "to": 2407.945,
+      "sid": 1019,
+      "location": 2,
+      "content": "教练有什么用吗",
+      "music": 0.0
+    },
+    {
+      "from": 2411.16,
+      "to": 2412.54,
+      "sid": 1020,
+      "location": 2,
+      "content": "你就只能说怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2412.54,
+      "to": 2413.6,
+      "sid": 1021,
+      "location": 2,
+      "content": "没没关系",
+      "music": 0.0
+    },
+    {
+      "from": 2413.6,
+      "to": 2414.4,
+      "sid": 1022,
+      "location": 2,
+      "content": "你骂我吧是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2414.4,
+      "to": 2415.36,
+      "sid": 1023,
+      "location": 2,
+      "content": "你只是想骂我而已",
+      "music": 0.0
+    },
+    {
+      "from": 2415.36,
+      "to": 2417.31,
+      "sid": 1024,
+      "location": 2,
+      "content": "都是你干嘛去解释呢",
+      "music": 0.0
+    },
+    {
+      "from": 2417.31,
+      "to": 2419.13,
+      "sid": 1025,
+      "location": 2,
+      "content": "你越解释越描越黑",
+      "music": 0.0
+    },
+    {
+      "from": 2419.13,
+      "to": 2420.71,
+      "sid": 1026,
+      "location": 2,
+      "content": "你不如直接就是的",
+      "music": 0.0
+    },
+    {
+      "from": 2420.71,
+      "to": 2421.37,
+      "sid": 1027,
+      "location": 2,
+      "content": "我是垃圾",
+      "music": 0.0
+    },
+    {
+      "from": 2421.37,
+      "to": 2422.62,
+      "sid": 1028,
+      "location": 2,
+      "content": "对不起",
+      "music": 0.0
+    },
+    {
+      "from": 2422.62,
+      "to": 2424.54,
+      "sid": 1029,
+      "location": 2,
+      "content": "然后之后你再去跟老师解释",
+      "music": 0.0
+    },
+    {
+      "from": 2424.54,
+      "to": 2425.2,
+      "sid": 1030,
+      "location": 2,
+      "content": "懂了呢",
+      "music": 0.0
+    },
+    {
+      "from": 2425.2,
+      "to": 2426.24,
+      "sid": 1031,
+      "location": 2,
+      "content": "因为老师也是人",
+      "music": 0.0
+    },
+    {
+      "from": 2426.24,
+      "to": 2427.23,
+      "sid": 1032,
+      "location": 2,
+      "content": "他也会犯错",
+      "music": 0.0
+    },
+    {
+      "from": 2427.23,
+      "to": 2428.89,
+      "sid": 1033,
+      "location": 2,
+      "content": "你非要在那怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2428.89,
+      "to": 2430.51,
+      "sid": 1034,
+      "location": 2,
+      "content": "就比如上课的时候嘛是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2430.51,
+      "to": 2431.55,
+      "sid": 1035,
+      "location": 2,
+      "content": "我那批评那玩意",
+      "music": 0.0
+    },
+    {
+      "from": 2431.55,
+      "to": 2431.87,
+      "sid": 1036,
+      "location": 2,
+      "content": "你对吧",
+      "music": 0.0
+    },
+    {
+      "from": 2431.87,
+      "to": 2433.09,
+      "sid": 1037,
+      "location": 2,
+      "content": "你非要跟我杠在那里是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2433.09,
+      "to": 2434.47,
+      "sid": 1038,
+      "location": 2,
+      "content": "所以我一般上课从来不批评人",
+      "music": 0.0
+    },
+    {
+      "from": 2434.47,
+      "to": 2435.529,
+      "sid": 1039,
+      "location": 2,
+      "content": "我只恶心人",
+      "music": 0.0
+    },
+    {
+      "from": 2435.529,
+      "to": 2436.769,
+      "sid": 1040,
+      "location": 2,
+      "content": "嘿嘿因为我恶心",
+      "music": 0.0
+    },
+    {
+      "from": 2436.769,
+      "to": 2437.729,
+      "sid": 1041,
+      "location": 2,
+      "content": "你没办法恶心回来",
+      "music": 0.0
+    },
+    {
+      "from": 2437.729,
+      "to": 2440.009,
+      "sid": 1042,
+      "location": 2,
+      "content": "因为我阴阳怪气的本事还是比你们强的多了",
+      "music": 0.0
+    },
+    {
+      "from": 2440.009,
+      "to": 2440.589,
+      "sid": 1043,
+      "location": 2,
+      "content": "哎呀",
+      "music": 0.0
+    },
+    {
+      "from": 2440.589,
+      "to": 2444.755,
+      "sid": 1044,
+      "location": 2,
+      "content": "我一般从来不会就这样很主动的去恶心你好了",
+      "music": 0.0
+    },
+    {
+      "from": 2445.33,
+      "to": 2446.57,
+      "sid": 1045,
+      "location": 2,
+      "content": "本来还想跟你聊两句的",
+      "music": 0.0
+    },
+    {
+      "from": 2446.57,
+      "to": 2447.65,
+      "sid": 1046,
+      "location": 2,
+      "content": "快点把这个讲完了",
+      "music": 0.0
+    },
+    {
+      "from": 2447.65,
+      "to": 2449.81,
+      "sid": 1047,
+      "location": 2,
+      "content": "这话是不是有最大的再来",
+      "music": 0.0
+    },
+    {
+      "from": 2449.81,
+      "to": 2452.59,
+      "sid": 1048,
+      "location": 2,
+      "content": "还有一个我们最后一个第三个",
+      "music": 0.0
+    },
+    {
+      "from": 2452.59,
+      "to": 2453.99,
+      "sid": 1049,
+      "location": 2,
+      "content": "还有一个怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2453.99,
+      "to": 2455.37,
+      "sid": 1050,
+      "location": 2,
+      "content": "最开始那个嘛是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2455.37,
+      "to": 2456.75,
+      "sid": 1051,
+      "location": 2,
+      "content": "从O点到哪里",
+      "music": 0.0
+    },
+    {
+      "from": 2456.75,
+      "to": 2459.34,
+      "sid": 1052,
+      "location": 2,
+      "content": "0~4分之T是最简单的吧",
+      "music": 0.0
+    },
+    {
+      "from": 2459.66,
+      "to": 2460.9,
+      "sid": 1053,
+      "location": 2,
+      "content": "找路程怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2460.9,
+      "to": 2461.66,
+      "sid": 1054,
+      "location": 2,
+      "content": "最特殊的",
+      "music": 0.0
+    },
+    {
+      "from": 2461.66,
+      "to": 2462.74,
+      "sid": 1055,
+      "location": 2,
+      "content": "这叫",
+      "music": 0.0
+    },
+    {
+      "from": 2464.06,
+      "to": 2467.26,
+      "sid": 1056,
+      "location": 2,
+      "content": "找路程最特殊的",
+      "music": 0.0
+    },
+    {
+      "from": 2469.14,
+      "to": 2473.649,
+      "sid": 1057,
+      "location": 2,
+      "content": "找路程最特殊的集嗯",
+      "music": 0.0
+    },
+    {
+      "from": 2473.649,
+      "to": 2478.009,
+      "sid": 1058,
+      "location": 2,
+      "content": "0~4分之T他这个时候是多少呢",
+      "music": 0.0
+    },
+    {
+      "from": 2478.009,
+      "to": 2480.799,
+      "sid": 1059,
+      "location": 2,
+      "content": "他这个位路程L就等于谁",
+      "music": 0.0
+    },
+    {
+      "from": 2480.799,
+      "to": 2484.439,
+      "sid": 1060,
+      "location": 2,
+      "content": "就等于AOK因为最简单的嘛是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2484.439,
+      "to": 2485.659,
+      "sid": 1061,
+      "location": 2,
+      "content": "从这个平衡位置走",
+      "music": 0.0
+    },
+    {
+      "from": 2485.659,
+      "to": 2487.77,
+      "sid": 1062,
+      "location": 2,
+      "content": "或者你从最大的位置走是不是也行",
+      "music": 0.0
+    },
+    {
+      "from": 2487.77,
+      "to": 2490.15,
+      "sid": 1063,
+      "location": 2,
+      "content": "这个时候我们有几个答案了",
+      "music": 0.0
+    },
+    {
+      "from": 2490.15,
+      "to": 2492.15,
+      "sid": 1064,
+      "location": 2,
+      "content": "three three是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2492.15,
+      "to": 2493.65,
+      "sid": 1065,
+      "location": 2,
+      "content": "This is one",
+      "music": 0.0
+    },
+    {
+      "from": 2493.65,
+      "to": 2494.93,
+      "sid": 1066,
+      "location": 2,
+      "content": "This is two",
+      "music": 0.0
+    },
+    {
+      "from": 2494.93,
+      "to": 2496.15,
+      "sid": 1067,
+      "location": 2,
+      "content": "This is three",
+      "music": 0.0
+    },
+    {
+      "from": 2497.35,
+      "to": 2500.55,
+      "sid": 1068,
+      "location": 2,
+      "content": "所以你会发现它的路程可以怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2502.91,
+      "to": 2505.97,
+      "sid": 1069,
+      "location": 2,
+      "content": "这个是等于A这个比A怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2505.97,
+      "to": 2507.79,
+      "sid": 1070,
+      "location": 2,
+      "content": "比A大二减根号减去多少",
+      "music": 0.0
+    },
+    {
+      "from": 2507.79,
+      "to": 2508.67,
+      "sid": 1071,
+      "location": 2,
+      "content": "0.6嘛",
+      "music": 0.0
+    },
+    {
+      "from": 2508.67,
+      "to": 2511.79,
+      "sid": 1072,
+      "location": 2,
+      "content": "根号11.4到四的是不是比A小",
+      "music": 0.0
+    },
+    {
+      "from": 2511.79,
+      "to": 2514.53,
+      "sid": 1073,
+      "location": 2,
+      "content": "所以在1/4周期内",
+      "music": 0.0
+    },
+    {
+      "from": 2514.53,
+      "to": 2516.17,
+      "sid": 1074,
+      "location": 2,
+      "content": "它的路程可以大于A",
+      "music": 0.0
+    },
+    {
+      "from": 2516.17,
+      "to": 2516.89,
+      "sid": 1075,
+      "location": 2,
+      "content": "可以小于A",
+      "music": 0.0
+    },
+    {
+      "from": 2516.89,
+      "to": 2518.45,
+      "sid": 1076,
+      "location": 2,
+      "content": "可以等于A",
+      "music": 0.0
+    },
+    {
+      "from": 2518.45,
+      "to": 2523.3,
+      "sid": 1077,
+      "location": 2,
+      "content": "结论就是一切皆有可能",
+      "music": 0.0
+    },
+    {
+      "from": 2524.42,
+      "to": 2526.7,
+      "sid": 1078,
+      "location": 2,
+      "content": "一切皆有可能",
+      "music": 0.0
+    },
+    {
+      "from": 2526.7,
+      "to": 2530.9,
+      "sid": 1079,
+      "location": 2,
+      "content": "具体问题怎么样具体分析",
+      "music": 0.0
+    },
+    {
+      "from": 2534.68,
+      "to": 2538.67,
+      "sid": 1080,
+      "location": 2,
+      "content": "但是要注意你再大不能大于多少",
+      "music": 0.0
+    },
+    {
+      "from": 2539.75,
+      "to": 2543.78,
+      "sid": 1081,
+      "location": 2,
+      "content": "你再大不可能比这个根号2A怎么样更大小",
+      "music": 0.0
+    },
+    {
+      "from": 2543.78,
+      "to": 2547.26,
+      "sid": 1082,
+      "location": 2,
+      "content": "你也不能比这个二减根号怎么样更小",
+      "music": 0.0
+    },
+    {
+      "from": 2547.26,
+      "to": 2548.3,
+      "sid": 1083,
+      "location": 2,
+      "content": "李老师",
+      "music": 0.0
+    },
+    {
+      "from": 2548.3,
+      "to": 2550.64,
+      "sid": 1084,
+      "location": 2,
+      "content": "他一定会问我四分之T吗",
+      "music": 0.0
+    },
+    {
+      "from": 2550.64,
+      "to": 2552.0,
+      "sid": 1085,
+      "location": 2,
+      "content": "聪明一点",
+      "music": 0.0
+    },
+    {
+      "from": 2552.0,
+      "to": 2553.18,
+      "sid": 1086,
+      "location": 2,
+      "content": "有没有可能",
+      "music": 0.0
+    },
+    {
+      "from": 2553.18,
+      "to": 2553.7,
+      "sid": 1087,
+      "location": 2,
+      "content": "为什么",
+      "music": 0.0
+    },
+    {
+      "from": 2553.7,
+      "to": 2560.01,
+      "sid": 1088,
+      "location": 2,
+      "content": "三分之T可能如果我要问你三分之T怎么办",
+      "music": 0.0
+    },
+    {
+      "from": 2560.28,
+      "to": 2561.12,
+      "sid": 1089,
+      "location": 2,
+      "content": "对了嘛",
+      "music": 0.0
+    },
+    {
+      "from": 2561.12,
+      "to": 2563.36,
+      "sid": 1090,
+      "location": 2,
+      "content": "两边各放个多少六分之T",
+      "music": 0.0
+    },
+    {
+      "from": 2563.36,
+      "to": 2566.59,
+      "sid": 1091,
+      "location": 2,
+      "content": "你老师为什么你脑子里反应出来是三分之T呢",
+      "music": 0.0
+    },
+    {
+      "from": 2566.95,
+      "to": 2570.83,
+      "sid": 1092,
+      "location": 2,
+      "content": "因为我知道三分之T两边各放一半是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2570.83,
+      "to": 2571.91,
+      "sid": 1093,
+      "location": 2,
+      "content": "六分之T",
+      "music": 0.0
+    },
+    {
+      "from": 2571.91,
+      "to": 2573.07,
+      "sid": 1094,
+      "location": 2,
+      "content": "六分之T是多少派",
+      "music": 0.0
+    },
+    {
+      "from": 2573.07,
+      "to": 2575.93,
+      "sid": 1095,
+      "location": 2,
+      "content": "12派是多T是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2575.93,
+      "to": 2579.09,
+      "sid": 1096,
+      "location": 2,
+      "content": "二派是三分之派是多少度",
+      "music": 0.0
+    },
+    {
+      "from": 2579.41,
+      "to": 2580.59,
+      "sid": 1097,
+      "location": 2,
+      "content": "60度",
+      "music": 0.0
+    },
+    {
+      "from": 2580.59,
+      "to": 2582.65,
+      "sid": 1098,
+      "location": 2,
+      "content": "我两边各放一个60度",
+      "music": 0.0
+    },
+    {
+      "from": 2582.65,
+      "to": 2585.67,
+      "sid": 1099,
+      "location": 2,
+      "content": "你才能够去用三角函数算出来这个位置",
+      "music": 0.0
+    },
+    {
+      "from": 2585.67,
+      "to": 2587.27,
+      "sid": 1100,
+      "location": 2,
+      "content": "如果我放一个奇形怪状的",
+      "music": 0.0
+    },
+    {
+      "from": 2587.27,
+      "to": 2589.069,
+      "sid": 1101,
+      "location": 2,
+      "content": "你算都算不出来个翻译",
+      "music": 0.0
+    },
+    {
+      "from": 2589.389,
+      "to": 2590.369,
+      "sid": 1102,
+      "location": 2,
+      "content": "懂了没有",
+      "music": 0.0
+    },
+    {
+      "from": 2590.369,
+      "to": 2592.399,
+      "sid": 1103,
+      "location": 2,
+      "content": "所以可以放三分之T",
+      "music": 0.0
+    },
+    {
+      "from": 2592.399,
+      "to": 2594.859,
+      "sid": 1104,
+      "location": 2,
+      "content": "也可以放什么六分之T",
+      "music": 0.0
+    },
+    {
+      "from": 2594.859,
+      "to": 2596.819,
+      "sid": 1105,
+      "location": 2,
+      "content": "六分之T两边就各放多少",
+      "music": 0.0
+    },
+    {
+      "from": 2596.819,
+      "to": 2598.279,
+      "sid": 1106,
+      "location": 2,
+      "content": "12分之T知多少",
+      "music": 0.0
+    },
+    {
+      "from": 2598.279,
+      "to": 2598.999,
+      "sid": 1107,
+      "location": 2,
+      "content": "30度",
+      "music": 0.0
+    },
+    {
+      "from": 2598.999,
+      "to": 2600.44,
+      "sid": 1108,
+      "location": 2,
+      "content": "大概就是这种",
+      "music": 0.0
+    },
+    {
+      "from": 2600.44,
+      "to": 2601.26,
+      "sid": 1109,
+      "location": 2,
+      "content": "懂了没",
+      "music": 0.0
+    },
+    {
+      "from": 2601.26,
+      "to": 2603.64,
+      "sid": 1110,
+      "location": 2,
+      "content": "他会让你问我任取一段时间",
+      "music": 0.0
+    },
+    {
+      "from": 2603.64,
+      "to": 2604.94,
+      "sid": 1111,
+      "location": 2,
+      "content": "那段时间是三分之T",
+      "music": 0.0
+    },
+    {
+      "from": 2604.94,
+      "to": 2606.08,
+      "sid": 1112,
+      "location": 2,
+      "content": "如果是六分之T的话",
+      "music": 0.0
+    },
+    {
+      "from": 2606.08,
+      "to": 2609.94,
+      "sid": 1113,
+      "location": 2,
+      "content": "问你到底它的最短位移跟最大位移是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2609.94,
+      "to": 2612.68,
+      "sid": 1114,
+      "location": 2,
+      "content": "你要把那个范围给他怎么样取出来",
+      "music": 0.0
+    },
+    {
+      "from": 2612.68,
+      "to": 2613.68,
+      "sid": 1115,
+      "location": 2,
+      "content": "懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 2613.68,
+      "to": 2615.36,
+      "sid": 1116,
+      "location": 2,
+      "content": "所以叫做举一反三",
+      "music": 0.0
+    },
+    {
+      "from": 2615.36,
+      "to": 2616.23,
+      "sid": 1117,
+      "location": 2,
+      "content": "就是这个道理",
+      "music": 0.0
+    },
+    {
+      "from": 2616.23,
+      "to": 2618.31,
+      "sid": 1118,
+      "location": 2,
+      "content": "所以记住我们学的是1/4",
+      "music": 0.0
+    },
+    {
+      "from": 2618.31,
+      "to": 2619.67,
+      "sid": 1119,
+      "location": 2,
+      "content": "但是你要记住还有1/3",
+      "music": 0.0
+    },
+    {
+      "from": 2619.67,
+      "to": 2620.89,
+      "sid": 1120,
+      "location": 2,
+      "content": "还有1/6",
+      "music": 0.0
+    },
+    {
+      "from": 2620.89,
+      "to": 2623.47,
+      "sid": 1121,
+      "location": 2,
+      "content": "主要是一个三角函数的关系",
+      "music": 0.0
+    },
+    {
+      "from": 2623.47,
+      "to": 2625.06,
+      "sid": 1122,
+      "location": 2,
+      "content": "OK最后来讲的话",
+      "music": 0.0
+    },
+    {
+      "from": 2625.06,
+      "to": 2627.75,
+      "sid": 1123,
+      "location": 2,
+      "content": "我们就怎么样就讲到这里这个地方",
+      "music": 0.0
+    },
+    {
+      "from": 2627.75,
+      "to": 2630.11,
+      "sid": 1124,
+      "location": 2,
+      "content": "然后今天你要做的作业就是把那个大本给他",
+      "music": 0.0
+    },
+    {
+      "from": 2630.11,
+      "to": 2631.85,
+      "sid": 1125,
+      "location": 2,
+      "content": "怎么样完完全全的做完",
+      "music": 0.0
+    },
+    {
+      "from": 2631.85,
+      "to": 2633.37,
+      "sid": 1126,
+      "location": 2,
+      "content": "如果有时间",
+      "music": 0.0
+    },
+    {
+      "from": 2633.37,
+      "to": 2634.89,
+      "sid": 1127,
+      "location": 2,
+      "content": "你可以怎么样把下一节的",
+      "music": 0.0
+    },
+    {
+      "from": 2634.89,
+      "to": 2636.59,
+      "sid": 1128,
+      "location": 2,
+      "content": "就是这一节一共是不是两节吗",
+      "music": 0.0
+    },
+    {
+      "from": 2636.59,
+      "to": 2637.85,
+      "sid": 1129,
+      "location": 2,
+      "content": "它大本都有两节哈",
+      "music": 0.0
+    },
+    {
+      "from": 2637.85,
+      "to": 2639.29,
+      "sid": 1130,
+      "location": 2,
+      "content": "你做第一节的大本要做完",
+      "music": 0.0
+    },
+    {
+      "from": 2639.29,
+      "to": 2641.44,
+      "sid": 1131,
+      "location": 2,
+      "content": "然后呢第二节的大本如果你有空的话",
+      "music": 0.0
+    },
+    {
+      "from": 2641.44,
+      "to": 2642.3,
+      "sid": 1132,
+      "location": 2,
+      "content": "可以去看一看",
+      "music": 0.0
+    },
+    {
+      "from": 2642.3,
+      "to": 2642.96,
+      "sid": 1133,
+      "location": 2,
+      "content": "或者小本呢",
+      "music": 0.0
+    },
+    {
+      "from": 2642.96,
+      "to": 2644.68,
+      "sid": 1134,
+      "location": 2,
+      "content": "你自己有时间也可以去写一写",
+      "music": 0.0
+    },
+    {
+      "from": 2644.68,
+      "to": 2646.84,
+      "sid": 1135,
+      "location": 2,
+      "content": "但是大本一定要给他怎么样写完",
+      "music": 0.0
+    },
+    {
+      "from": 2646.84,
+      "to": 2647.56,
+      "sid": 1136,
+      "location": 2,
+      "content": "Ok",
+      "music": 0.0
+    }
+  ]
+}

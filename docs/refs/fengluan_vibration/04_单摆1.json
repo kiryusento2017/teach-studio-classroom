@@ -1,0 +1,7508 @@
+{
+  "font_size": 0.4,
+  "font_color": "#FFFFFF",
+  "background_alpha": 0.5,
+  "background_color": "#9C27B0",
+  "Stroke": "none",
+  "type": "AIsubtitle",
+  "lang": "zh",
+  "version": "v1.7.0.4",
+  "body": [
+    {
+      "from": 0.0,
+      "to": 2.38,
+      "sid": 1,
+      "location": 2,
+      "content": "讲一个模型叫做单摆",
+      "music": 0.0
+    },
+    {
+      "from": 2.38,
+      "to": 6.28,
+      "sid": 2,
+      "location": 2,
+      "content": "所以第一个我们得知道什么是单板",
+      "music": 0.0
+    },
+    {
+      "from": 7.32,
+      "to": 8.54,
+      "sid": 3,
+      "location": 2,
+      "content": "先写一下的吧",
+      "music": 0.0
+    },
+    {
+      "from": 8.54,
+      "to": 11.78,
+      "sid": 4,
+      "location": 2,
+      "content": "单摆的一个定义",
+      "music": 0.0
+    },
+    {
+      "from": 12.18,
+      "to": 15.73,
+      "sid": 5,
+      "location": 2,
+      "content": "第一点它的一个定义",
+      "music": 0.0
+    },
+    {
+      "from": 16.25,
+      "to": 17.89,
+      "sid": 6,
+      "location": 2,
+      "content": "单摆很简单",
+      "music": 0.0
+    },
+    {
+      "from": 17.89,
+      "to": 23.81,
+      "sid": 7,
+      "location": 2,
+      "content": "用一根不可伸长的细线悬挂一个小球",
+      "music": 0.0
+    },
+    {
+      "from": 25.58,
+      "to": 30.02,
+      "sid": 8,
+      "location": 2,
+      "content": "用一根不可伸长的细线",
+      "music": 0.0
+    },
+    {
+      "from": 30.83,
+      "to": 36.79,
+      "sid": 9,
+      "location": 2,
+      "content": "用一根不可伸长的细线",
+      "music": 0.0
+    },
+    {
+      "from": 41.18,
+      "to": 44.18,
+      "sid": 10,
+      "location": 2,
+      "content": "悬挂一个小球",
+      "music": 0.0
+    },
+    {
+      "from": 45.9,
+      "to": 49.7,
+      "sid": 11,
+      "location": 2,
+      "content": "悬挂一个小球",
+      "music": 0.0
+    },
+    {
+      "from": 51.54,
+      "to": 52.86,
+      "sid": 12,
+      "location": 2,
+      "content": "但是你挂在那里",
+      "music": 0.0
+    },
+    {
+      "from": 52.86,
+      "to": 55.06,
+      "sid": 13,
+      "location": 2,
+      "content": "他还不能称之为一个单摆",
+      "music": 0.0
+    },
+    {
+      "from": 55.06,
+      "to": 56.42,
+      "sid": 14,
+      "location": 2,
+      "content": "你挂了一个球之后",
+      "music": 0.0
+    },
+    {
+      "from": 56.42,
+      "to": 60.56,
+      "sid": 15,
+      "location": 2,
+      "content": "你还要让这个球怎么样在一个平面内摆动",
+      "music": 0.0
+    },
+    {
+      "from": 60.7,
+      "to": 62.58,
+      "sid": 16,
+      "location": 2,
+      "content": "悬挂一个小球",
+      "music": 0.0
+    },
+    {
+      "from": 62.58,
+      "to": 65.76,
+      "sid": 17,
+      "location": 2,
+      "content": "在平面内摆动",
+      "music": 0.0
+    },
+    {
+      "from": 67.52,
+      "to": 72.47,
+      "sid": 18,
+      "location": 2,
+      "content": "在一个平面内摆动",
+      "music": 0.0
+    },
+    {
+      "from": 72.87,
+      "to": 74.75,
+      "sid": 19,
+      "location": 2,
+      "content": "这样的一个模型",
+      "music": 0.0
+    },
+    {
+      "from": 74.75,
+      "to": 77.91,
+      "sid": 20,
+      "location": 2,
+      "content": "我们就把它称之为单摆",
+      "music": 0.0
+    },
+    {
+      "from": 77.91,
+      "to": 80.81,
+      "sid": 21,
+      "location": 2,
+      "content": "它还有一些比较细节的地方",
+      "music": 0.0
+    },
+    {
+      "from": 80.81,
+      "to": 83.98,
+      "sid": 22,
+      "location": 2,
+      "content": "比如说线要够长",
+      "music": 0.0
+    },
+    {
+      "from": 83.98,
+      "to": 86.759,
+      "sid": 23,
+      "location": 2,
+      "content": "球要够小",
+      "music": 0.0
+    },
+    {
+      "from": 86.759,
+      "to": 90.219,
+      "sid": 24,
+      "location": 2,
+      "content": "这就是比较随意的说法了对吧",
+      "music": 0.0
+    },
+    {
+      "from": 90.219,
+      "to": 93.199,
+      "sid": 25,
+      "location": 2,
+      "content": "一般情况下",
+      "music": 0.0
+    },
+    {
+      "from": 95.4,
+      "to": 96.78,
+      "sid": 26,
+      "location": 2,
+      "content": "线要长",
+      "music": 0.0
+    },
+    {
+      "from": 96.78,
+      "to": 98.9,
+      "sid": 27,
+      "location": 2,
+      "content": "球要小",
+      "music": 0.0
+    },
+    {
+      "from": 99.3,
+      "to": 100.7,
+      "sid": 28,
+      "location": 2,
+      "content": "最好能当成质点",
+      "music": 0.0
+    },
+    {
+      "from": 101.86,
+      "to": 102.94,
+      "sid": 29,
+      "location": 2,
+      "content": "一般情况下",
+      "music": 0.0
+    },
+    {
+      "from": 104.26,
+      "to": 108.41,
+      "sid": 30,
+      "location": 2,
+      "content": "这个线要长",
+      "music": 0.0
+    },
+    {
+      "from": 110.14,
+      "to": 112.66,
+      "sid": 31,
+      "location": 2,
+      "content": "球要小",
+      "music": 0.0
+    },
+    {
+      "from": 118.18,
+      "to": 122.5,
+      "sid": 32,
+      "location": 2,
+      "content": "简单来讲就是说拿一个绳吊一个球",
+      "music": 0.0
+    },
+    {
+      "from": 122.5,
+      "to": 126.65,
+      "sid": 33,
+      "location": 2,
+      "content": "这个球呢来回摆动就称之为一个单板",
+      "music": 0.0
+    },
+    {
+      "from": 126.65,
+      "to": 130.21,
+      "sid": 34,
+      "location": 2,
+      "content": "而我们为什么要把这个模型给引入",
+      "music": 0.0
+    },
+    {
+      "from": 130.809,
+      "to": 132.649,
+      "sid": 35,
+      "location": 2,
+      "content": "就逐渐的我们要分析它",
+      "music": 0.0
+    },
+    {
+      "from": 132.649,
+      "to": 138.649,
+      "sid": 36,
+      "location": 2,
+      "content": "所以第二点先来怎么样基本模型定义一下",
+      "music": 0.0
+    },
+    {
+      "from": 140.32,
+      "to": 141.72,
+      "sid": 37,
+      "location": 2,
+      "content": "先画出来",
+      "music": 0.0
+    },
+    {
+      "from": 141.72,
+      "to": 144.54,
+      "sid": 38,
+      "location": 2,
+      "content": "我们要画一个图",
+      "music": 0.0
+    },
+    {
+      "from": 145.78,
+      "to": 146.9,
+      "sid": 39,
+      "location": 2,
+      "content": "看到怎么画的",
+      "music": 0.0
+    },
+    {
+      "from": 147.9,
+      "to": 151.3,
+      "sid": 40,
+      "location": 2,
+      "content": "你要在这个位置先画一个天花板",
+      "music": 0.0
+    },
+    {
+      "from": 151.3,
+      "to": 154.0,
+      "sid": 41,
+      "location": 2,
+      "content": "方便你去掉那个线",
+      "music": 0.0
+    },
+    {
+      "from": 154.69,
+      "to": 157.97,
+      "sid": 42,
+      "location": 2,
+      "content": "现在先做一根竖直的线",
+      "music": 0.0
+    },
+    {
+      "from": 157.97,
+      "to": 159.81,
+      "sid": 43,
+      "location": 2,
+      "content": "做一个参考",
+      "music": 0.0
+    },
+    {
+      "from": 165.58,
+      "to": 167.28,
+      "sid": 44,
+      "location": 2,
+      "content": "竖直的线我做一个参考",
+      "music": 0.0
+    },
+    {
+      "from": 167.28,
+      "to": 173.7,
+      "sid": 45,
+      "location": 2,
+      "content": "然后呢在右侧我选一个位置好",
+      "music": 0.0
+    },
+    {
+      "from": 175.42,
+      "to": 176.85,
+      "sid": 46,
+      "location": 2,
+      "content": "这里我掉一个球",
+      "music": 0.0
+    },
+    {
+      "from": 176.85,
+      "to": 178.65,
+      "sid": 47,
+      "location": 2,
+      "content": "如果现在放手的话",
+      "music": 0.0
+    },
+    {
+      "from": 178.65,
+      "to": 181.55,
+      "sid": 48,
+      "location": 2,
+      "content": "这个球就会怎么样往左边是不是滑动",
+      "music": 0.0
+    },
+    {
+      "from": 181.55,
+      "to": 183.07,
+      "sid": 49,
+      "location": 2,
+      "content": "就是掉下来嘛是吧",
+      "music": 0.0
+    },
+    {
+      "from": 183.07,
+      "to": 186.31,
+      "sid": 50,
+      "location": 2,
+      "content": "就来回在这个黑板平面来回震动",
+      "music": 0.0
+    },
+    {
+      "from": 186.31,
+      "to": 189.47,
+      "sid": 51,
+      "location": 2,
+      "content": "这就是一个所谓的单摆的模型",
+      "music": 0.0
+    },
+    {
+      "from": 189.47,
+      "to": 190.99,
+      "sid": 52,
+      "location": 2,
+      "content": "当然它震动到最低点",
+      "music": 0.0
+    },
+    {
+      "from": 190.99,
+      "to": 192.269,
+      "sid": 53,
+      "location": 2,
+      "content": "又会往里面振",
+      "music": 0.0
+    },
+    {
+      "from": 192.269,
+      "to": 194.229,
+      "sid": 54,
+      "location": 2,
+      "content": "又会往左边",
+      "music": 0.0
+    },
+    {
+      "from": 194.229,
+      "to": 197.309,
+      "sid": 55,
+      "location": 2,
+      "content": "左边肯定也应该有一个什么最高点",
+      "music": 0.0
+    },
+    {
+      "from": 197.309,
+      "to": 201.08,
+      "sid": 56,
+      "location": 2,
+      "content": "所以我们给他怎么样也给它画出来",
+      "music": 0.0
+    },
+    {
+      "from": 201.08,
+      "to": 205.139,
+      "sid": 57,
+      "location": 2,
+      "content": "左边这个位置根据我们朴素的观念来讲",
+      "music": 0.0
+    },
+    {
+      "from": 205.139,
+      "to": 209.359,
+      "sid": 58,
+      "location": 2,
+      "content": "左右两边应该是怎么样的对称的",
+      "music": 0.0
+    },
+    {
+      "from": 209.359,
+      "to": 213.21,
+      "sid": 59,
+      "location": 2,
+      "content": "并且怎么样等高能不能摆得高一点",
+      "music": 0.0
+    },
+    {
+      "from": 214.29,
+      "to": 216.51,
+      "sid": 60,
+      "location": 2,
+      "content": "为什么不能摆得高一点呢",
+      "music": 0.0
+    },
+    {
+      "from": 216.51,
+      "to": 218.57,
+      "sid": 61,
+      "location": 2,
+      "content": "肯定是对了",
+      "music": 0.0
+    },
+    {
+      "from": 218.57,
+      "to": 220.41,
+      "sid": 62,
+      "location": 2,
+      "content": "我在左右两侧的最高点",
+      "music": 0.0
+    },
+    {
+      "from": 220.41,
+      "to": 222.57,
+      "sid": 63,
+      "location": 2,
+      "content": "说明我的动能肯定都是零",
+      "music": 0.0
+    },
+    {
+      "from": 222.57,
+      "to": 223.49,
+      "sid": 64,
+      "location": 2,
+      "content": "动能相同",
+      "music": 0.0
+    },
+    {
+      "from": 223.49,
+      "to": 225.75,
+      "sid": 65,
+      "location": 2,
+      "content": "那么重力势能也应该相同",
+      "music": 0.0
+    },
+    {
+      "from": 225.75,
+      "to": 228.11,
+      "sid": 66,
+      "location": 2,
+      "content": "这样才能保证它的动能加",
+      "music": 0.0
+    },
+    {
+      "from": 228.11,
+      "to": 230.43,
+      "sid": 67,
+      "location": 2,
+      "content": "重力势能的总量保持不变",
+      "music": 0.0
+    },
+    {
+      "from": 230.43,
+      "to": 233.49,
+      "sid": 68,
+      "location": 2,
+      "content": "所以左右两边一般来讲是等高的",
+      "music": 0.0
+    },
+    {
+      "from": 233.49,
+      "to": 234.85,
+      "sid": 69,
+      "location": 2,
+      "content": "所以你自己怎么样画的时候",
+      "music": 0.0
+    },
+    {
+      "from": 234.85,
+      "to": 235.95,
+      "sid": 70,
+      "location": 2,
+      "content": "你要注意一下是吧",
+      "music": 0.0
+    },
+    {
+      "from": 235.95,
+      "to": 238.8,
+      "sid": 71,
+      "location": 2,
+      "content": "可恶的",
+      "music": 0.0
+    },
+    {
+      "from": 238.8,
+      "to": 241.88,
+      "sid": 72,
+      "location": 2,
+      "content": "稍微给你画的像一点",
+      "music": 0.0
+    },
+    {
+      "from": 243.12,
+      "to": 245.62,
+      "sid": 73,
+      "location": 2,
+      "content": "这个画的像一点呢",
+      "music": 0.0
+    },
+    {
+      "from": 245.62,
+      "to": 247.04,
+      "sid": 74,
+      "location": 2,
+      "content": "比较影响你自己的心情",
+      "music": 0.0
+    },
+    {
+      "from": 247.04,
+      "to": 248.04,
+      "sid": 75,
+      "location": 2,
+      "content": "你懂了没",
+      "music": 0.0
+    },
+    {
+      "from": 248.04,
+      "to": 250.24,
+      "sid": 76,
+      "location": 2,
+      "content": "就稍微画的像一点啊",
+      "music": 0.0
+    },
+    {
+      "from": 250.24,
+      "to": 252.4,
+      "sid": 77,
+      "location": 2,
+      "content": "OK这样看起来漂亮一点",
+      "music": 0.0
+    },
+    {
+      "from": 252.4,
+      "to": 254.12,
+      "sid": 78,
+      "location": 2,
+      "content": "这样左右两边等高",
+      "music": 0.0
+    },
+    {
+      "from": 254.12,
+      "to": 256.1,
+      "sid": 79,
+      "location": 2,
+      "content": "这就是一个简单的单摆模型",
+      "music": 0.0
+    },
+    {
+      "from": 256.1,
+      "to": 257.9,
+      "sid": 80,
+      "location": 2,
+      "content": "对于这个单摆模型来讲",
+      "music": 0.0
+    },
+    {
+      "from": 257.9,
+      "to": 259.96,
+      "sid": 81,
+      "location": 2,
+      "content": "现在我们要注意一下",
+      "music": 0.0
+    },
+    {
+      "from": 259.96,
+      "to": 262.74,
+      "sid": 82,
+      "location": 2,
+      "content": "我们第一节学的叫做机械振动",
+      "music": 0.0
+    },
+    {
+      "from": 262.74,
+      "to": 265.58,
+      "sid": 83,
+      "location": 2,
+      "content": "后面呢我们把机械振动里面比较特殊的",
+      "music": 0.0
+    },
+    {
+      "from": 265.58,
+      "to": 268.53,
+      "sid": 84,
+      "location": 2,
+      "content": "称之为什么简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 268.53,
+      "to": 271.77,
+      "sid": 85,
+      "location": 2,
+      "content": "现在你回忆一下简谐运动有哪些条件",
+      "music": 0.0
+    },
+    {
+      "from": 273.57,
+      "to": 276.82,
+      "sid": 86,
+      "location": 2,
+      "content": "回顾一下回复力跟位移要成正比",
+      "music": 0.0
+    },
+    {
+      "from": 276.82,
+      "to": 278.24,
+      "sid": 87,
+      "location": 2,
+      "content": "并且方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 278.24,
+      "to": 279.3,
+      "sid": 88,
+      "location": 2,
+      "content": "我们写的这里啊",
+      "music": 0.0
+    },
+    {
+      "from": 279.3,
+      "to": 280.92,
+      "sid": 89,
+      "location": 2,
+      "content": "简弦运动有两个条件",
+      "music": 0.0
+    },
+    {
+      "from": 280.92,
+      "to": 285.92,
+      "sid": 90,
+      "location": 2,
+      "content": "第一个条件是回复力要等于负的KX",
+      "music": 0.0
+    },
+    {
+      "from": 285.92,
+      "to": 289.62,
+      "sid": 91,
+      "location": 2,
+      "content": "或者是第二个利用运动来看它的位移时间",
+      "music": 0.0
+    },
+    {
+      "from": 289.62,
+      "to": 290.96,
+      "sid": 92,
+      "location": 2,
+      "content": "图像满足什么",
+      "music": 0.0
+    },
+    {
+      "from": 290.96,
+      "to": 297.04,
+      "sid": 93,
+      "location": 2,
+      "content": "X等于A倍的sin欧米伽T加F",
+      "music": 0.0
+    },
+    {
+      "from": 297.04,
+      "to": 297.64,
+      "sid": 94,
+      "location": 2,
+      "content": "Ok",
+      "music": 0.0
+    },
+    {
+      "from": 297.64,
+      "to": 301.74,
+      "sid": 95,
+      "location": 2,
+      "content": "或者你的位移时间图像满足这样一个正弦规律",
+      "music": 0.0
+    },
+    {
+      "from": 301.74,
+      "to": 304.92,
+      "sid": 96,
+      "location": 2,
+      "content": "只要满足这两个条件都称之为简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 304.92,
+      "to": 307.05,
+      "sid": 97,
+      "location": 2,
+      "content": "简谐运动呢比较简单一点",
+      "music": 0.0
+    },
+    {
+      "from": 307.05,
+      "to": 308.37,
+      "sid": 98,
+      "location": 2,
+      "content": "所以回到这个地方",
+      "music": 0.0
+    },
+    {
+      "from": 308.37,
+      "to": 310.67,
+      "sid": 99,
+      "location": 2,
+      "content": "那我们就想了一下这个单摆",
+      "music": 0.0
+    },
+    {
+      "from": 310.67,
+      "to": 313.03,
+      "sid": 100,
+      "location": 2,
+      "content": "它算不算是一个简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 313.03,
+      "to": 316.01,
+      "sid": 101,
+      "location": 2,
+      "content": "算那肯定就满足什么",
+      "music": 0.0
+    },
+    {
+      "from": 316.01,
+      "to": 319.76,
+      "sid": 102,
+      "location": 2,
+      "content": "这两个条件是一般来讲是先看看他满不满足",
+      "music": 0.0
+    },
+    {
+      "from": 319.76,
+      "to": 321.1,
+      "sid": 103,
+      "location": 2,
+      "content": "再推出它是简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 321.1,
+      "to": 322.38,
+      "sid": 104,
+      "location": 2,
+      "content": "但是我们学习嘛是吧",
+      "music": 0.0
+    },
+    {
+      "from": 322.38,
+      "to": 323.07,
+      "sid": 105,
+      "location": 2,
+      "content": "简单一点",
+      "music": 0.0
+    },
+    {
+      "from": 323.07,
+      "to": 324.17,
+      "sid": 106,
+      "location": 2,
+      "content": "我明确告诉你",
+      "music": 0.0
+    },
+    {
+      "from": 324.17,
+      "to": 326.55,
+      "sid": 107,
+      "location": 2,
+      "content": "单摆就是一个界线运动",
+      "music": 0.0
+    },
+    {
+      "from": 326.55,
+      "to": 330.03,
+      "sid": 108,
+      "location": 2,
+      "content": "所以这个单摆的运动一定满足这两个条件",
+      "music": 0.0
+    },
+    {
+      "from": 330.03,
+      "to": 333.57,
+      "sid": 109,
+      "location": 2,
+      "content": "我们今天就来怎么样证明一下证哪个呢",
+      "music": 0.0
+    },
+    {
+      "from": 333.57,
+      "to": 335.19,
+      "sid": 110,
+      "location": 2,
+      "content": "证第一个",
+      "music": 0.0
+    },
+    {
+      "from": 335.19,
+      "to": 339.07,
+      "sid": 111,
+      "location": 2,
+      "content": "只要我能证得他的回复力满足这样一个条件",
+      "music": 0.0
+    },
+    {
+      "from": 339.07,
+      "to": 340.79,
+      "sid": 112,
+      "location": 2,
+      "content": "就可以得到单摆",
+      "music": 0.0
+    },
+    {
+      "from": 340.79,
+      "to": 343.49,
+      "sid": 113,
+      "location": 2,
+      "content": "就一定是一个什么简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 343.49,
+      "to": 346.85,
+      "sid": 114,
+      "location": 2,
+      "content": "所以来我们开始证明左边这里你稍微怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 346.85,
+      "to": 349.37,
+      "sid": 115,
+      "location": 2,
+      "content": "稍微留那么一点点位置是吧",
+      "music": 0.0
+    },
+    {
+      "from": 349.37,
+      "to": 351.01,
+      "sid": 116,
+      "location": 2,
+      "content": "因为待会儿我会在上面画图",
+      "music": 0.0
+    },
+    {
+      "from": 351.01,
+      "to": 352.33,
+      "sid": 117,
+      "location": 2,
+      "content": "你自己笔记本上留一下",
+      "music": 0.0
+    },
+    {
+      "from": 352.33,
+      "to": 358.48,
+      "sid": 118,
+      "location": 2,
+      "content": "现在我们写到这个位置是第三个叫做受力分析",
+      "music": 0.0
+    },
+    {
+      "from": 358.76,
+      "to": 362.72,
+      "sid": 119,
+      "location": 2,
+      "content": "我们来一下看看它的受力规律是不是这样的",
+      "music": 0.0
+    },
+    {
+      "from": 363.96,
+      "to": 365.6,
+      "sid": 120,
+      "location": 2,
+      "content": "对于这个物理受力分析的话",
+      "music": 0.0
+    },
+    {
+      "from": 365.6,
+      "to": 367.43,
+      "sid": 121,
+      "location": 2,
+      "content": "我们就可以这样来做",
+      "music": 0.0
+    },
+    {
+      "from": 367.87,
+      "to": 370.87,
+      "sid": 122,
+      "location": 2,
+      "content": "现在我取它的最右边",
+      "music": 0.0
+    },
+    {
+      "from": 370.87,
+      "to": 373.52,
+      "sid": 123,
+      "location": 2,
+      "content": "这个球必然受到几个力",
+      "music": 0.0
+    },
+    {
+      "from": 374.64,
+      "to": 375.68,
+      "sid": 124,
+      "location": 2,
+      "content": "一定是两个哈",
+      "music": 0.0
+    },
+    {
+      "from": 375.68,
+      "to": 377.12,
+      "sid": 125,
+      "location": 2,
+      "content": "你不要说是一个哈",
+      "music": 0.0
+    },
+    {
+      "from": 377.12,
+      "to": 381.659,
+      "sid": 126,
+      "location": 2,
+      "content": "一定会有一个重力MOG往下",
+      "music": 0.0
+    },
+    {
+      "from": 381.659,
+      "to": 384.2,
+      "sid": 127,
+      "location": 2,
+      "content": "还有一个什么绳子",
+      "music": 0.0
+    },
+    {
+      "from": 384.2,
+      "to": 385.86,
+      "sid": 128,
+      "location": 2,
+      "content": "对你一定有一个拉力",
+      "music": 0.0
+    },
+    {
+      "from": 385.86,
+      "to": 389.52,
+      "sid": 129,
+      "location": 2,
+      "content": "T是往这个绳子方向的",
+      "music": 0.0
+    },
+    {
+      "from": 389.52,
+      "to": 394.45,
+      "sid": 130,
+      "location": 2,
+      "content": "那么这个重力mg加上这个拉力",
+      "music": 0.0
+    },
+    {
+      "from": 394.45,
+      "to": 396.51,
+      "sid": 131,
+      "location": 2,
+      "content": "他们就会形成一些合外力",
+      "music": 0.0
+    },
+    {
+      "from": 396.51,
+      "to": 401.924,
+      "sid": 132,
+      "location": 2,
+      "content": "比如说在这个地方我们就可以做怎么样分解",
+      "music": 0.0
+    },
+    {
+      "from": 402.689,
+      "to": 405.869,
+      "sid": 133,
+      "location": 2,
+      "content": "先把这个正交分解的坐标系给它建出来",
+      "music": 0.0
+    },
+    {
+      "from": 405.869,
+      "to": 411.609,
+      "sid": 134,
+      "location": 2,
+      "content": "我们沿绳方向跟垂直于绳方向建立一个坐标系",
+      "music": 0.0
+    },
+    {
+      "from": 411.609,
+      "to": 413.809,
+      "sid": 135,
+      "location": 2,
+      "content": "现在就可以把哪个力分解了",
+      "music": 0.0
+    },
+    {
+      "from": 413.809,
+      "to": 415.12,
+      "sid": 136,
+      "location": 2,
+      "content": "对对了",
+      "music": 0.0
+    },
+    {
+      "from": 415.12,
+      "to": 417.24,
+      "sid": 137,
+      "location": 2,
+      "content": "我们的重力就可以分解到两个方向",
+      "music": 0.0
+    },
+    {
+      "from": 417.24,
+      "to": 419.87,
+      "sid": 138,
+      "location": 2,
+      "content": "一个是沿着绳子的方向",
+      "music": 0.0
+    },
+    {
+      "from": 419.87,
+      "to": 425.77,
+      "sid": 139,
+      "location": 2,
+      "content": "这里还有一个是垂直于绳子的方向往下",
+      "music": 0.0
+    },
+    {
+      "from": 425.77,
+      "to": 429.4,
+      "sid": 140,
+      "location": 2,
+      "content": "这里这两个力我们写出来之后",
+      "music": 0.0
+    },
+    {
+      "from": 429.4,
+      "to": 432.62,
+      "sid": 141,
+      "location": 2,
+      "content": "我们再来分别算出这两个力的大小",
+      "music": 0.0
+    },
+    {
+      "from": 432.62,
+      "to": 435.159,
+      "sid": 142,
+      "location": 2,
+      "content": "这个时候就必须要添一点东西了",
+      "music": 0.0
+    },
+    {
+      "from": 435.159,
+      "to": 439.989,
+      "sid": 143,
+      "location": 2,
+      "content": "这个地方要填一个什么偏离它竖直位置的角度",
+      "music": 0.0
+    },
+    {
+      "from": 439.989,
+      "to": 440.749,
+      "sid": 144,
+      "location": 2,
+      "content": "塞拉角",
+      "music": 0.0
+    },
+    {
+      "from": 440.749,
+      "to": 443.5,
+      "sid": 145,
+      "location": 2,
+      "content": "那么同时就是这个角度也是什么",
+      "music": 0.0
+    },
+    {
+      "from": 443.5,
+      "to": 444.96,
+      "sid": 146,
+      "location": 2,
+      "content": "C塔角好了",
+      "music": 0.0
+    },
+    {
+      "from": 444.96,
+      "to": 445.98,
+      "sid": 147,
+      "location": 2,
+      "content": "既然这里有角度了",
+      "music": 0.0
+    },
+    {
+      "from": 445.98,
+      "to": 449.65,
+      "sid": 148,
+      "location": 2,
+      "content": "我们就可以知道沿着绳子的力是多大",
+      "music": 0.0
+    },
+    {
+      "from": 450.13,
+      "to": 455.539,
+      "sid": 149,
+      "location": 2,
+      "content": "使mg乘以cosin theta",
+      "music": 0.0
+    },
+    {
+      "from": 456.099,
+      "to": 457.699,
+      "sid": 150,
+      "location": 2,
+      "content": "垂直于绳的力就是什么",
+      "music": 0.0
+    },
+    {
+      "from": 459.059,
+      "to": 459.539,
+      "sid": 151,
+      "location": 2,
+      "content": "对了",
+      "music": 0.0
+    },
+    {
+      "from": 459.539,
+      "to": 464.099,
+      "sid": 152,
+      "location": 2,
+      "content": "MG乘以一个sin theta",
+      "music": 0.0
+    },
+    {
+      "from": 464.099,
+      "to": 464.639,
+      "sid": 153,
+      "location": 2,
+      "content": "好",
+      "music": 0.0
+    },
+    {
+      "from": 464.639,
+      "to": 467.399,
+      "sid": 154,
+      "location": 2,
+      "content": "现在我们看在最上面这个位置的时候",
+      "music": 0.0
+    },
+    {
+      "from": 467.399,
+      "to": 471.7,
+      "sid": 155,
+      "location": 2,
+      "content": "我们会发现拉力把这个mg cos塞塔给怎么样抵消",
+      "music": 0.0
+    },
+    {
+      "from": 471.7,
+      "to": 474.4,
+      "sid": 156,
+      "location": 2,
+      "content": "所以在最上面这个位置顶端的时候",
+      "music": 0.0
+    },
+    {
+      "from": 474.4,
+      "to": 477.61,
+      "sid": 157,
+      "location": 2,
+      "content": "它只受到一个什么重力的其中一个分力",
+      "music": 0.0
+    },
+    {
+      "from": 477.61,
+      "to": 480.84,
+      "sid": 158,
+      "location": 2,
+      "content": "这个分力大小为mg sin x大",
+      "music": 0.0
+    },
+    {
+      "from": 480.84,
+      "to": 483.87,
+      "sid": 159,
+      "location": 2,
+      "content": "那想这个力就相当于是什么力",
+      "music": 0.0
+    },
+    {
+      "from": 483.87,
+      "to": 487.23,
+      "sid": 160,
+      "location": 2,
+      "content": "额外相当于就是这个球拉回来",
+      "music": 0.0
+    },
+    {
+      "from": 487.23,
+      "to": 489.71,
+      "sid": 161,
+      "location": 2,
+      "content": "是不是那个力能够把球拉回到中间",
+      "music": 0.0
+    },
+    {
+      "from": 489.71,
+      "to": 491.27,
+      "sid": 162,
+      "location": 2,
+      "content": "这个力我们一般叫什么力",
+      "music": 0.0
+    },
+    {
+      "from": 491.27,
+      "to": 492.35,
+      "sid": 163,
+      "location": 2,
+      "content": "回复力",
+      "music": 0.0
+    },
+    {
+      "from": 492.35,
+      "to": 495.51,
+      "sid": 164,
+      "location": 2,
+      "content": "那么这个回复率到底跟它的位移有没有关系",
+      "music": 0.0
+    },
+    {
+      "from": 496.91,
+      "to": 499.2,
+      "sid": 165,
+      "location": 2,
+      "content": "那我你还得把什么给标出来",
+      "music": 0.0
+    },
+    {
+      "from": 499.2,
+      "to": 502.72,
+      "sid": 166,
+      "location": 2,
+      "content": "我想要找这个回复力跟位移的关系",
+      "music": 0.0
+    },
+    {
+      "from": 502.72,
+      "to": 504.28,
+      "sid": 167,
+      "location": 2,
+      "content": "回复力我已经标出来了",
+      "music": 0.0
+    },
+    {
+      "from": 504.28,
+      "to": 505.46,
+      "sid": 168,
+      "location": 2,
+      "content": "还差一个什么",
+      "music": 0.0
+    },
+    {
+      "from": 505.46,
+      "to": 506.72,
+      "sid": 169,
+      "location": 2,
+      "content": "差一个位移",
+      "music": 0.0
+    },
+    {
+      "from": 506.72,
+      "to": 510.0,
+      "sid": 170,
+      "location": 2,
+      "content": "所以我再把它的位移给写画出来",
+      "music": 0.0
+    },
+    {
+      "from": 510.0,
+      "to": 512.77,
+      "sid": 171,
+      "location": 2,
+      "content": "位移就该是从最低点到怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 512.77,
+      "to": 514.21,
+      "sid": 172,
+      "location": 2,
+      "content": "到这个位置的距离",
+      "music": 0.0
+    },
+    {
+      "from": 514.21,
+      "to": 518.85,
+      "sid": 173,
+      "location": 2,
+      "content": "是所以这个地方我们可以怎么样再画一条红线",
+      "music": 0.0
+    },
+    {
+      "from": 518.85,
+      "to": 520.22,
+      "sid": 174,
+      "location": 2,
+      "content": "做一条辅助线",
+      "music": 0.0
+    },
+    {
+      "from": 520.22,
+      "to": 522.96,
+      "sid": 175,
+      "location": 2,
+      "content": "这个红色的线就是它的什么",
+      "music": 0.0
+    },
+    {
+      "from": 522.96,
+      "to": 526.89,
+      "sid": 176,
+      "location": 2,
+      "content": "就是它的位移X模拟下",
+      "music": 0.0
+    },
+    {
+      "from": 526.89,
+      "to": 527.61,
+      "sid": 177,
+      "location": 2,
+      "content": "然后呢",
+      "music": 0.0
+    },
+    {
+      "from": 527.61,
+      "to": 530.41,
+      "sid": 178,
+      "location": 2,
+      "content": "我们假设这个摆线的长度为什么L哈",
+      "music": 0.0
+    },
+    {
+      "from": 530.41,
+      "to": 531.79,
+      "sid": 179,
+      "location": 2,
+      "content": "这个线的长度为L嘛",
+      "music": 0.0
+    },
+    {
+      "from": 531.79,
+      "to": 533.63,
+      "sid": 180,
+      "location": 2,
+      "content": "这一对也是个L哈是吧",
+      "music": 0.0
+    },
+    {
+      "from": 533.63,
+      "to": 538.07,
+      "sid": 181,
+      "location": 2,
+      "content": "旁边上面这段也是L是能理解来这几段",
+      "music": 0.0
+    },
+    {
+      "from": 538.07,
+      "to": 539.23,
+      "sid": 182,
+      "location": 2,
+      "content": "当然我少写几个嘛",
+      "music": 0.0
+    },
+    {
+      "from": 539.23,
+      "to": 540.599,
+      "sid": 183,
+      "location": 2,
+      "content": "简单一点",
+      "music": 0.0
+    },
+    {
+      "from": 540.959,
+      "to": 542.279,
+      "sid": 184,
+      "location": 2,
+      "content": "现在我们要找的就是",
+      "music": 0.0
+    },
+    {
+      "from": 542.279,
+      "to": 546.12,
+      "sid": 185,
+      "location": 2,
+      "content": "这个回复力跟这个X的什么关系",
+      "music": 0.0
+    },
+    {
+      "from": 546.12,
+      "to": 547.76,
+      "sid": 186,
+      "location": 2,
+      "content": "因为我要证得什么",
+      "music": 0.0
+    },
+    {
+      "from": 547.76,
+      "to": 549.92,
+      "sid": 187,
+      "location": 2,
+      "content": "证得回复力跟位移的方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 549.92,
+      "to": 551.72,
+      "sid": 188,
+      "location": 2,
+      "content": "并且满足正比关系的吧",
+      "music": 0.0
+    },
+    {
+      "from": 551.72,
+      "to": 554.42,
+      "sid": 189,
+      "location": 2,
+      "content": "其实这里已经有点不对劲了",
+      "music": 0.0
+    },
+    {
+      "from": 554.7,
+      "to": 556.3,
+      "sid": 190,
+      "location": 2,
+      "content": "哪里不对劲",
+      "music": 0.0
+    },
+    {
+      "from": 557.82,
+      "to": 560.64,
+      "sid": 191,
+      "location": 2,
+      "content": "很明显我这个回复率是不是往这个方向的",
+      "music": 0.0
+    },
+    {
+      "from": 560.64,
+      "to": 563.01,
+      "sid": 192,
+      "location": 2,
+      "content": "但是我这个位移往那边啧",
+      "music": 0.0
+    },
+    {
+      "from": 563.095,
+      "to": 565.13,
+      "sid": 193,
+      "location": 2,
+      "content": "是不是指向他这个位置",
+      "music": 0.0
+    },
+    {
+      "from": 565.13,
+      "to": 565.89,
+      "sid": 194,
+      "location": 2,
+      "content": "很明显",
+      "music": 0.0
+    },
+    {
+      "from": 565.89,
+      "to": 568.59,
+      "sid": 195,
+      "location": 2,
+      "content": "这个位移方向已经跟这个回复力方向",
+      "music": 0.0
+    },
+    {
+      "from": 568.59,
+      "to": 570.47,
+      "sid": 196,
+      "location": 2,
+      "content": "不是相反的咯",
+      "music": 0.0
+    },
+    {
+      "from": 570.47,
+      "to": 572.515,
+      "sid": 197,
+      "location": 2,
+      "content": "那就不正了吧",
+      "music": 0.0
+    },
+    {
+      "from": 573.919,
+      "to": 575.959,
+      "sid": 198,
+      "location": 2,
+      "content": "这个时候你要想一个问题了",
+      "music": 0.0
+    },
+    {
+      "from": 575.959,
+      "to": 579.72,
+      "sid": 199,
+      "location": 2,
+      "content": "理论上讲这两个力方向绝对不是相反的",
+      "music": 0.0
+    },
+    {
+      "from": 579.72,
+      "to": 583.62,
+      "sid": 200,
+      "location": 2,
+      "content": "位移方向跟这个回复力方向绝对不是相反的对",
+      "music": 0.0
+    },
+    {
+      "from": 583.62,
+      "to": 585.74,
+      "sid": 201,
+      "location": 2,
+      "content": "但是我可以怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 585.74,
+      "to": 587.46,
+      "sid": 202,
+      "location": 2,
+      "content": "我可以把它弄的怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 587.46,
+      "to": 588.4,
+      "sid": 203,
+      "location": 2,
+      "content": "小一点",
+      "music": 0.0
+    },
+    {
+      "from": 588.4,
+      "to": 589.36,
+      "sid": 204,
+      "location": 2,
+      "content": "你想啊",
+      "music": 0.0
+    },
+    {
+      "from": 589.36,
+      "to": 592.48,
+      "sid": 205,
+      "location": 2,
+      "content": "如果我这个C塔角比较小的话",
+      "music": 0.0
+    },
+    {
+      "from": 592.76,
+      "to": 594.64,
+      "sid": 206,
+      "location": 2,
+      "content": "那就可以做什么",
+      "music": 0.0
+    },
+    {
+      "from": 594.88,
+      "to": 597.5,
+      "sid": 207,
+      "location": 2,
+      "content": "做一个近似的处理",
+      "music": 0.0
+    },
+    {
+      "from": 597.5,
+      "to": 601.16,
+      "sid": 208,
+      "location": 2,
+      "content": "虽然说这个位移跟这个回复力方向不是相反",
+      "music": 0.0
+    },
+    {
+      "from": 601.16,
+      "to": 604.25,
+      "sid": 209,
+      "location": 2,
+      "content": "但是如果在三大角比较小的情况下",
+      "music": 0.0
+    },
+    {
+      "from": 604.46,
+      "to": 605.82,
+      "sid": 210,
+      "location": 2,
+      "content": "就可以把怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 605.82,
+      "to": 606.36,
+      "sid": 211,
+      "location": 2,
+      "content": "你想吧",
+      "music": 0.0
+    },
+    {
+      "from": 606.36,
+      "to": 607.8,
+      "sid": 212,
+      "location": 2,
+      "content": "如果C大角比较小",
+      "music": 0.0
+    },
+    {
+      "from": 607.8,
+      "to": 608.62,
+      "sid": 213,
+      "location": 2,
+      "content": "就比如这样",
+      "music": 0.0
+    },
+    {
+      "from": 609.66,
+      "to": 610.94,
+      "sid": 214,
+      "location": 2,
+      "content": "请问对吧",
+      "music": 0.0
+    },
+    {
+      "from": 610.94,
+      "to": 612.42,
+      "sid": 215,
+      "location": 2,
+      "content": "这个位置这个位置的话",
+      "music": 0.0
+    },
+    {
+      "from": 612.42,
+      "to": 614.76,
+      "sid": 216,
+      "location": 2,
+      "content": "回复率往哪边往左位移呢",
+      "music": 0.0
+    },
+    {
+      "from": 614.76,
+      "to": 618.55,
+      "sid": 217,
+      "location": 2,
+      "content": "往右它们之间的那个夹角会非常非常怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 618.55,
+      "to": 619.19,
+      "sid": 218,
+      "location": 2,
+      "content": "非常小",
+      "music": 0.0
+    },
+    {
+      "from": 619.19,
+      "to": 620.05,
+      "sid": 219,
+      "location": 2,
+      "content": "夹角很小",
+      "music": 0.0
+    },
+    {
+      "from": 620.05,
+      "to": 623.24,
+      "sid": 220,
+      "location": 2,
+      "content": "就可以近似为他们方向是相反的",
+      "music": 0.0
+    },
+    {
+      "from": 623.24,
+      "to": 625.0,
+      "sid": 221,
+      "location": 2,
+      "content": "这里是第一次近色",
+      "music": 0.0
+    },
+    {
+      "from": 625.0,
+      "to": 626.9,
+      "sid": 222,
+      "location": 2,
+      "content": "当你角度很小的时候",
+      "music": 0.0
+    },
+    {
+      "from": 626.9,
+      "to": 630.73,
+      "sid": 223,
+      "location": 2,
+      "content": "可以近似地认为回复力方向跟位移方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 630.73,
+      "to": 633.99,
+      "sid": 224,
+      "location": 2,
+      "content": "那再来既然方向的问题可以用近似来解决",
+      "music": 0.0
+    },
+    {
+      "from": 633.99,
+      "to": 635.25,
+      "sid": 225,
+      "location": 2,
+      "content": "那么大小的问题",
+      "music": 0.0
+    },
+    {
+      "from": 635.25,
+      "to": 636.51,
+      "sid": 226,
+      "location": 2,
+      "content": "我就要来证一下了",
+      "music": 0.0
+    },
+    {
+      "from": 636.51,
+      "to": 638.12,
+      "sid": 227,
+      "location": 2,
+      "content": "所以我们写一下",
+      "music": 0.0
+    },
+    {
+      "from": 638.12,
+      "to": 640.2,
+      "sid": 228,
+      "location": 2,
+      "content": "对于这个单板来讲",
+      "music": 0.0
+    },
+    {
+      "from": 640.2,
+      "to": 647.95,
+      "sid": 229,
+      "location": 2,
+      "content": "他的回复力等于一个mg乘以什么sin theta",
+      "music": 0.0
+    },
+    {
+      "from": 647.95,
+      "to": 650.71,
+      "sid": 230,
+      "location": 2,
+      "content": "但是这个theta角里面我们要写一下",
+      "music": 0.0
+    },
+    {
+      "from": 650.71,
+      "to": 651.63,
+      "sid": 231,
+      "location": 2,
+      "content": "转换一下",
+      "music": 0.0
+    },
+    {
+      "from": 651.63,
+      "to": 654.07,
+      "sid": 232,
+      "location": 2,
+      "content": "能不能把这个sin theta转换来",
+      "music": 0.0
+    },
+    {
+      "from": 654.07,
+      "to": 656.224,
+      "sid": 233,
+      "location": 2,
+      "content": "跟这个位移有关系",
+      "music": 0.0
+    },
+    {
+      "from": 657.16,
+      "to": 658.32,
+      "sid": 234,
+      "location": 2,
+      "content": "似乎可以",
+      "music": 0.0
+    },
+    {
+      "from": 658.32,
+      "to": 663.08,
+      "sid": 235,
+      "location": 2,
+      "content": "比如说你想这里这个三角形是一个等腰三角形",
+      "music": 0.0
+    },
+    {
+      "from": 663.08,
+      "to": 669.42,
+      "sid": 236,
+      "location": 2,
+      "content": "是我能不能把左边这个角当成是一个直角",
+      "music": 0.0
+    },
+    {
+      "from": 669.42,
+      "to": 671.82,
+      "sid": 237,
+      "location": 2,
+      "content": "你肯定说的吧",
+      "music": 0.0
+    },
+    {
+      "from": 671.82,
+      "to": 672.46,
+      "sid": 238,
+      "location": 2,
+      "content": "不可能呀",
+      "music": 0.0
+    },
+    {
+      "from": 672.46,
+      "to": 673.8,
+      "sid": 239,
+      "location": 2,
+      "content": "这个角能不能是直角",
+      "music": 0.0
+    },
+    {
+      "from": 673.8,
+      "to": 675.49,
+      "sid": 240,
+      "location": 2,
+      "content": "百分百不能",
+      "music": 0.0
+    },
+    {
+      "from": 675.49,
+      "to": 678.19,
+      "sid": 241,
+      "location": 2,
+      "content": "但是我可以怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 678.19,
+      "to": 681.09,
+      "sid": 242,
+      "location": 2,
+      "content": "如果我的顶角很小很小的话",
+      "music": 0.0
+    },
+    {
+      "from": 681.09,
+      "to": 681.93,
+      "sid": 243,
+      "location": 2,
+      "content": "对不对",
+      "music": 0.0
+    },
+    {
+      "from": 681.93,
+      "to": 683.57,
+      "sid": 244,
+      "location": 2,
+      "content": "如果我的这个顶角很小",
+      "music": 0.0
+    },
+    {
+      "from": 683.57,
+      "to": 685.17,
+      "sid": 245,
+      "location": 2,
+      "content": "那我就可以把旁边那个底角",
+      "music": 0.0
+    },
+    {
+      "from": 685.17,
+      "to": 686.88,
+      "sid": 246,
+      "location": 2,
+      "content": "是不是近似为一个直角",
+      "music": 0.0
+    },
+    {
+      "from": 686.88,
+      "to": 689.88,
+      "sid": 247,
+      "location": 2,
+      "content": "那当我把这个底角近似为一个直角的时候",
+      "music": 0.0
+    },
+    {
+      "from": 689.88,
+      "to": 692.54,
+      "sid": 248,
+      "location": 2,
+      "content": "我的sin theta就可以用什么比什么",
+      "music": 0.0
+    },
+    {
+      "from": 692.78,
+      "to": 698.28,
+      "sid": 249,
+      "location": 2,
+      "content": "sin theta就可以用对边X比上什么斜边是多少",
+      "music": 0.0
+    },
+    {
+      "from": 698.28,
+      "to": 703.7,
+      "sid": 250,
+      "location": 2,
+      "content": "L能理解成就把这个sin theta换成了什么",
+      "music": 0.0
+    },
+    {
+      "from": 703.7,
+      "to": 706.5,
+      "sid": 251,
+      "location": 2,
+      "content": "换成了跟位移相关的量了",
+      "music": 0.0
+    },
+    {
+      "from": 706.5,
+      "to": 708.26,
+      "sid": 252,
+      "location": 2,
+      "content": "听懂我意思了吧",
+      "music": 0.0
+    },
+    {
+      "from": 708.26,
+      "to": 710.92,
+      "sid": 253,
+      "location": 2,
+      "content": "我们现在的目的是将sin斯塔",
+      "music": 0.0
+    },
+    {
+      "from": 710.92,
+      "to": 713.81,
+      "sid": 254,
+      "location": 2,
+      "content": "换成跟位移有关的量",
+      "music": 0.0
+    },
+    {
+      "from": 713.81,
+      "to": 714.93,
+      "sid": 255,
+      "location": 2,
+      "content": "懂我意思没有",
+      "music": 0.0
+    },
+    {
+      "from": 714.93,
+      "to": 719.17,
+      "sid": 256,
+      "location": 2,
+      "content": "我们的目的是将sin theta换成跟位移有关的量",
+      "music": 0.0
+    },
+    {
+      "from": 719.17,
+      "to": 720.97,
+      "sid": 257,
+      "location": 2,
+      "content": "而sin斯塔在这个位置",
+      "music": 0.0
+    },
+    {
+      "from": 720.97,
+      "to": 722.6,
+      "sid": 258,
+      "location": 2,
+      "content": "位移在这个位置",
+      "music": 0.0
+    },
+    {
+      "from": 722.6,
+      "to": 726.38,
+      "sid": 259,
+      "location": 2,
+      "content": "所以如果我能把这个问号这个角度近似为直角",
+      "music": 0.0
+    },
+    {
+      "from": 726.38,
+      "to": 727.44,
+      "sid": 260,
+      "location": 2,
+      "content": "那我就直接来了呀",
+      "music": 0.0
+    },
+    {
+      "from": 727.44,
+      "to": 731.319,
+      "sid": 261,
+      "location": 2,
+      "content": "sin3等于X比上L那就把它换完了呗",
+      "music": 0.0
+    },
+    {
+      "from": 731.319,
+      "to": 734.619,
+      "sid": 262,
+      "location": 2,
+      "content": "所以再用一次近似什么近似",
+      "music": 0.0
+    },
+    {
+      "from": 734.619,
+      "to": 736.66,
+      "sid": 263,
+      "location": 2,
+      "content": "当什么时候四",
+      "music": 0.0
+    },
+    {
+      "from": 737.66,
+      "to": 743.96,
+      "sid": 264,
+      "location": 2,
+      "content": "当这个theta角横怎么样很小的时候",
+      "music": 0.0
+    },
+    {
+      "from": 744.96,
+      "to": 750.19,
+      "sid": 265,
+      "location": 2,
+      "content": "我们可以怎么样可以将sin theta",
+      "music": 0.0
+    },
+    {
+      "from": 751.98,
+      "to": 758.34,
+      "sid": 266,
+      "location": 2,
+      "content": "约等于一个X比上谁L近似处理",
+      "music": 0.0
+    },
+    {
+      "from": 763.8,
+      "to": 767.06,
+      "sid": 267,
+      "location": 2,
+      "content": "这种近似的处理方法也比较常见",
+      "music": 0.0
+    },
+    {
+      "from": 767.06,
+      "to": 772.07,
+      "sid": 268,
+      "location": 2,
+      "content": "OKX比上一个L那来了",
+      "music": 0.0
+    },
+    {
+      "from": 772.07,
+      "to": 774.57,
+      "sid": 269,
+      "location": 2,
+      "content": "那上面的式子我就可以往后面带了呦",
+      "music": 0.0
+    },
+    {
+      "from": 774.57,
+      "to": 779.849,
+      "sid": 270,
+      "location": 2,
+      "content": "即这个F回等于mg sin theta还可以等于什么",
+      "music": 0.0
+    },
+    {
+      "from": 780.249,
+      "to": 787.099,
+      "sid": 271,
+      "location": 2,
+      "content": "等于MG乘以谁X比上谁L再怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 787.099,
+      "to": 787.999,
+      "sid": 272,
+      "location": 2,
+      "content": "再来一次",
+      "music": 0.0
+    },
+    {
+      "from": 787.999,
+      "to": 789.839,
+      "sid": 273,
+      "location": 2,
+      "content": "当theta角很小的时候",
+      "music": 0.0
+    },
+    {
+      "from": 789.839,
+      "to": 792.059,
+      "sid": 274,
+      "location": 2,
+      "content": "可以将sin斯塔约等于这个",
+      "music": 0.0
+    },
+    {
+      "from": 792.059,
+      "to": 794.46,
+      "sid": 275,
+      "location": 2,
+      "content": "并且还可以认为什么",
+      "music": 0.0
+    },
+    {
+      "from": 794.74,
+      "to": 798.7,
+      "sid": 276,
+      "location": 2,
+      "content": "认为回复力方向跟位移方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 798.7,
+      "to": 801.78,
+      "sid": 277,
+      "location": 2,
+      "content": "且可以将这个等于这个",
+      "music": 0.0
+    },
+    {
+      "from": 801.78,
+      "to": 802.98,
+      "sid": 278,
+      "location": 2,
+      "content": "且",
+      "music": 0.0
+    },
+    {
+      "from": 804.52,
+      "to": 812.0,
+      "sid": 279,
+      "location": 2,
+      "content": "回复力方向F回的方向与位移方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 813.2,
+      "to": 815.569,
+      "sid": 280,
+      "location": 2,
+      "content": "近似相反嘛是吧",
+      "music": 0.0
+    },
+    {
+      "from": 816.289,
+      "to": 818.849,
+      "sid": 281,
+      "location": 2,
+      "content": "近思维相反",
+      "music": 0.0
+    },
+    {
+      "from": 819.34,
+      "to": 820.86,
+      "sid": 282,
+      "location": 2,
+      "content": "也就是一次操作",
+      "music": 0.0
+    },
+    {
+      "from": 820.86,
+      "to": 823.22,
+      "sid": 283,
+      "location": 2,
+      "content": "两种结果都能够得到",
+      "music": 0.0
+    },
+    {
+      "from": 823.22,
+      "to": 826.13,
+      "sid": 284,
+      "location": 2,
+      "content": "就是把这个色差角弄得很小",
+      "music": 0.0
+    },
+    {
+      "from": 826.13,
+      "to": 827.49,
+      "sid": 285,
+      "location": 2,
+      "content": "偏的小一点",
+      "music": 0.0
+    },
+    {
+      "from": 827.49,
+      "to": 829.21,
+      "sid": 286,
+      "location": 2,
+      "content": "那最终来讲",
+      "music": 0.0
+    },
+    {
+      "from": 829.21,
+      "to": 833.809,
+      "sid": 287,
+      "location": 2,
+      "content": "即你的单摆的回复力它该等于什么了",
+      "music": 0.0
+    },
+    {
+      "from": 833.809,
+      "to": 837.56,
+      "sid": 288,
+      "location": 2,
+      "content": "现在回复的跟位移应该是一个负的关系哦",
+      "music": 0.0
+    },
+    {
+      "from": 837.56,
+      "to": 844.74,
+      "sid": 289,
+      "location": 2,
+      "content": "负的mg比谁比上L再乘以一个什么X",
+      "music": 0.0
+    },
+    {
+      "from": 844.74,
+      "to": 849.2,
+      "sid": 290,
+      "location": 2,
+      "content": "那你看这种表现形式不就是什么",
+      "music": 0.0
+    },
+    {
+      "from": 849.72,
+      "to": 853.65,
+      "sid": 291,
+      "location": 2,
+      "content": "不就是简谐运动的表达方式吗",
+      "music": 0.0
+    },
+    {
+      "from": 853.97,
+      "to": 860.25,
+      "sid": 292,
+      "location": 2,
+      "content": "他的回复力与位移反向并且成正比",
+      "music": 0.0
+    },
+    {
+      "from": 860.89,
+      "to": 862.81,
+      "sid": 293,
+      "location": 2,
+      "content": "那你挣得了什么",
+      "music": 0.0
+    },
+    {
+      "from": 863.17,
+      "to": 867.66,
+      "sid": 294,
+      "location": 2,
+      "content": "即单摆的运动是一个什么简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 867.66,
+      "to": 869.92,
+      "sid": 295,
+      "location": 2,
+      "content": "但是这句话要怎么写",
+      "music": 0.0
+    },
+    {
+      "from": 869.92,
+      "to": 875.21,
+      "sid": 296,
+      "location": 2,
+      "content": "当什么时候单白的运动才是简谐运动DAO",
+      "music": 0.0
+    },
+    {
+      "from": 875.21,
+      "to": 883.97,
+      "sid": 297,
+      "location": 2,
+      "content": "所以在即即当C塔角恒小时",
+      "music": 0.0
+    },
+    {
+      "from": 885.26,
+      "to": 888.06,
+      "sid": 298,
+      "location": 2,
+      "content": "你写个括号到底多小算小呢",
+      "music": 0.0
+    },
+    {
+      "from": 889.18,
+      "to": 892.13,
+      "sid": 299,
+      "location": 2,
+      "content": "一般是小于五度",
+      "music": 0.0
+    },
+    {
+      "from": 892.53,
+      "to": 895.07,
+      "sid": 300,
+      "location": 2,
+      "content": "一般是小于等于五度",
+      "music": 0.0
+    },
+    {
+      "from": 895.07,
+      "to": 897.11,
+      "sid": 301,
+      "location": 2,
+      "content": "当C塔角很小时",
+      "music": 0.0
+    },
+    {
+      "from": 897.11,
+      "to": 901.444,
+      "sid": 302,
+      "location": 2,
+      "content": "单摆的运动可以近似为简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 906.1,
+      "to": 911.9,
+      "sid": 303,
+      "location": 2,
+      "content": "单摆的运动近似为简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 916.58,
+      "to": 921.88,
+      "sid": 304,
+      "location": 2,
+      "content": "单摆的运动可以近似为简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 921.88,
+      "to": 925.69,
+      "sid": 305,
+      "location": 2,
+      "content": "我们一步三回头再想啊",
+      "music": 0.0
+    },
+    {
+      "from": 925.69,
+      "to": 927.43,
+      "sid": 306,
+      "location": 2,
+      "content": "我们现在做了一件事情",
+      "music": 0.0
+    },
+    {
+      "from": 927.43,
+      "to": 932.01,
+      "sid": 307,
+      "location": 2,
+      "content": "就是将单摆的运动近似为了什么简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 932.01,
+      "to": 934.39,
+      "sid": 308,
+      "location": 2,
+      "content": "你必须要掌握的是两个观念",
+      "music": 0.0
+    },
+    {
+      "from": 934.39,
+      "to": 936.17,
+      "sid": 309,
+      "location": 2,
+      "content": "第一个什么是单白",
+      "music": 0.0
+    },
+    {
+      "from": 936.17,
+      "to": 939.05,
+      "sid": 310,
+      "location": 2,
+      "content": "第二什么是简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 939.05,
+      "to": 941.64,
+      "sid": 311,
+      "location": 2,
+      "content": "回忆一下什么是简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 942.28,
+      "to": 945.94,
+      "sid": 312,
+      "location": 2,
+      "content": "要么你的回复率满足F回等于负的KX",
+      "music": 0.0
+    },
+    {
+      "from": 945.94,
+      "to": 947.79,
+      "sid": 313,
+      "location": 2,
+      "content": "要么你的位移时间",
+      "music": 0.0
+    },
+    {
+      "from": 947.79,
+      "to": 951.61,
+      "sid": 314,
+      "location": 2,
+      "content": "图像满足X等于A倍的sin欧米伽T加F",
+      "music": 0.0
+    },
+    {
+      "from": 951.61,
+      "to": 953.66,
+      "sid": 315,
+      "location": 2,
+      "content": "这是简谐运动的定义",
+      "music": 0.0
+    },
+    {
+      "from": 953.66,
+      "to": 955.66,
+      "sid": 316,
+      "location": 2,
+      "content": "所以当我想要去证明",
+      "music": 0.0
+    },
+    {
+      "from": 955.66,
+      "to": 957.6,
+      "sid": 317,
+      "location": 2,
+      "content": "单摆是一个简谐运动的时候",
+      "music": 0.0
+    },
+    {
+      "from": 957.6,
+      "to": 959.18,
+      "sid": 318,
+      "location": 2,
+      "content": "我要么去通过计算机",
+      "music": 0.0
+    },
+    {
+      "from": 959.18,
+      "to": 961.66,
+      "sid": 319,
+      "location": 2,
+      "content": "或者通过拍照的方式得到这个单白",
+      "music": 0.0
+    },
+    {
+      "from": 961.66,
+      "to": 962.98,
+      "sid": 320,
+      "location": 2,
+      "content": "怎么样左右摆动的",
+      "music": 0.0
+    },
+    {
+      "from": 962.98,
+      "to": 964.2,
+      "sid": 321,
+      "location": 2,
+      "content": "是不是那个位移图像",
+      "music": 0.0
+    },
+    {
+      "from": 964.2,
+      "to": 966.1,
+      "sid": 322,
+      "location": 2,
+      "content": "但这个图像是不是比较难操作",
+      "music": 0.0
+    },
+    {
+      "from": 966.1,
+      "to": 967.48,
+      "sid": 323,
+      "location": 2,
+      "content": "所以我们选另外一种操作",
+      "music": 0.0
+    },
+    {
+      "from": 967.48,
+      "to": 970.96,
+      "sid": 324,
+      "location": 2,
+      "content": "我们就是怎么样证明他的回复率满足这个",
+      "music": 0.0
+    },
+    {
+      "from": 970.96,
+      "to": 972.24,
+      "sid": 325,
+      "location": 2,
+      "content": "但是在证明的过程中",
+      "music": 0.0
+    },
+    {
+      "from": 972.24,
+      "to": 975.78,
+      "sid": 326,
+      "location": 2,
+      "content": "我们发现这个回复力永远不可能跟位移相反",
+      "music": 0.0
+    },
+    {
+      "from": 975.78,
+      "to": 978.19,
+      "sid": 327,
+      "location": 2,
+      "content": "但是我们可以做操作什么操作呢",
+      "music": 0.0
+    },
+    {
+      "from": 978.19,
+      "to": 979.79,
+      "sid": 328,
+      "location": 2,
+      "content": "把角度弄小点",
+      "music": 0.0
+    },
+    {
+      "from": 979.79,
+      "to": 981.51,
+      "sid": 329,
+      "location": 2,
+      "content": "是不是可以近似相反吗",
+      "music": 0.0
+    },
+    {
+      "from": 981.51,
+      "to": 983.04,
+      "sid": 330,
+      "location": 2,
+      "content": "很接近了是吧",
+      "music": 0.0
+    },
+    {
+      "from": 983.04,
+      "to": 984.12,
+      "sid": 331,
+      "location": 2,
+      "content": "所以很接近的时候",
+      "music": 0.0
+    },
+    {
+      "from": 984.12,
+      "to": 984.96,
+      "sid": 332,
+      "location": 2,
+      "content": "我们就哦",
+      "music": 0.0
+    },
+    {
+      "from": 984.96,
+      "to": 987.24,
+      "sid": 333,
+      "location": 2,
+      "content": "并且我们发现当角度很小的时候",
+      "music": 0.0
+    },
+    {
+      "from": 987.24,
+      "to": 991.41,
+      "sid": 334,
+      "location": 2,
+      "content": "还可以将这个sin theta近似为一个X比上L",
+      "music": 0.0
+    },
+    {
+      "from": 991.41,
+      "to": 992.53,
+      "sid": 335,
+      "location": 2,
+      "content": "那就证得了哦",
+      "music": 0.0
+    },
+    {
+      "from": 992.53,
+      "to": 994.25,
+      "sid": 336,
+      "location": 2,
+      "content": "原来当角度很小的时候",
+      "music": 0.0
+    },
+    {
+      "from": 994.25,
+      "to": 995.93,
+      "sid": 337,
+      "location": 2,
+      "content": "你的回复力跟位移的关系",
+      "music": 0.0
+    },
+    {
+      "from": 995.93,
+      "to": 997.8,
+      "sid": 338,
+      "location": 2,
+      "content": "大致是一个这样的关系",
+      "music": 0.0
+    },
+    {
+      "from": 997.8,
+      "to": 1000.76,
+      "sid": 339,
+      "location": 2,
+      "content": "那就刚好满足简谐运动的规律",
+      "music": 0.0
+    },
+    {
+      "from": 1000.76,
+      "to": 1004.69,
+      "sid": 340,
+      "location": 2,
+      "content": "所以它的核心在于能不能正正不正得出来",
+      "music": 0.0
+    },
+    {
+      "from": 1004.69,
+      "to": 1007.09,
+      "sid": 341,
+      "location": 2,
+      "content": "你下来之后要怎么样自己去证的时候",
+      "music": 0.0
+    },
+    {
+      "from": 1007.09,
+      "to": 1007.69,
+      "sid": 342,
+      "location": 2,
+      "content": "你要知道哦",
+      "music": 0.0
+    },
+    {
+      "from": 1007.69,
+      "to": 1008.87,
+      "sid": 343,
+      "location": 2,
+      "content": "原来是利用的什么",
+      "music": 0.0
+    },
+    {
+      "from": 1008.87,
+      "to": 1011.359,
+      "sid": 344,
+      "location": 2,
+      "content": "利用的这种力的分解",
+      "music": 0.0
+    },
+    {
+      "from": 1011.359,
+      "to": 1013.719,
+      "sid": 345,
+      "location": 2,
+      "content": "所以现在我们再问一句",
+      "music": 0.0
+    },
+    {
+      "from": 1013.719,
+      "to": 1015.659,
+      "sid": 346,
+      "location": 2,
+      "content": "只要是一个简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 1015.659,
+      "to": 1019.479,
+      "sid": 347,
+      "location": 2,
+      "content": "一定会有哪些东西要有回复力",
+      "music": 0.0
+    },
+    {
+      "from": 1019.479,
+      "to": 1021.45,
+      "sid": 348,
+      "location": 2,
+      "content": "还有什么要有位移",
+      "music": 0.0
+    },
+    {
+      "from": 1021.45,
+      "to": 1023.999,
+      "sid": 349,
+      "location": 2,
+      "content": "还要呢还要有周期",
+      "music": 0.0
+    },
+    {
+      "from": 1023.999,
+      "to": 1025.219,
+      "sid": 350,
+      "location": 2,
+      "content": "是对不对嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1025.219,
+      "to": 1027.159,
+      "sid": 351,
+      "location": 2,
+      "content": "还有什么振幅",
+      "music": 0.0
+    },
+    {
+      "from": 1027.159,
+      "to": 1028.839,
+      "sid": 352,
+      "location": 2,
+      "content": "回忆起来这些量没有啊",
+      "music": 0.0
+    },
+    {
+      "from": 1028.839,
+      "to": 1030.039,
+      "sid": 353,
+      "location": 2,
+      "content": "周期振幅",
+      "music": 0.0
+    },
+    {
+      "from": 1030.039,
+      "to": 1030.799,
+      "sid": 354,
+      "location": 2,
+      "content": "回复力啊",
+      "music": 0.0
+    },
+    {
+      "from": 1030.799,
+      "to": 1031.759,
+      "sid": 355,
+      "location": 2,
+      "content": "还有速度啊",
+      "music": 0.0
+    },
+    {
+      "from": 1031.759,
+      "to": 1033.119,
+      "sid": 356,
+      "location": 2,
+      "content": "能量是不是这些关系",
+      "music": 0.0
+    },
+    {
+      "from": 1033.119,
+      "to": 1035.139,
+      "sid": 357,
+      "location": 2,
+      "content": "就是我们第一节学的所有的东西",
+      "music": 0.0
+    },
+    {
+      "from": 1035.139,
+      "to": 1039.25,
+      "sid": 358,
+      "location": 2,
+      "content": "都可以放到简谐运动的这个单摆模型上面来",
+      "music": 0.0
+    },
+    {
+      "from": 1039.25,
+      "to": 1040.41,
+      "sid": 359,
+      "location": 2,
+      "content": "所以我们来找一找",
+      "music": 0.0
+    },
+    {
+      "from": 1040.41,
+      "to": 1042.45,
+      "sid": 360,
+      "location": 2,
+      "content": "现在在这个图上面开始标标东西",
+      "music": 0.0
+    },
+    {
+      "from": 1043.45,
+      "to": 1045.25,
+      "sid": 361,
+      "location": 2,
+      "content": "那你说这个简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 1045.25,
+      "to": 1048.04,
+      "sid": 362,
+      "location": 2,
+      "content": "它的平衡位置该在哪个位置",
+      "music": 0.0
+    },
+    {
+      "from": 1048.6,
+      "to": 1049.32,
+      "sid": 363,
+      "location": 2,
+      "content": "很明显",
+      "music": 0.0
+    },
+    {
+      "from": 1049.32,
+      "to": 1050.06,
+      "sid": 364,
+      "location": 2,
+      "content": "那是对吧",
+      "music": 0.0
+    },
+    {
+      "from": 1050.06,
+      "to": 1052.4,
+      "sid": 365,
+      "location": 2,
+      "content": "就哪个位置就是正中间",
+      "music": 0.0
+    },
+    {
+      "from": 1052.4,
+      "to": 1055.78,
+      "sid": 366,
+      "location": 2,
+      "content": "这里这个地方我们称之为平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1055.78,
+      "to": 1057.13,
+      "sid": 367,
+      "location": 2,
+      "content": "自己写一下",
+      "music": 0.0
+    },
+    {
+      "from": 1057.13,
+      "to": 1059.17,
+      "sid": 368,
+      "location": 2,
+      "content": "再回忆一下剪线运动",
+      "music": 0.0
+    },
+    {
+      "from": 1059.17,
+      "to": 1061.41,
+      "sid": 369,
+      "location": 2,
+      "content": "平衡位置的定义是怎么样的",
+      "music": 0.0
+    },
+    {
+      "from": 1063.82,
+      "to": 1064.78,
+      "sid": 370,
+      "location": 2,
+      "content": "有两个条件",
+      "music": 0.0
+    },
+    {
+      "from": 1064.78,
+      "to": 1068.74,
+      "sid": 371,
+      "location": 2,
+      "content": "第一个回复力为零的位置",
+      "music": 0.0
+    },
+    {
+      "from": 1068.74,
+      "to": 1071.3,
+      "sid": 372,
+      "location": 2,
+      "content": "注意是回复力为零哈",
+      "music": 0.0
+    },
+    {
+      "from": 1071.3,
+      "to": 1072.67,
+      "sid": 373,
+      "location": 2,
+      "content": "懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 1073.46,
+      "to": 1077.93,
+      "sid": 374,
+      "location": 2,
+      "content": "还有一种条件叫做当那个摆球怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1077.93,
+      "to": 1080.65,
+      "sid": 375,
+      "location": 2,
+      "content": "不动的时候是不是静止的位置吗",
+      "music": 0.0
+    },
+    {
+      "from": 1080.65,
+      "to": 1081.13,
+      "sid": 376,
+      "location": 2,
+      "content": "懂吗",
+      "music": 0.0
+    },
+    {
+      "from": 1081.13,
+      "to": 1083.09,
+      "sid": 377,
+      "location": 2,
+      "content": "不动的时候静止的位置也是这个位置",
+      "music": 0.0
+    },
+    {
+      "from": 1083.09,
+      "to": 1085.85,
+      "sid": 378,
+      "location": 2,
+      "content": "所以中间这个位置叫做平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1085.85,
+      "to": 1087.41,
+      "sid": 379,
+      "location": 2,
+      "content": "我们就一个一个来写",
+      "music": 0.0
+    },
+    {
+      "from": 1087.41,
+      "to": 1088.01,
+      "sid": 380,
+      "location": 2,
+      "content": "这是第三点",
+      "music": 0.0
+    },
+    {
+      "from": 1088.01,
+      "to": 1089.09,
+      "sid": 381,
+      "location": 2,
+      "content": "受力分析是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1089.09,
+      "to": 1090.41,
+      "sid": 382,
+      "location": 2,
+      "content": "受力分析完成之后",
+      "music": 0.0
+    },
+    {
+      "from": 1090.41,
+      "to": 1094.3,
+      "sid": 383,
+      "location": 2,
+      "content": "我们就来第四个大小点",
+      "music": 0.0
+    },
+    {
+      "from": 1094.86,
+      "to": 1100.42,
+      "sid": 384,
+      "location": 2,
+      "content": "他的一些概念的怎么样判断概念的分析",
+      "music": 0.0
+    },
+    {
+      "from": 1103.92,
+      "to": 1105.78,
+      "sid": 385,
+      "location": 2,
+      "content": "概念分析的第一个概念",
+      "music": 0.0
+    },
+    {
+      "from": 1105.78,
+      "to": 1106.56,
+      "sid": 386,
+      "location": 2,
+      "content": "刚才我们说了",
+      "music": 0.0
+    },
+    {
+      "from": 1106.56,
+      "to": 1109.34,
+      "sid": 387,
+      "location": 2,
+      "content": "就是什么平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1109.34,
+      "to": 1112.69,
+      "sid": 388,
+      "location": 2,
+      "content": "你首先得在图上面找到这个平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1113.96,
+      "to": 1115.3,
+      "sid": 389,
+      "location": 2,
+      "content": "然后再回忆嗯",
+      "music": 0.0
+    },
+    {
+      "from": 1115.3,
+      "to": 1116.0,
+      "sid": 390,
+      "location": 2,
+      "content": "平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1116.0,
+      "to": 1117.5,
+      "sid": 391,
+      "location": 2,
+      "content": "什么叫做平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1117.5,
+      "to": 1119.52,
+      "sid": 392,
+      "location": 2,
+      "content": "什么力为零的位置",
+      "music": 0.0
+    },
+    {
+      "from": 1119.52,
+      "to": 1123.11,
+      "sid": 393,
+      "location": 2,
+      "content": "所以写出来了回复力为零的位置",
+      "music": 0.0
+    },
+    {
+      "from": 1123.34,
+      "to": 1126.02,
+      "sid": 394,
+      "location": 2,
+      "content": "回复率等于零的位置",
+      "music": 0.0
+    },
+    {
+      "from": 1127.1,
+      "to": 1129.42,
+      "sid": 395,
+      "location": 2,
+      "content": "那么在这个图里面是哪个位置嘞",
+      "music": 0.0
+    },
+    {
+      "from": 1129.42,
+      "to": 1131.1,
+      "sid": 396,
+      "location": 2,
+      "content": "就是竖直的位置",
+      "music": 0.0
+    },
+    {
+      "from": 1131.1,
+      "to": 1134.42,
+      "sid": 397,
+      "location": 2,
+      "content": "OK竖直位置在图里面",
+      "music": 0.0
+    },
+    {
+      "from": 1134.42,
+      "to": 1136.88,
+      "sid": 398,
+      "location": 2,
+      "content": "那就是数值的位置",
+      "music": 0.0
+    },
+    {
+      "from": 1138.82,
+      "to": 1140.22,
+      "sid": 399,
+      "location": 2,
+      "content": "好了",
+      "music": 0.0
+    },
+    {
+      "from": 1141.78,
+      "to": 1143.14,
+      "sid": 400,
+      "location": 2,
+      "content": "然后还没完",
+      "music": 0.0
+    },
+    {
+      "from": 1143.14,
+      "to": 1145.2,
+      "sid": 401,
+      "location": 2,
+      "content": "平衡位置回复力为零",
+      "music": 0.0
+    },
+    {
+      "from": 1145.2,
+      "to": 1147.02,
+      "sid": 402,
+      "location": 2,
+      "content": "合外力为不为零",
+      "music": 0.0
+    },
+    {
+      "from": 1147.02,
+      "to": 1148.51,
+      "sid": 403,
+      "location": 2,
+      "content": "对于蛋白来讲",
+      "music": 0.0
+    },
+    {
+      "from": 1149.2,
+      "to": 1150.64,
+      "sid": 404,
+      "location": 2,
+      "content": "你老是合外力为零啊",
+      "music": 0.0
+    },
+    {
+      "from": 1150.64,
+      "to": 1151.92,
+      "sid": 405,
+      "location": 2,
+      "content": "重力跟拉力抵消了的吗",
+      "music": 0.0
+    },
+    {
+      "from": 1153.56,
+      "to": 1156.5,
+      "sid": 406,
+      "location": 2,
+      "content": "能不能抵在最下面这个位置",
+      "music": 0.0
+    },
+    {
+      "from": 1156.5,
+      "to": 1157.78,
+      "sid": 407,
+      "location": 2,
+      "content": "拉力跟重力能不能抵",
+      "music": 0.0
+    },
+    {
+      "from": 1159.7,
+      "to": 1160.46,
+      "sid": 408,
+      "location": 2,
+      "content": "那么合外力为零",
+      "music": 0.0
+    },
+    {
+      "from": 1160.46,
+      "to": 1163.639,
+      "sid": 409,
+      "location": 2,
+      "content": "度永远不能抵完",
+      "music": 0.0
+    },
+    {
+      "from": 1163.919,
+      "to": 1165.299,
+      "sid": 410,
+      "location": 2,
+      "content": "应该怎么说",
+      "music": 0.0
+    },
+    {
+      "from": 1165.299,
+      "to": 1167.599,
+      "sid": 411,
+      "location": 2,
+      "content": "你原来肯定做过无数这种题",
+      "music": 0.0
+    },
+    {
+      "from": 1167.599,
+      "to": 1169.919,
+      "sid": 412,
+      "location": 2,
+      "content": "球摆到最下面问的什么",
+      "music": 0.0
+    },
+    {
+      "from": 1169.919,
+      "to": 1173.92,
+      "sid": 413,
+      "location": 2,
+      "content": "一般是问问你绳子拉力多大",
+      "music": 0.0
+    },
+    {
+      "from": 1173.92,
+      "to": 1175.34,
+      "sid": 414,
+      "location": 2,
+      "content": "你老是简单嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1175.34,
+      "to": 1177.38,
+      "sid": 415,
+      "location": 2,
+      "content": "反正最低点绳子拉力等于重力",
+      "music": 0.0
+    },
+    {
+      "from": 1177.38,
+      "to": 1178.889,
+      "sid": 416,
+      "location": 2,
+      "content": "真的么",
+      "music": 0.0
+    },
+    {
+      "from": 1178.889,
+      "to": 1181.029,
+      "sid": 417,
+      "location": 2,
+      "content": "它在最低点的时候",
+      "music": 0.0
+    },
+    {
+      "from": 1181.029,
+      "to": 1183.48,
+      "sid": 418,
+      "location": 2,
+      "content": "它是圆周运动的最低点",
+      "music": 0.0
+    },
+    {
+      "from": 1183.48,
+      "to": 1187.02,
+      "sid": 419,
+      "location": 2,
+      "content": "所以拉力减去重力充当什么力",
+      "music": 0.0
+    },
+    {
+      "from": 1187.02,
+      "to": 1188.76,
+      "sid": 420,
+      "location": 2,
+      "content": "向心力",
+      "music": 0.0
+    },
+    {
+      "from": 1188.76,
+      "to": 1189.9,
+      "sid": 421,
+      "location": 2,
+      "content": "懂我意思没有",
+      "music": 0.0
+    },
+    {
+      "from": 1189.9,
+      "to": 1191.7,
+      "sid": 422,
+      "location": 2,
+      "content": "所以在这个位置平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1191.7,
+      "to": 1194.99,
+      "sid": 423,
+      "location": 2,
+      "content": "记住合外力不为零",
+      "music": 0.0
+    },
+    {
+      "from": 1195.75,
+      "to": 1199.23,
+      "sid": 424,
+      "location": 2,
+      "content": "它的合外力不等于零",
+      "music": 0.0
+    },
+    {
+      "from": 1199.23,
+      "to": 1200.71,
+      "sid": 425,
+      "location": 2,
+      "content": "那等于什么呢",
+      "music": 0.0
+    },
+    {
+      "from": 1201.13,
+      "to": 1205.41,
+      "sid": 426,
+      "location": 2,
+      "content": "等于绳子拉力减去球的重力",
+      "music": 0.0
+    },
+    {
+      "from": 1205.41,
+      "to": 1210.29,
+      "sid": 427,
+      "location": 2,
+      "content": "再等于一个MV平方除以运动怎么样半径",
+      "music": 0.0
+    },
+    {
+      "from": 1210.29,
+      "to": 1211.71,
+      "sid": 428,
+      "location": 2,
+      "content": "当然运动半径简单",
+      "music": 0.0
+    },
+    {
+      "from": 1211.71,
+      "to": 1215.89,
+      "sid": 429,
+      "location": 2,
+      "content": "就是那个绳子的什么长度LOK所以记住啊",
+      "music": 0.0
+    },
+    {
+      "from": 1215.89,
+      "to": 1221.31,
+      "sid": 430,
+      "location": 2,
+      "content": "这是关于它的一个最低点力比较多啊",
+      "music": 0.0
+    },
+    {
+      "from": 1221.31,
+      "to": 1223.45,
+      "sid": 431,
+      "location": 2,
+      "content": "现在合外力是不为零的最低点",
+      "music": 0.0
+    },
+    {
+      "from": 1223.45,
+      "to": 1225.3,
+      "sid": 432,
+      "location": 2,
+      "content": "但是回复力为零",
+      "music": 0.0
+    },
+    {
+      "from": 1225.3,
+      "to": 1226.34,
+      "sid": 433,
+      "location": 2,
+      "content": "懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 1226.34,
+      "to": 1227.36,
+      "sid": 434,
+      "location": 2,
+      "content": "那我们就想了",
+      "music": 0.0
+    },
+    {
+      "from": 1227.36,
+      "to": 1229.08,
+      "sid": 435,
+      "location": 2,
+      "content": "为什么在这个模型里面",
+      "music": 0.0
+    },
+    {
+      "from": 1229.08,
+      "to": 1232.0,
+      "sid": 436,
+      "location": 2,
+      "content": "回复力不是合外力",
+      "music": 0.0
+    },
+    {
+      "from": 1234.18,
+      "to": 1238.76,
+      "sid": 437,
+      "location": 2,
+      "content": "因为这个单摆模型里面",
+      "music": 0.0
+    },
+    {
+      "from": 1238.76,
+      "to": 1241.74,
+      "sid": 438,
+      "location": 2,
+      "content": "回复率是不是合外力提供的",
+      "music": 0.0
+    },
+    {
+      "from": 1242.26,
+      "to": 1245.34,
+      "sid": 439,
+      "location": 2,
+      "content": "并不是回复力是什么低提供的",
+      "music": 0.0
+    },
+    {
+      "from": 1246.34,
+      "to": 1250.42,
+      "sid": 440,
+      "location": 2,
+      "content": "所以第二个点回复力问题",
+      "music": 0.0
+    },
+    {
+      "from": 1252.0,
+      "to": 1253.92,
+      "sid": 441,
+      "location": 2,
+      "content": "回复力来了",
+      "music": 0.0
+    },
+    {
+      "from": 1253.92,
+      "to": 1256.659,
+      "sid": 442,
+      "location": 2,
+      "content": "单摆的回复力由什么来提供",
+      "music": 0.0
+    },
+    {
+      "from": 1256.659,
+      "to": 1263.96,
+      "sid": 443,
+      "location": 2,
+      "content": "由重力的一个分力来提供写啊",
+      "music": 0.0
+    },
+    {
+      "from": 1263.96,
+      "to": 1269.04,
+      "sid": 444,
+      "location": 2,
+      "content": "由重力的一个分力来提供",
+      "music": 0.0
+    },
+    {
+      "from": 1270.74,
+      "to": 1274.1,
+      "sid": 445,
+      "location": 2,
+      "content": "重力的一个分力来提供",
+      "music": 0.0
+    },
+    {
+      "from": 1275.45,
+      "to": 1280.31,
+      "sid": 446,
+      "location": 2,
+      "content": "每一句话都是久别重逢",
+      "music": 0.0
+    },
+    {
+      "from": 1280.31,
+      "to": 1282.65,
+      "sid": 447,
+      "location": 2,
+      "content": "在第一节课我就给你讲过了",
+      "music": 0.0
+    },
+    {
+      "from": 1282.65,
+      "to": 1285.7,
+      "sid": 448,
+      "location": 2,
+      "content": "我说回复力可以由合力来提供",
+      "music": 0.0
+    },
+    {
+      "from": 1285.7,
+      "to": 1287.64,
+      "sid": 449,
+      "location": 2,
+      "content": "也可以由分力来提供",
+      "music": 0.0
+    },
+    {
+      "from": 1287.64,
+      "to": 1289.02,
+      "sid": 450,
+      "location": 2,
+      "content": "这就是很典型的一种",
+      "music": 0.0
+    },
+    {
+      "from": 1289.02,
+      "to": 1292.32,
+      "sid": 451,
+      "location": 2,
+      "content": "由重力的一个分力来提供的恢复力",
+      "music": 0.0
+    },
+    {
+      "from": 1293.32,
+      "to": 1294.02,
+      "sid": 452,
+      "location": 2,
+      "content": "能理解",
+      "music": 0.0
+    },
+    {
+      "from": 1294.02,
+      "to": 1295.54,
+      "sid": 453,
+      "location": 2,
+      "content": "而在最低点的时候",
+      "music": 0.0
+    },
+    {
+      "from": 1295.54,
+      "to": 1298.23,
+      "sid": 454,
+      "location": 2,
+      "content": "重力没有一个水平的分力了吧",
+      "music": 0.0
+    },
+    {
+      "from": 1298.23,
+      "to": 1300.65,
+      "sid": 455,
+      "location": 2,
+      "content": "重力在最低点没有水平分力的呗",
+      "music": 0.0
+    },
+    {
+      "from": 1300.65,
+      "to": 1302.49,
+      "sid": 456,
+      "location": 2,
+      "content": "所以就相当于回复力为零了",
+      "music": 0.0
+    },
+    {
+      "from": 1302.49,
+      "to": 1303.91,
+      "sid": 457,
+      "location": 2,
+      "content": "OK就这样的",
+      "music": 0.0
+    },
+    {
+      "from": 1303.91,
+      "to": 1305.97,
+      "sid": 458,
+      "location": 2,
+      "content": "所以由重力的一个分力来提供",
+      "music": 0.0
+    },
+    {
+      "from": 1305.97,
+      "to": 1309.54,
+      "sid": 459,
+      "location": 2,
+      "content": "切记不能跟合外力怎么样搞混了哈",
+      "music": 0.0
+    },
+    {
+      "from": 1309.54,
+      "to": 1311.46,
+      "sid": 460,
+      "location": 2,
+      "content": "跟拉力有没有关系",
+      "music": 0.0
+    },
+    {
+      "from": 1311.46,
+      "to": 1312.56,
+      "sid": 461,
+      "location": 2,
+      "content": "没有哈",
+      "music": 0.0
+    },
+    {
+      "from": 1312.56,
+      "to": 1312.94,
+      "sid": 462,
+      "location": 2,
+      "content": "注意啊",
+      "music": 0.0
+    },
+    {
+      "from": 1312.94,
+      "to": 1314.92,
+      "sid": 463,
+      "location": 2,
+      "content": "这个回复力跟拉力是没有关系的",
+      "music": 0.0
+    },
+    {
+      "from": 1314.92,
+      "to": 1316.6,
+      "sid": 464,
+      "location": 2,
+      "content": "OK跟拉力是没有关系的",
+      "music": 0.0
+    },
+    {
+      "from": 1316.6,
+      "to": 1320.02,
+      "sid": 465,
+      "location": 2,
+      "content": "所以你在这写由重力的一个分力提供与合力",
+      "music": 0.0
+    },
+    {
+      "from": 1320.02,
+      "to": 1322.4,
+      "sid": 466,
+      "location": 2,
+      "content": "与拉力没有必然联系",
+      "music": 0.0
+    },
+    {
+      "from": 1323.26,
+      "to": 1329.179,
+      "sid": 467,
+      "location": 2,
+      "content": "与合力拉力无必然联系",
+      "music": 0.0
+    },
+    {
+      "from": 1330.819,
+      "to": 1333.56,
+      "sid": 468,
+      "location": 2,
+      "content": "就这几个是不相关的",
+      "music": 0.0
+    },
+    {
+      "from": 1336.48,
+      "to": 1338.04,
+      "sid": 469,
+      "location": 2,
+      "content": "在做概念判断的时候",
+      "music": 0.0
+    },
+    {
+      "from": 1338.04,
+      "to": 1339.0,
+      "sid": 470,
+      "location": 2,
+      "content": "你要明白好",
+      "music": 0.0
+    },
+    {
+      "from": 1339.0,
+      "to": 1340.38,
+      "sid": 471,
+      "location": 2,
+      "content": "这是回复力的问题",
+      "music": 0.0
+    },
+    {
+      "from": 1340.38,
+      "to": 1342.23,
+      "sid": 472,
+      "location": 2,
+      "content": "由这些力提供",
+      "music": 0.0
+    },
+    {
+      "from": 1342.55,
+      "to": 1343.31,
+      "sid": 473,
+      "location": 2,
+      "content": "那你想啊",
+      "music": 0.0
+    },
+    {
+      "from": 1343.31,
+      "to": 1345.18,
+      "sid": 474,
+      "location": 2,
+      "content": "除了回复里还有些什么东西",
+      "music": 0.0
+    },
+    {
+      "from": 1345.18,
+      "to": 1346.34,
+      "sid": 475,
+      "location": 2,
+      "content": "除了平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1346.34,
+      "to": 1347.86,
+      "sid": 476,
+      "location": 2,
+      "content": "除了恢复力还应该有哪些量",
+      "music": 0.0
+    },
+    {
+      "from": 1349.34,
+      "to": 1351.68,
+      "sid": 477,
+      "location": 2,
+      "content": "它的位移位移这个比较简单是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1351.68,
+      "to": 1354.28,
+      "sid": 478,
+      "location": 2,
+      "content": "振幅振幅就是什么",
+      "music": 0.0
+    },
+    {
+      "from": 1354.28,
+      "to": 1357.96,
+      "sid": 479,
+      "location": 2,
+      "content": "对了最大位移的位移方再来嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1357.96,
+      "to": 1359.32,
+      "sid": 480,
+      "location": 2,
+      "content": "振幅",
+      "music": 0.0
+    },
+    {
+      "from": 1361.52,
+      "to": 1363.52,
+      "sid": 481,
+      "location": 2,
+      "content": "振幅就是",
+      "music": 0.0
+    },
+    {
+      "from": 1364.87,
+      "to": 1366.87,
+      "sid": 482,
+      "location": 2,
+      "content": "平衡位置到什么的距离",
+      "music": 0.0
+    },
+    {
+      "from": 1366.87,
+      "to": 1368.43,
+      "sid": 483,
+      "location": 2,
+      "content": "到最什么点",
+      "music": 0.0
+    },
+    {
+      "from": 1368.43,
+      "to": 1368.97,
+      "sid": 484,
+      "location": 2,
+      "content": "在这里",
+      "music": 0.0
+    },
+    {
+      "from": 1368.97,
+      "to": 1371.949,
+      "sid": 485,
+      "location": 2,
+      "content": "在这个模型里面最高点对吧",
+      "music": 0.0
+    },
+    {
+      "from": 1371.949,
+      "to": 1374.609,
+      "sid": 486,
+      "location": 2,
+      "content": "它的最高点一定就是它的一个最远的地方",
+      "music": 0.0
+    },
+    {
+      "from": 1374.609,
+      "to": 1378.82,
+      "sid": 487,
+      "location": 2,
+      "content": "所以就是平衡位置到最高点的距离",
+      "music": 0.0
+    },
+    {
+      "from": 1380.46,
+      "to": 1381.5,
+      "sid": 488,
+      "location": 2,
+      "content": "不是高度哈对吧",
+      "music": 0.0
+    },
+    {
+      "from": 1381.5,
+      "to": 1382.54,
+      "sid": 489,
+      "location": 2,
+      "content": "是位移哈",
+      "music": 0.0
+    },
+    {
+      "from": 1382.54,
+      "to": 1384.42,
+      "sid": 490,
+      "location": 2,
+      "content": "平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1386.04,
+      "to": 1389.36,
+      "sid": 491,
+      "location": 2,
+      "content": "到最高点的位移",
+      "music": 0.0
+    },
+    {
+      "from": 1392.54,
+      "to": 1397.9,
+      "sid": 492,
+      "location": 2,
+      "content": "平衡位置到最高点的位移就是它的振幅",
+      "music": 0.0
+    },
+    {
+      "from": 1397.9,
+      "to": 1400.42,
+      "sid": 493,
+      "location": 2,
+      "content": "同样的它有正向的最大位置",
+      "music": 0.0
+    },
+    {
+      "from": 1400.42,
+      "to": 1402.58,
+      "sid": 494,
+      "location": 2,
+      "content": "也有什么反向的最大位置",
+      "music": 0.0
+    },
+    {
+      "from": 1402.58,
+      "to": 1405.05,
+      "sid": 495,
+      "location": 2,
+      "content": "这两个位置是相互对称的",
+      "music": 0.0
+    },
+    {
+      "from": 1405.05,
+      "to": 1406.17,
+      "sid": 496,
+      "location": 2,
+      "content": "能理解的",
+      "music": 0.0
+    },
+    {
+      "from": 1406.17,
+      "to": 1408.67,
+      "sid": 497,
+      "location": 2,
+      "content": "OK这样当然除了振幅还有哪些量呢",
+      "music": 0.0
+    },
+    {
+      "from": 1408.67,
+      "to": 1411.19,
+      "sid": 498,
+      "location": 2,
+      "content": "想想振幅嗯",
+      "music": 0.0
+    },
+    {
+      "from": 1411.19,
+      "to": 1412.83,
+      "sid": 499,
+      "location": 2,
+      "content": "回复力哦",
+      "music": 0.0
+    },
+    {
+      "from": 1412.83,
+      "to": 1413.87,
+      "sid": 500,
+      "location": 2,
+      "content": "周期是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1413.87,
+      "to": 1416.13,
+      "sid": 501,
+      "location": 2,
+      "content": "周期是一个非常重要的概念",
+      "music": 0.0
+    },
+    {
+      "from": 1416.13,
+      "to": 1420.34,
+      "sid": 502,
+      "location": 2,
+      "content": "因为我们想原来我们讲那个弹簧振子的周期",
+      "music": 0.0
+    },
+    {
+      "from": 1420.34,
+      "to": 1424.23,
+      "sid": 503,
+      "location": 2,
+      "content": "那想这个东西的周期该怎么去算对",
+      "music": 0.0
+    },
+    {
+      "from": 1424.23,
+      "to": 1426.55,
+      "sid": 504,
+      "location": 2,
+      "content": "是不是从最右边到最左边",
+      "music": 0.0
+    },
+    {
+      "from": 1426.55,
+      "to": 1429.99,
+      "sid": 505,
+      "location": 2,
+      "content": "就是一个周期对应该怎么样回去",
+      "music": 0.0
+    },
+    {
+      "from": 1429.99,
+      "to": 1431.91,
+      "sid": 506,
+      "location": 2,
+      "content": "从比如说从最右边开始嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1431.91,
+      "to": 1434.31,
+      "sid": 507,
+      "location": 2,
+      "content": "先过来这里算几个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1434.31,
+      "to": 1437.03,
+      "sid": 508,
+      "location": 2,
+      "content": "1/4再过来算1/4",
+      "music": 0.0
+    },
+    {
+      "from": 1437.03,
+      "to": 1438.51,
+      "sid": 509,
+      "location": 2,
+      "content": "再回来算1/4",
+      "music": 0.0
+    },
+    {
+      "from": 1438.51,
+      "to": 1439.81,
+      "sid": 510,
+      "location": 2,
+      "content": "最后回到怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1439.81,
+      "to": 1441.75,
+      "sid": 511,
+      "location": 2,
+      "content": "原位置是1/4",
+      "music": 0.0
+    },
+    {
+      "from": 1441.75,
+      "to": 1444.65,
+      "sid": 512,
+      "location": 2,
+      "content": "那是不是就是说从这个点出发",
+      "music": 0.0
+    },
+    {
+      "from": 1444.65,
+      "to": 1447.39,
+      "sid": 513,
+      "location": 2,
+      "content": "再回到这个点就是一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1447.82,
+      "to": 1448.74,
+      "sid": 514,
+      "location": 2,
+      "content": "你想吧",
+      "music": 0.0
+    },
+    {
+      "from": 1448.74,
+      "to": 1453.68,
+      "sid": 515,
+      "location": 2,
+      "content": "我从右边出发再回到右边就是一个周期了对吧",
+      "music": 0.0
+    },
+    {
+      "from": 1453.68,
+      "to": 1455.56,
+      "sid": 516,
+      "location": 2,
+      "content": "从右边出发回到右边也是一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1455.56,
+      "to": 1456.7,
+      "sid": 517,
+      "location": 2,
+      "content": "从左边这里出发",
+      "music": 0.0
+    },
+    {
+      "from": 1456.7,
+      "to": 1458.04,
+      "sid": 518,
+      "location": 2,
+      "content": "回到左边也是一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1458.04,
+      "to": 1459.2,
+      "sid": 519,
+      "location": 2,
+      "content": "所以我推出来了",
+      "music": 0.0
+    },
+    {
+      "from": 1459.2,
+      "to": 1460.12,
+      "sid": 520,
+      "location": 2,
+      "content": "从某个点出发",
+      "music": 0.0
+    },
+    {
+      "from": 1460.12,
+      "to": 1461.86,
+      "sid": 521,
+      "location": 2,
+      "content": "回到这个点就是一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1462.35,
+      "to": 1465.09,
+      "sid": 522,
+      "location": 2,
+      "content": "嗯你随便搞一个你就明白了呢",
+      "music": 0.0
+    },
+    {
+      "from": 1465.09,
+      "to": 1467.97,
+      "sid": 523,
+      "location": 2,
+      "content": "我从中间出去回来是不是一个六七",
+      "music": 0.0
+    },
+    {
+      "from": 1467.97,
+      "to": 1468.969,
+      "sid": 524,
+      "location": 2,
+      "content": "是不是",
+      "music": 0.0
+    },
+    {
+      "from": 1468.969,
+      "to": 1472.129,
+      "sid": 525,
+      "location": 2,
+      "content": "所以你不能够讲从某点出发再回到某个点",
+      "music": 0.0
+    },
+    {
+      "from": 1472.129,
+      "to": 1473.42,
+      "sid": 526,
+      "location": 2,
+      "content": "就是一个周期啊",
+      "music": 0.0
+    },
+    {
+      "from": 1473.42,
+      "to": 1475.18,
+      "sid": 527,
+      "location": 2,
+      "content": "那句话是怎么说来着",
+      "music": 0.0
+    },
+    {
+      "from": 1475.18,
+      "to": 1477.5,
+      "sid": 528,
+      "location": 2,
+      "content": "什么叫一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1478.54,
+      "to": 1483.9,
+      "sid": 529,
+      "location": 2,
+      "content": "两次以相同的运动状态经过同一点",
+      "music": 0.0
+    },
+    {
+      "from": 1483.9,
+      "to": 1486.179,
+      "sid": 530,
+      "location": 2,
+      "content": "即为一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1486.179,
+      "to": 1489.819,
+      "sid": 531,
+      "location": 2,
+      "content": "以相同的运动状态经过同一点",
+      "music": 0.0
+    },
+    {
+      "from": 1489.819,
+      "to": 1492.399,
+      "sid": 532,
+      "location": 2,
+      "content": "这就能把中间这个地方给抹去了",
+      "music": 0.0
+    },
+    {
+      "from": 1492.399,
+      "to": 1495.9,
+      "sid": 533,
+      "location": 2,
+      "content": "比如说最开始我以速度往哪边经过",
+      "music": 0.0
+    },
+    {
+      "from": 1495.9,
+      "to": 1497.88,
+      "sid": 534,
+      "location": 2,
+      "content": "速度往右是不是经过这个点",
+      "music": 0.0
+    },
+    {
+      "from": 1497.88,
+      "to": 1499.06,
+      "sid": 535,
+      "location": 2,
+      "content": "我第一次回来的时候",
+      "music": 0.0
+    },
+    {
+      "from": 1499.06,
+      "to": 1500.12,
+      "sid": 536,
+      "location": 2,
+      "content": "速度是往哪边的",
+      "music": 0.0
+    },
+    {
+      "from": 1500.12,
+      "to": 1502.42,
+      "sid": 537,
+      "location": 2,
+      "content": "往左那就不是以相同的状态",
+      "music": 0.0
+    },
+    {
+      "from": 1502.42,
+      "to": 1503.63,
+      "sid": 538,
+      "location": 2,
+      "content": "是不是经过了",
+      "music": 0.0
+    },
+    {
+      "from": 1503.63,
+      "to": 1504.87,
+      "sid": 539,
+      "location": 2,
+      "content": "懂我意思没有",
+      "music": 0.0
+    },
+    {
+      "from": 1504.87,
+      "to": 1506.27,
+      "sid": 540,
+      "location": 2,
+      "content": "所以再写第四点",
+      "music": 0.0
+    },
+    {
+      "from": 1506.27,
+      "to": 1511.94,
+      "sid": 541,
+      "location": 2,
+      "content": "它的周期其实还是在复习前面的知识点哈",
+      "music": 0.0
+    },
+    {
+      "from": 1511.94,
+      "to": 1514.8,
+      "sid": 542,
+      "location": 2,
+      "content": "周期叫做两次",
+      "music": 0.0
+    },
+    {
+      "from": 1514.8,
+      "to": 1519.86,
+      "sid": 543,
+      "location": 2,
+      "content": "以相同的什么运动状态经过同一点",
+      "music": 0.0
+    },
+    {
+      "from": 1521.0,
+      "to": 1524.56,
+      "sid": 544,
+      "location": 2,
+      "content": "两次相同的运动状态",
+      "music": 0.0
+    },
+    {
+      "from": 1525.6,
+      "to": 1527.36,
+      "sid": 545,
+      "location": 2,
+      "content": "经过同一点",
+      "music": 0.0
+    },
+    {
+      "from": 1532.44,
+      "to": 1536.46,
+      "sid": 546,
+      "location": 2,
+      "content": "两次以相同的运动状态经过同一点",
+      "music": 0.0
+    },
+    {
+      "from": 1536.46,
+      "to": 1538.44,
+      "sid": 547,
+      "location": 2,
+      "content": "即为一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 1538.44,
+      "to": 1541.45,
+      "sid": 548,
+      "location": 2,
+      "content": "好这些其实我们都在怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1541.45,
+      "to": 1544.139,
+      "sid": 549,
+      "location": 2,
+      "content": "都在进行定性的判断",
+      "music": 0.0
+    },
+    {
+      "from": 1544.499,
+      "to": 1546.699,
+      "sid": 550,
+      "location": 2,
+      "content": "因为还没有给你写公式啊",
+      "music": 0.0
+    },
+    {
+      "from": 1546.699,
+      "to": 1549.459,
+      "sid": 551,
+      "location": 2,
+      "content": "现在我们就要来点什么呀",
+      "music": 0.0
+    },
+    {
+      "from": 1549.459,
+      "to": 1550.95,
+      "sid": 552,
+      "location": 2,
+      "content": "来点计算了",
+      "music": 0.0
+    },
+    {
+      "from": 1550.95,
+      "to": 1552.43,
+      "sid": 553,
+      "location": 2,
+      "content": "首先这个单摆的呢",
+      "music": 0.0
+    },
+    {
+      "from": 1552.43,
+      "to": 1555.53,
+      "sid": 554,
+      "location": 2,
+      "content": "已经证明了他是一个简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 1555.53,
+      "to": 1557.67,
+      "sid": 555,
+      "location": 2,
+      "content": "它可以怎么样来回来回正",
+      "music": 0.0
+    },
+    {
+      "from": 1557.67,
+      "to": 1558.11,
+      "sid": 556,
+      "location": 2,
+      "content": "当然啦",
+      "music": 0.0
+    },
+    {
+      "from": 1558.11,
+      "to": 1559.69,
+      "sid": 557,
+      "location": 2,
+      "content": "周期你也应该明白",
+      "music": 0.0
+    },
+    {
+      "from": 1559.69,
+      "to": 1562.19,
+      "sid": 558,
+      "location": 2,
+      "content": "现在我们就直接来写",
+      "music": 0.0
+    },
+    {
+      "from": 1562.19,
+      "to": 1565.31,
+      "sid": 559,
+      "location": 2,
+      "content": "第二个大点应该是第二个了",
+      "music": 0.0
+    },
+    {
+      "from": 1565.31,
+      "to": 1570.04,
+      "sid": 560,
+      "location": 2,
+      "content": "第二个叫做单摆的周期啊啊",
+      "music": 0.0
+    },
+    {
+      "from": 1572.6,
+      "to": 1575.48,
+      "sid": 561,
+      "location": 2,
+      "content": "单摆的周期",
+      "music": 0.0
+    },
+    {
+      "from": 1576.21,
+      "to": 1578.89,
+      "sid": 562,
+      "location": 2,
+      "content": "这里我们要补充一个小点",
+      "music": 0.0
+    },
+    {
+      "from": 1578.89,
+      "to": 1583.33,
+      "sid": 563,
+      "location": 2,
+      "content": "第一个叫做简谐运动的周期",
+      "music": 0.0
+    },
+    {
+      "from": 1588.6,
+      "to": 1592.4,
+      "sid": 564,
+      "location": 2,
+      "content": "简谐运动的周期公式",
+      "music": 0.0
+    },
+    {
+      "from": 1593.21,
+      "to": 1594.67,
+      "sid": 565,
+      "location": 2,
+      "content": "在之前的学习中",
+      "music": 0.0
+    },
+    {
+      "from": 1594.67,
+      "to": 1595.61,
+      "sid": 566,
+      "location": 2,
+      "content": "很多时候",
+      "music": 0.0
+    },
+    {
+      "from": 1595.61,
+      "to": 1599.9,
+      "sid": 567,
+      "location": 2,
+      "content": "它简谐运动是直接画给你的一个XT图像",
+      "music": 0.0
+    },
+    {
+      "from": 1599.9,
+      "to": 1601.5,
+      "sid": 568,
+      "location": 2,
+      "content": "你能直接通过那个图像",
+      "music": 0.0
+    },
+    {
+      "from": 1601.5,
+      "to": 1605.41,
+      "sid": 569,
+      "location": 2,
+      "content": "找出一个比较标准的什么周期",
+      "music": 0.0
+    },
+    {
+      "from": 1605.41,
+      "to": 1608.09,
+      "sid": 570,
+      "location": 2,
+      "content": "但现在很多时候他不会给你",
+      "music": 0.0
+    },
+    {
+      "from": 1608.09,
+      "to": 1609.51,
+      "sid": 571,
+      "location": 2,
+      "content": "直接给你周期了",
+      "music": 0.0
+    },
+    {
+      "from": 1609.51,
+      "to": 1611.91,
+      "sid": 572,
+      "location": 2,
+      "content": "我们要引入一个公式",
+      "music": 0.0
+    },
+    {
+      "from": 1613.46,
+      "to": 1614.54,
+      "sid": 573,
+      "location": 2,
+      "content": "引入公众之前",
+      "music": 0.0
+    },
+    {
+      "from": 1614.54,
+      "to": 1618.62,
+      "sid": 574,
+      "location": 2,
+      "content": "再回忆一下简谐运动的回复率必然满足什么",
+      "music": 0.0
+    },
+    {
+      "from": 1619.1,
+      "to": 1621.96,
+      "sid": 575,
+      "location": 2,
+      "content": "F回等于负的KX",
+      "music": 0.0
+    },
+    {
+      "from": 1622.28,
+      "to": 1625.82,
+      "sid": 576,
+      "location": 2,
+      "content": "所以第一个简谐运动的回复力",
+      "music": 0.0
+    },
+    {
+      "from": 1625.82,
+      "to": 1628.48,
+      "sid": 577,
+      "location": 2,
+      "content": "必有一个等于负的KX",
+      "music": 0.0
+    },
+    {
+      "from": 1628.48,
+      "to": 1631.5,
+      "sid": 578,
+      "location": 2,
+      "content": "请问这个负号是什么意思",
+      "music": 0.0
+    },
+    {
+      "from": 1632.54,
+      "to": 1635.62,
+      "sid": 579,
+      "location": 2,
+      "content": "说明回复力的方向与位移方向相反",
+      "music": 0.0
+    },
+    {
+      "from": 1635.62,
+      "to": 1636.98,
+      "sid": 580,
+      "location": 2,
+      "content": "这个X是什么",
+      "music": 0.0
+    },
+    {
+      "from": 1638.46,
+      "to": 1640.98,
+      "sid": 581,
+      "location": 2,
+      "content": "是物体振动时的位移",
+      "music": 0.0
+    },
+    {
+      "from": 1640.98,
+      "to": 1642.55,
+      "sid": 582,
+      "location": 2,
+      "content": "什么位移",
+      "music": 0.0
+    },
+    {
+      "from": 1642.55,
+      "to": 1647.69,
+      "sid": 583,
+      "location": 2,
+      "content": "从平衡位置指向当前位置的那个有向线段",
+      "music": 0.0
+    },
+    {
+      "from": 1647.69,
+      "to": 1649.73,
+      "sid": 584,
+      "location": 2,
+      "content": "它的位移的出发点都是谁",
+      "music": 0.0
+    },
+    {
+      "from": 1649.73,
+      "to": 1651.95,
+      "sid": 585,
+      "location": 2,
+      "content": "都是平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 1651.95,
+      "to": 1654.21,
+      "sid": 586,
+      "location": 2,
+      "content": "那这个K是什么",
+      "music": 0.0
+    },
+    {
+      "from": 1655.19,
+      "to": 1659.81,
+      "sid": 587,
+      "location": 2,
+      "content": "可是那个进度系数对不对不对",
+      "music": 0.0
+    },
+    {
+      "from": 1659.81,
+      "to": 1662.85,
+      "sid": 588,
+      "location": 2,
+      "content": "K只是一个他的回复力跟位移的一个",
+      "music": 0.0
+    },
+    {
+      "from": 1662.85,
+      "to": 1664.47,
+      "sid": 589,
+      "location": 2,
+      "content": "什么固定的比值",
+      "music": 0.0
+    },
+    {
+      "from": 1664.47,
+      "to": 1668.33,
+      "sid": 590,
+      "location": 2,
+      "content": "不同的振动它的比值一不一样不一样",
+      "music": 0.0
+    },
+    {
+      "from": 1668.33,
+      "to": 1671.69,
+      "sid": 591,
+      "location": 2,
+      "content": "所以我们会发现不同的简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 1671.69,
+      "to": 1673.65,
+      "sid": 592,
+      "location": 2,
+      "content": "它的比值K是不一样的",
+      "music": 0.0
+    },
+    {
+      "from": 1673.65,
+      "to": 1676.85,
+      "sid": 593,
+      "location": 2,
+      "content": "而这个K就决定了它的什么",
+      "music": 0.0
+    },
+    {
+      "from": 1676.85,
+      "to": 1679.29,
+      "sid": 594,
+      "location": 2,
+      "content": "决定了它的运动周期",
+      "music": 0.0
+    },
+    {
+      "from": 1679.29,
+      "to": 1681.83,
+      "sid": 595,
+      "location": 2,
+      "content": "所以关键一招来了",
+      "music": 0.0
+    },
+    {
+      "from": 1681.83,
+      "to": 1683.889,
+      "sid": 596,
+      "location": 2,
+      "content": "第二点",
+      "music": 0.0
+    },
+    {
+      "from": 1684.649,
+      "to": 1694.42,
+      "sid": 597,
+      "location": 2,
+      "content": "简谐运动的周期T等于二派根号下M比谁比K",
+      "music": 0.0
+    },
+    {
+      "from": 1697.54,
+      "to": 1699.9,
+      "sid": 598,
+      "location": 2,
+      "content": "拿到一个武林秘籍价的",
+      "music": 0.0
+    },
+    {
+      "from": 1699.9,
+      "to": 1701.1,
+      "sid": 599,
+      "location": 2,
+      "content": "相当于",
+      "music": 0.0
+    },
+    {
+      "from": 1702.78,
+      "to": 1706.46,
+      "sid": 600,
+      "location": 2,
+      "content": "这个东西不正直接用",
+      "music": 0.0
+    },
+    {
+      "from": 1707.95,
+      "to": 1709.23,
+      "sid": 601,
+      "location": 2,
+      "content": "记结论",
+      "music": 0.0
+    },
+    {
+      "from": 1709.23,
+      "to": 1713.94,
+      "sid": 602,
+      "location": 2,
+      "content": "周期T等于二派根号下M比K",
+      "music": 0.0
+    },
+    {
+      "from": 1713.94,
+      "to": 1715.9,
+      "sid": 603,
+      "location": 2,
+      "content": "你现在拿到之后好好的怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1715.9,
+      "to": 1716.6,
+      "sid": 604,
+      "location": 2,
+      "content": "再琢磨一下",
+      "music": 0.0
+    },
+    {
+      "from": 1716.6,
+      "to": 1720.22,
+      "sid": 605,
+      "location": 2,
+      "content": "为什么这个公式是二派根号下M比K你不用管",
+      "music": 0.0
+    },
+    {
+      "from": 1720.22,
+      "to": 1720.98,
+      "sid": 606,
+      "location": 2,
+      "content": "你只需要管的",
+      "music": 0.0
+    },
+    {
+      "from": 1720.98,
+      "to": 1725.23,
+      "sid": 607,
+      "location": 2,
+      "content": "就是公式里面各个物理量代表的意义",
+      "music": 0.0
+    },
+    {
+      "from": 1725.79,
+      "to": 1727.79,
+      "sid": 608,
+      "location": 2,
+      "content": "这个公式再说一个什么意思",
+      "music": 0.0
+    },
+    {
+      "from": 1729.51,
+      "to": 1731.87,
+      "sid": 609,
+      "location": 2,
+      "content": "想想这个公式在说什么意思",
+      "music": 0.0
+    },
+    {
+      "from": 1735.22,
+      "to": 1737.58,
+      "sid": 610,
+      "location": 2,
+      "content": "这公式在说什么",
+      "music": 0.0
+    },
+    {
+      "from": 1741.58,
+      "to": 1746.06,
+      "sid": 611,
+      "location": 2,
+      "content": "再说T我只乘一下T等于的嘛是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1747.57,
+      "to": 1749.97,
+      "sid": 612,
+      "location": 2,
+      "content": "这个公式它说明了一个意义",
+      "music": 0.0
+    },
+    {
+      "from": 1749.97,
+      "to": 1753.609,
+      "sid": 613,
+      "location": 2,
+      "content": "就是对于一个简谐运动而言",
+      "music": 0.0
+    },
+    {
+      "from": 1753.609,
+      "to": 1756.31,
+      "sid": 614,
+      "location": 2,
+      "content": "它的周期可以等于什么",
+      "music": 0.0
+    },
+    {
+      "from": 1756.31,
+      "to": 1761.61,
+      "sid": 615,
+      "location": 2,
+      "content": "等于二派去乘以根号下M去除什么除以K",
+      "music": 0.0
+    },
+    {
+      "from": 1761.61,
+      "to": 1765.07,
+      "sid": 616,
+      "location": 2,
+      "content": "这个M就是那个镇子的质量",
+      "music": 0.0
+    },
+    {
+      "from": 1765.07,
+      "to": 1770.08,
+      "sid": 617,
+      "location": 2,
+      "content": "这个K就是它回复率里面的那个比例系数",
+      "music": 0.0
+    },
+    {
+      "from": 1770.08,
+      "to": 1771.92,
+      "sid": 618,
+      "location": 2,
+      "content": "它是经过大量的实验",
+      "music": 0.0
+    },
+    {
+      "from": 1771.92,
+      "to": 1772.82,
+      "sid": 619,
+      "location": 2,
+      "content": "以及什么",
+      "music": 0.0
+    },
+    {
+      "from": 1772.82,
+      "to": 1776.94,
+      "sid": 620,
+      "location": 2,
+      "content": "以及数学里面的推导来推得的这个公式",
+      "music": 0.0
+    },
+    {
+      "from": 1776.94,
+      "to": 1780.56,
+      "sid": 621,
+      "location": 2,
+      "content": "所以你想要去找一个简谐运动的周期",
+      "music": 0.0
+    },
+    {
+      "from": 1780.56,
+      "to": 1782.13,
+      "sid": 622,
+      "location": 2,
+      "content": "你要找到哪些量",
+      "music": 0.0
+    },
+    {
+      "from": 1783.21,
+      "to": 1785.07,
+      "sid": 623,
+      "location": 2,
+      "content": "你要找到它的质量",
+      "music": 0.0
+    },
+    {
+      "from": 1785.07,
+      "to": 1789.29,
+      "sid": 624,
+      "location": 2,
+      "content": "你还知道什么那个K找那个K就相当于找什么",
+      "music": 0.0
+    },
+    {
+      "from": 1789.29,
+      "to": 1791.45,
+      "sid": 625,
+      "location": 2,
+      "content": "要找是不是那个回复力公式",
+      "music": 0.0
+    },
+    {
+      "from": 1791.45,
+      "to": 1793.93,
+      "sid": 626,
+      "location": 2,
+      "content": "所以现在我们其实已经有一个",
+      "music": 0.0
+    },
+    {
+      "from": 1793.93,
+      "to": 1795.07,
+      "sid": 627,
+      "location": 2,
+      "content": "剪线运动摆在面前了",
+      "music": 0.0
+    },
+    {
+      "from": 1795.07,
+      "to": 1798.66,
+      "sid": 628,
+      "location": 2,
+      "content": "什么单摆是不是个斜线运动",
+      "music": 0.0
+    },
+    {
+      "from": 1798.66,
+      "to": 1801.18,
+      "sid": 629,
+      "location": 2,
+      "content": "在某种意义上它是",
+      "music": 0.0
+    },
+    {
+      "from": 1801.18,
+      "to": 1803.9,
+      "sid": 630,
+      "location": 2,
+      "content": "所以我能不能直接现在得到",
+      "music": 0.0
+    },
+    {
+      "from": 1803.9,
+      "to": 1805.929,
+      "sid": 631,
+      "location": 2,
+      "content": "单摆的周期是多少了",
+      "music": 0.0
+    },
+    {
+      "from": 1807.74,
+      "to": 1811.86,
+      "sid": 632,
+      "location": 2,
+      "content": "所以来写单摆的周期",
+      "music": 0.0
+    },
+    {
+      "from": 1812.629,
+      "to": 1813.989,
+      "sid": 633,
+      "location": 2,
+      "content": "对于单摆来讲",
+      "music": 0.0
+    },
+    {
+      "from": 1813.989,
+      "to": 1815.169,
+      "sid": 634,
+      "location": 2,
+      "content": "直接套公式",
+      "music": 0.0
+    },
+    {
+      "from": 1815.169,
+      "to": 1817.09,
+      "sid": 635,
+      "location": 2,
+      "content": "单摆的回复率是多少",
+      "music": 0.0
+    },
+    {
+      "from": 1817.33,
+      "to": 1821.95,
+      "sid": 636,
+      "location": 2,
+      "content": "L负负的mg比L乘以什么X",
+      "music": 0.0
+    },
+    {
+      "from": 1821.95,
+      "to": 1825.85,
+      "sid": 637,
+      "location": 2,
+      "content": "所以说我们来给你写完整哈",
+      "music": 0.0
+    },
+    {
+      "from": 1826.17,
+      "to": 1834.62,
+      "sid": 638,
+      "location": 2,
+      "content": "第一个单摆的回复力等于负的mg比L乘以谁X",
+      "music": 0.0
+    },
+    {
+      "from": 1834.62,
+      "to": 1838.92,
+      "sid": 639,
+      "location": 2,
+      "content": "所以第二点就有了单摆的周期应该等于什么",
+      "music": 0.0
+    },
+    {
+      "from": 1838.92,
+      "to": 1844.28,
+      "sid": 640,
+      "location": 2,
+      "content": "二派快算快算多少吧",
+      "music": 0.0
+    },
+    {
+      "from": 1844.94,
+      "to": 1847.66,
+      "sid": 641,
+      "location": 2,
+      "content": "GL你这个把那个K带成什么玩意儿",
+      "music": 0.0
+    },
+    {
+      "from": 1847.66,
+      "to": 1849.34,
+      "sid": 642,
+      "location": 2,
+      "content": "MG比L就行了是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1849.34,
+      "to": 1851.74,
+      "sid": 643,
+      "location": 2,
+      "content": "MG放在这MM约掉L导上去",
+      "music": 0.0
+    },
+    {
+      "from": 1851.74,
+      "to": 1855.92,
+      "sid": 644,
+      "location": 2,
+      "content": "二派根号下LO比什么",
+      "music": 0.0
+    },
+    {
+      "from": 1855.92,
+      "to": 1862.88,
+      "sid": 645,
+      "location": 2,
+      "content": "L比G这个公式一定要牢牢记住",
+      "music": 0.0
+    },
+    {
+      "from": 1864.12,
+      "to": 1865.68,
+      "sid": 646,
+      "location": 2,
+      "content": "必须记住",
+      "music": 0.0
+    },
+    {
+      "from": 1865.68,
+      "to": 1868.44,
+      "sid": 647,
+      "location": 2,
+      "content": "记不住就坏了",
+      "music": 0.0
+    },
+    {
+      "from": 1868.97,
+      "to": 1872.69,
+      "sid": 648,
+      "location": 2,
+      "content": "单摆的周期公式T等于二派根号下",
+      "music": 0.0
+    },
+    {
+      "from": 1872.69,
+      "to": 1876.36,
+      "sid": 649,
+      "location": 2,
+      "content": "L比上G意味着什么",
+      "music": 0.0
+    },
+    {
+      "from": 1877.92,
+      "to": 1881.36,
+      "sid": 650,
+      "location": 2,
+      "content": "意味着单摆的周期跟哪些量有关",
+      "music": 0.0
+    },
+    {
+      "from": 1883.4,
+      "to": 1886.36,
+      "sid": 651,
+      "location": 2,
+      "content": "L就是那个摆绳的怎么样长度",
+      "music": 0.0
+    },
+    {
+      "from": 1886.36,
+      "to": 1889.54,
+      "sid": 652,
+      "location": 2,
+      "content": "既是你的重力加速度",
+      "music": 0.0
+    },
+    {
+      "from": 1889.54,
+      "to": 1890.2,
+      "sid": 653,
+      "location": 2,
+      "content": "二派不错",
+      "music": 0.0
+    },
+    {
+      "from": 1890.2,
+      "to": 1891.18,
+      "sid": 654,
+      "location": 2,
+      "content": "是个常量是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1891.18,
+      "to": 1892.64,
+      "sid": 655,
+      "location": 2,
+      "content": "所以它会从哪些地方考",
+      "music": 0.0
+    },
+    {
+      "from": 1892.64,
+      "to": 1895.659,
+      "sid": 656,
+      "location": 2,
+      "content": "你直什么关系",
+      "music": 0.0
+    },
+    {
+      "from": 1895.659,
+      "to": 1897.259,
+      "sid": 657,
+      "location": 2,
+      "content": "如果他让你考周期",
+      "music": 0.0
+    },
+    {
+      "from": 1897.259,
+      "to": 1898.379,
+      "sid": 658,
+      "location": 2,
+      "content": "一般考到几个量值",
+      "music": 0.0
+    },
+    {
+      "from": 1899.659,
+      "to": 1901.379,
+      "sid": 659,
+      "location": 2,
+      "content": "你感觉起来老是那么简单嘛",
+      "music": 0.0
+    },
+    {
+      "from": 1901.379,
+      "to": 1903.12,
+      "sid": 660,
+      "location": 2,
+      "content": "最多就考个这个摆长山",
+      "music": 0.0
+    },
+    {
+      "from": 1903.12,
+      "to": 1904.76,
+      "sid": 661,
+      "location": 2,
+      "content": "但是在单摆中",
+      "music": 0.0
+    },
+    {
+      "from": 1904.76,
+      "to": 1907.46,
+      "sid": 662,
+      "location": 2,
+      "content": "这个G是经常要考的东西",
+      "music": 0.0
+    },
+    {
+      "from": 1907.46,
+      "to": 1908.94,
+      "sid": 663,
+      "location": 2,
+      "content": "那肯定就问了是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1908.94,
+      "to": 1911.42,
+      "sid": 664,
+      "location": 2,
+      "content": "既又不变考什么呢",
+      "music": 0.0
+    },
+    {
+      "from": 1911.54,
+      "to": 1914.38,
+      "sid": 665,
+      "location": 2,
+      "content": "很多地方既是要变的",
+      "music": 0.0
+    },
+    {
+      "from": 1915.7,
+      "to": 1917.7,
+      "sid": 666,
+      "location": 2,
+      "content": "不仅仅是什么月球的问题啊",
+      "music": 0.0
+    },
+    {
+      "from": 1917.7,
+      "to": 1919.96,
+      "sid": 667,
+      "location": 2,
+      "content": "还有什么还有什么纬度",
+      "music": 0.0
+    },
+    {
+      "from": 1919.96,
+      "to": 1921.34,
+      "sid": 668,
+      "location": 2,
+      "content": "海拔这些都很简单了",
+      "music": 0.0
+    },
+    {
+      "from": 1921.34,
+      "to": 1922.34,
+      "sid": 669,
+      "location": 2,
+      "content": "什么纬度啊",
+      "music": 0.0
+    },
+    {
+      "from": 1922.34,
+      "to": 1923.4,
+      "sid": 670,
+      "location": 2,
+      "content": "海拔这些都很简单",
+      "music": 0.0
+    },
+    {
+      "from": 1923.4,
+      "to": 1924.32,
+      "sid": 671,
+      "location": 2,
+      "content": "月球都简单",
+      "music": 0.0
+    },
+    {
+      "from": 1924.32,
+      "to": 1925.62,
+      "sid": 672,
+      "location": 2,
+      "content": "难的是后面的东西",
+      "music": 0.0
+    },
+    {
+      "from": 1925.62,
+      "to": 1927.76,
+      "sid": 673,
+      "location": 2,
+      "content": "OK马上待会就给你讲",
+      "music": 0.0
+    },
+    {
+      "from": 1927.76,
+      "to": 1930.1,
+      "sid": 674,
+      "location": 2,
+      "content": "我们来一个一个讲来",
+      "music": 0.0
+    },
+    {
+      "from": 1930.1,
+      "to": 1931.66,
+      "sid": 675,
+      "location": 2,
+      "content": "首先我们要做第一点",
+      "music": 0.0
+    },
+    {
+      "from": 1931.66,
+      "to": 1938.51,
+      "sid": 676,
+      "location": 2,
+      "content": "说明这个单摆周期要引入一个人物叫做伽利略",
+      "music": 0.0
+    },
+    {
+      "from": 1941.76,
+      "to": 1944.4,
+      "sid": 677,
+      "location": 2,
+      "content": "伽利略伟大科学家是吧",
+      "music": 0.0
+    },
+    {
+      "from": 1946.92,
+      "to": 1949.96,
+      "sid": 678,
+      "location": 2,
+      "content": "伽利略他有什么贡献呢",
+      "music": 0.0
+    },
+    {
+      "from": 1950.35,
+      "to": 1951.67,
+      "sid": 679,
+      "location": 2,
+      "content": "这里就不丢球了",
+      "music": 0.0
+    },
+    {
+      "from": 1951.67,
+      "to": 1957.59,
+      "sid": 680,
+      "location": 2,
+      "content": "他这里再怎么样观察那个教堂中的吊的一个灯",
+      "music": 0.0
+    },
+    {
+      "from": 1959.26,
+      "to": 1960.8,
+      "sid": 681,
+      "location": 2,
+      "content": "观察那个吊灯",
+      "music": 0.0
+    },
+    {
+      "from": 1960.8,
+      "to": 1962.58,
+      "sid": 682,
+      "location": 2,
+      "content": "他发现的这个规律",
+      "music": 0.0
+    },
+    {
+      "from": 1965.29,
+      "to": 1967.93,
+      "sid": 683,
+      "location": 2,
+      "content": "观察吊灯发现",
+      "music": 0.0
+    },
+    {
+      "from": 1969.86,
+      "to": 1971.7,
+      "sid": 684,
+      "location": 2,
+      "content": "周期不变",
+      "music": 0.0
+    },
+    {
+      "from": 1976.7,
+      "to": 1980.2,
+      "sid": 685,
+      "location": 2,
+      "content": "你看一下这个单摆就告诉我们",
+      "music": 0.0
+    },
+    {
+      "from": 1980.2,
+      "to": 1981.92,
+      "sid": 686,
+      "location": 2,
+      "content": "你发现没有周期",
+      "music": 0.0
+    },
+    {
+      "from": 1981.92,
+      "to": 1983.28,
+      "sid": 687,
+      "location": 2,
+      "content": "只跟什么有关",
+      "music": 0.0
+    },
+    {
+      "from": 1983.28,
+      "to": 1986.33,
+      "sid": 688,
+      "location": 2,
+      "content": "L等我一起来",
+      "music": 0.0
+    },
+    {
+      "from": 1988.05,
+      "to": 1992.94,
+      "sid": 689,
+      "location": 2,
+      "content": "快拿个小盆儿给我这个笑牌",
+      "music": 0.0
+    },
+    {
+      "from": 1992.94,
+      "to": 1993.82,
+      "sid": 690,
+      "location": 2,
+      "content": "就相当于一个啥",
+      "music": 0.0
+    },
+    {
+      "from": 1994.94,
+      "to": 1997.389,
+      "sid": 691,
+      "location": 2,
+      "content": "是不是一个单板吧",
+      "music": 0.0
+    },
+    {
+      "from": 1997.469,
+      "to": 1999.389,
+      "sid": 692,
+      "location": 2,
+      "content": "摆着摆着它会怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 1999.389,
+      "to": 2000.509,
+      "sid": 693,
+      "location": 2,
+      "content": "是不是会停下来",
+      "music": 0.0
+    },
+    {
+      "from": 2000.509,
+      "to": 2003.169,
+      "sid": 694,
+      "location": 2,
+      "content": "你感觉哈我这样来摆一下",
+      "music": 0.0
+    },
+    {
+      "from": 2003.169,
+      "to": 2004.229,
+      "sid": 695,
+      "location": 2,
+      "content": "是不是这么快",
+      "music": 0.0
+    },
+    {
+      "from": 2004.229,
+      "to": 2005.549,
+      "sid": 696,
+      "location": 2,
+      "content": "摆一摆一次",
+      "music": 0.0
+    },
+    {
+      "from": 2005.549,
+      "to": 2006.44,
+      "sid": 697,
+      "location": 2,
+      "content": "看到没有",
+      "music": 0.0
+    },
+    {
+      "from": 2006.44,
+      "to": 2007.74,
+      "sid": 698,
+      "location": 2,
+      "content": "这样摆一次",
+      "music": 0.0
+    },
+    {
+      "from": 2007.74,
+      "to": 2008.94,
+      "sid": 699,
+      "location": 2,
+      "content": "是不是一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 2008.94,
+      "to": 2011.76,
+      "sid": 700,
+      "location": 2,
+      "content": "然后呢这样摆一次是不是一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 2011.76,
+      "to": 2014.2,
+      "sid": 701,
+      "location": 2,
+      "content": "你感觉哪哪个的时间要长一些",
+      "music": 0.0
+    },
+    {
+      "from": 2014.2,
+      "to": 2015.56,
+      "sid": 702,
+      "location": 2,
+      "content": "哪个时间短一些",
+      "music": 0.0
+    },
+    {
+      "from": 2017.8,
+      "to": 2021.04,
+      "sid": 703,
+      "location": 2,
+      "content": "你感觉起来好像这种东西是不是跟怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2021.04,
+      "to": 2021.96,
+      "sid": 704,
+      "location": 2,
+      "content": "跟很慢的情况下",
+      "music": 0.0
+    },
+    {
+      "from": 2021.96,
+      "to": 2023.6,
+      "sid": 705,
+      "location": 2,
+      "content": "是不是感觉时间不一样对",
+      "music": 0.0
+    },
+    {
+      "from": 2023.6,
+      "to": 2025.9,
+      "sid": 706,
+      "location": 2,
+      "content": "但实际上时间是一样的",
+      "music": 0.0
+    },
+    {
+      "from": 2025.9,
+      "to": 2029.88,
+      "sid": 707,
+      "location": 2,
+      "content": "你想我把他拉的高一点点跟拉的怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2029.88,
+      "to": 2032.94,
+      "sid": 708,
+      "location": 2,
+      "content": "低一点点都是一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 2032.94,
+      "to": 2035.04,
+      "sid": 709,
+      "location": 2,
+      "content": "L变了没有没有",
+      "music": 0.0
+    },
+    {
+      "from": 2035.04,
+      "to": 2036.4,
+      "sid": 710,
+      "location": 2,
+      "content": "L既然没变",
+      "music": 0.0
+    },
+    {
+      "from": 2036.4,
+      "to": 2038.85,
+      "sid": 711,
+      "location": 2,
+      "content": "那肯定周期是一样的",
+      "music": 0.0
+    },
+    {
+      "from": 2038.85,
+      "to": 2040.17,
+      "sid": 712,
+      "location": 2,
+      "content": "这就加瑞干的事",
+      "music": 0.0
+    },
+    {
+      "from": 2040.17,
+      "to": 2041.91,
+      "sid": 713,
+      "location": 2,
+      "content": "他就每天在那教堂里面在那玩是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2041.91,
+      "to": 2043.1,
+      "sid": 714,
+      "location": 2,
+      "content": "一看那个钟哦",
+      "music": 0.0
+    },
+    {
+      "from": 2043.1,
+      "to": 2043.7,
+      "sid": 715,
+      "location": 2,
+      "content": "不是灯啊",
+      "music": 0.0
+    },
+    {
+      "from": 2043.7,
+      "to": 2045.3,
+      "sid": 716,
+      "location": 2,
+      "content": "灯是不是还有线拉着吗是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2045.3,
+      "to": 2046.7,
+      "sid": 717,
+      "location": 2,
+      "content": "哎发现那个灯在这晃来晃去",
+      "music": 0.0
+    },
+    {
+      "from": 2046.7,
+      "to": 2050.23,
+      "sid": 718,
+      "location": 2,
+      "content": "他发现这个东西每次晃来晃去的怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2050.23,
+      "to": 2051.31,
+      "sid": 719,
+      "location": 2,
+      "content": "时间都是一样的",
+      "music": 0.0
+    },
+    {
+      "from": 2051.31,
+      "to": 2053.59,
+      "sid": 720,
+      "location": 2,
+      "content": "无论他晃的快还是晃的怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2053.59,
+      "to": 2054.71,
+      "sid": 721,
+      "location": 2,
+      "content": "晃的慢",
+      "music": 0.0
+    },
+    {
+      "from": 2054.71,
+      "to": 2055.47,
+      "sid": 722,
+      "location": 2,
+      "content": "时间都一样",
+      "music": 0.0
+    },
+    {
+      "from": 2055.47,
+      "to": 2057.44,
+      "sid": 723,
+      "location": 2,
+      "content": "他就发现这里面肯定有秘密",
+      "music": 0.0
+    },
+    {
+      "from": 2057.44,
+      "to": 2058.38,
+      "sid": 724,
+      "location": 2,
+      "content": "懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 2058.38,
+      "to": 2059.36,
+      "sid": 725,
+      "location": 2,
+      "content": "这就是聪明人对吧",
+      "music": 0.0
+    },
+    {
+      "from": 2059.36,
+      "to": 2061.78,
+      "sid": 726,
+      "location": 2,
+      "content": "他就看发现了这个哎有人又要想了",
+      "music": 0.0
+    },
+    {
+      "from": 2061.78,
+      "to": 2063.71,
+      "sid": 727,
+      "location": 2,
+      "content": "他怎么发现的吗",
+      "music": 0.0
+    },
+    {
+      "from": 2064.11,
+      "to": 2064.59,
+      "sid": 728,
+      "location": 2,
+      "content": "对了",
+      "music": 0.0
+    },
+    {
+      "from": 2064.59,
+      "to": 2065.19,
+      "sid": 729,
+      "location": 2,
+      "content": "他是靠什么",
+      "music": 0.0
+    },
+    {
+      "from": 2065.19,
+      "to": 2066.03,
+      "sid": 730,
+      "location": 2,
+      "content": "他没有秒表",
+      "music": 0.0
+    },
+    {
+      "from": 2066.03,
+      "to": 2066.39,
+      "sid": 731,
+      "location": 2,
+      "content": "他用什么",
+      "music": 0.0
+    },
+    {
+      "from": 2066.39,
+      "to": 2067.29,
+      "sid": 732,
+      "location": 2,
+      "content": "他就拿了个脉搏",
+      "music": 0.0
+    },
+    {
+      "from": 2067.29,
+      "to": 2069.79,
+      "sid": 733,
+      "location": 2,
+      "content": "因为人的心跳一般来讲怎么样稳定的啊",
+      "music": 0.0
+    },
+    {
+      "from": 2069.79,
+      "to": 2072.59,
+      "sid": 734,
+      "location": 2,
+      "content": "他就他就数这里摆了几次我的心跳",
+      "music": 0.0
+    },
+    {
+      "from": 2072.59,
+      "to": 2075.629,
+      "sid": 735,
+      "location": 2,
+      "content": "比如说他在摆动的很强烈的时候",
+      "music": 0.0
+    },
+    {
+      "from": 2075.629,
+      "to": 2076.969,
+      "sid": 736,
+      "location": 2,
+      "content": "哎摆动一次",
+      "music": 0.0
+    },
+    {
+      "from": 2076.969,
+      "to": 2079.089,
+      "sid": 737,
+      "location": 2,
+      "content": "或者说我脉搏十次",
+      "music": 0.0
+    },
+    {
+      "from": 2079.089,
+      "to": 2080.209,
+      "sid": 738,
+      "location": 2,
+      "content": "他摆动几次是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2080.209,
+      "to": 2082.31,
+      "sid": 739,
+      "location": 2,
+      "content": "发现他变得很慢的时候哎",
+      "music": 0.0
+    },
+    {
+      "from": 2082.31,
+      "to": 2083.99,
+      "sid": 740,
+      "location": 2,
+      "content": "跳十次他还是那么多次",
+      "music": 0.0
+    },
+    {
+      "from": 2083.99,
+      "to": 2084.73,
+      "sid": 741,
+      "location": 2,
+      "content": "懂我意思",
+      "music": 0.0
+    },
+    {
+      "from": 2084.73,
+      "to": 2087.03,
+      "sid": 742,
+      "location": 2,
+      "content": "激动OK那很激动是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2087.03,
+      "to": 2088.15,
+      "sid": 743,
+      "location": 2,
+      "content": "你说那不可能是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2088.15,
+      "to": 2091.63,
+      "sid": 744,
+      "location": 2,
+      "content": "好然后我们再来关于这个伽利略",
+      "music": 0.0
+    },
+    {
+      "from": 2091.63,
+      "to": 2092.21,
+      "sid": 745,
+      "location": 2,
+      "content": "完了之后",
+      "music": 0.0
+    },
+    {
+      "from": 2092.21,
+      "to": 2095.25,
+      "sid": 746,
+      "location": 2,
+      "content": "还有一个人叫做惠更斯",
+      "music": 0.0
+    },
+    {
+      "from": 2099.72,
+      "to": 2102.16,
+      "sid": 747,
+      "location": 2,
+      "content": "惠更斯也是一个伟大的科学家对吧",
+      "music": 0.0
+    },
+    {
+      "from": 2102.16,
+      "to": 2102.88,
+      "sid": 748,
+      "location": 2,
+      "content": "他干了什么呢",
+      "music": 0.0
+    },
+    {
+      "from": 2102.88,
+      "to": 2105.26,
+      "sid": 749,
+      "location": 2,
+      "content": "他提出了周期的公式",
+      "music": 0.0
+    },
+    {
+      "from": 2105.26,
+      "to": 2107.66,
+      "sid": 750,
+      "location": 2,
+      "content": "就是伽利略只是观察到了这样的现象",
+      "music": 0.0
+    },
+    {
+      "from": 2107.66,
+      "to": 2108.94,
+      "sid": 751,
+      "location": 2,
+      "content": "然后写在他的书里面",
+      "music": 0.0
+    },
+    {
+      "from": 2108.94,
+      "to": 2110.93,
+      "sid": 752,
+      "location": 2,
+      "content": "惠更斯那就真正的怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2110.93,
+      "to": 2112.17,
+      "sid": 753,
+      "location": 2,
+      "content": "就一个玩意儿定性",
+      "music": 0.0
+    },
+    {
+      "from": 2112.17,
+      "to": 2113.43,
+      "sid": 754,
+      "location": 2,
+      "content": "一个怎么样定量",
+      "music": 0.0
+    },
+    {
+      "from": 2113.43,
+      "to": 2115.89,
+      "sid": 755,
+      "location": 2,
+      "content": "他提出了周期公式",
+      "music": 0.0
+    },
+    {
+      "from": 2120.1,
+      "to": 2124.3,
+      "sid": 756,
+      "location": 2,
+      "content": "并且制成了第一座摆钟",
+      "music": 0.0
+    },
+    {
+      "from": 2127.22,
+      "to": 2130.54,
+      "sid": 757,
+      "location": 2,
+      "content": "制成第一座摆钟",
+      "music": 0.0
+    },
+    {
+      "from": 2132.28,
+      "to": 2133.68,
+      "sid": 758,
+      "location": 2,
+      "content": "百中是什么呢",
+      "music": 0.0
+    },
+    {
+      "from": 2135.96,
+      "to": 2138.45,
+      "sid": 759,
+      "location": 2,
+      "content": "就是你们见过那种的吧",
+      "music": 0.0
+    },
+    {
+      "from": 2138.45,
+      "to": 2141.69,
+      "sid": 760,
+      "location": 2,
+      "content": "看猫和老鼠怎么是这东西在那摆来",
+      "music": 0.0
+    },
+    {
+      "from": 2141.69,
+      "to": 2142.89,
+      "sid": 761,
+      "location": 2,
+      "content": "咔嚓咔嚓咔嚓",
+      "music": 0.0
+    },
+    {
+      "from": 2142.89,
+      "to": 2146.11,
+      "sid": 762,
+      "location": 2,
+      "content": "然后1~10点噗咕噗咕咕跑个鸟出来那种是吗",
+      "music": 0.0
+    },
+    {
+      "from": 2146.11,
+      "to": 2151.5,
+      "sid": 763,
+      "location": 2,
+      "content": "能理解你想他为什么这个东西能当中它的周期",
+      "music": 0.0
+    },
+    {
+      "from": 2151.5,
+      "to": 2154.58,
+      "sid": 764,
+      "location": 2,
+      "content": "因为我这样咔嚓咔嚓就是几个周期",
+      "music": 0.0
+    },
+    {
+      "from": 2154.58,
+      "to": 2156.98,
+      "sid": 765,
+      "location": 2,
+      "content": "那过去一次就是半个周期咯",
+      "music": 0.0
+    },
+    {
+      "from": 2156.98,
+      "to": 2157.54,
+      "sid": 766,
+      "location": 2,
+      "content": "懂吧",
+      "music": 0.0
+    },
+    {
+      "from": 2157.54,
+      "to": 2158.92,
+      "sid": 767,
+      "location": 2,
+      "content": "这样咔嚓是不是半个周期",
+      "music": 0.0
+    },
+    {
+      "from": 2158.92,
+      "to": 2162.22,
+      "sid": 768,
+      "location": 2,
+      "content": "他用过通过机械来怎么样摆动一次齿轮",
+      "music": 0.0
+    },
+    {
+      "from": 2162.22,
+      "to": 2163.24,
+      "sid": 769,
+      "location": 2,
+      "content": "就怎么样转一次",
+      "music": 0.0
+    },
+    {
+      "from": 2163.24,
+      "to": 2165.26,
+      "sid": 770,
+      "location": 2,
+      "content": "摆动一次齿轮就怎么样转一次齿轮",
+      "music": 0.0
+    },
+    {
+      "from": 2165.26,
+      "to": 2166.3,
+      "sid": 771,
+      "location": 2,
+      "content": "转一次就是一秒转一次",
+      "music": 0.0
+    },
+    {
+      "from": 2166.3,
+      "to": 2168.45,
+      "sid": 772,
+      "location": 2,
+      "content": "是不是就是一秒懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 2168.45,
+      "to": 2169.97,
+      "sid": 773,
+      "location": 2,
+      "content": "这是摆动的怎么样原理",
+      "music": 0.0
+    },
+    {
+      "from": 2169.97,
+      "to": 2173.03,
+      "sid": 774,
+      "location": 2,
+      "content": "因为它每摆动一次的周期是一样的",
+      "music": 0.0
+    },
+    {
+      "from": 2173.03,
+      "to": 2175.89,
+      "sid": 775,
+      "location": 2,
+      "content": "所以我只要知道晃一次就是一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 2175.89,
+      "to": 2177.71,
+      "sid": 776,
+      "location": 2,
+      "content": "换一次就是怎么样一个周期",
+      "music": 0.0
+    },
+    {
+      "from": 2177.71,
+      "to": 2179.43,
+      "sid": 777,
+      "location": 2,
+      "content": "那是不是就可以做成钟了吗",
+      "music": 0.0
+    },
+    {
+      "from": 2179.43,
+      "to": 2180.87,
+      "sid": 778,
+      "location": 2,
+      "content": "但你要做成中的话",
+      "music": 0.0
+    },
+    {
+      "from": 2180.87,
+      "to": 2181.95,
+      "sid": 779,
+      "location": 2,
+      "content": "你要想办法怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2181.95,
+      "to": 2184.01,
+      "sid": 780,
+      "location": 2,
+      "content": "是不是任意一个周期都行",
+      "music": 0.0
+    },
+    {
+      "from": 2184.53,
+      "to": 2186.15,
+      "sid": 781,
+      "location": 2,
+      "content": "最好那个周期是多少秒",
+      "music": 0.0
+    },
+    {
+      "from": 2186.15,
+      "to": 2188.87,
+      "sid": 782,
+      "location": 2,
+      "content": "一秒是不是很好",
+      "music": 0.0
+    },
+    {
+      "from": 2188.87,
+      "to": 2192.93,
+      "sid": 783,
+      "location": 2,
+      "content": "但其实我觉得这个周期是两秒就更好了",
+      "music": 0.0
+    },
+    {
+      "from": 2193.47,
+      "to": 2196.63,
+      "sid": 784,
+      "location": 2,
+      "content": "你想哈你想哈",
+      "music": 0.0
+    },
+    {
+      "from": 2198.22,
+      "to": 2200.0,
+      "sid": 785,
+      "location": 2,
+      "content": "如果周期是一秒",
+      "music": 0.0
+    },
+    {
+      "from": 2200.0,
+      "to": 2203.44,
+      "sid": 786,
+      "location": 2,
+      "content": "那么你想我从底下位置过去过来要几秒",
+      "music": 0.0
+    },
+    {
+      "from": 2203.44,
+      "to": 2205.02,
+      "sid": 787,
+      "location": 2,
+      "content": "是不是0.5秒",
+      "music": 0.0
+    },
+    {
+      "from": 2205.02,
+      "to": 2207.8,
+      "sid": 788,
+      "location": 2,
+      "content": "每经过一次平衡位置是不是0.5秒",
+      "music": 0.0
+    },
+    {
+      "from": 2207.8,
+      "to": 2208.88,
+      "sid": 789,
+      "location": 2,
+      "content": "过去过来是不是0.5秒",
+      "music": 0.0
+    },
+    {
+      "from": 2208.88,
+      "to": 2210.33,
+      "sid": 790,
+      "location": 2,
+      "content": "0.5秒是不是就不爽",
+      "music": 0.0
+    },
+    {
+      "from": 2210.33,
+      "to": 2212.45,
+      "sid": 791,
+      "location": 2,
+      "content": "那我这样周期如果是两秒",
+      "music": 0.0
+    },
+    {
+      "from": 2212.45,
+      "to": 2213.47,
+      "sid": 792,
+      "location": 2,
+      "content": "就会什么情况",
+      "music": 0.0
+    },
+    {
+      "from": 2213.47,
+      "to": 2217.489,
+      "sid": 793,
+      "location": 2,
+      "content": "从最低点是不是出发过去再回来多少一秒",
+      "music": 0.0
+    },
+    {
+      "from": 2217.489,
+      "to": 2219.509,
+      "sid": 794,
+      "location": 2,
+      "content": "再过去再回来多少一秒",
+      "music": 0.0
+    },
+    {
+      "from": 2219.509,
+      "to": 2221.729,
+      "sid": 795,
+      "location": 2,
+      "content": "反正我只要看到他每次过了一下",
+      "music": 0.0
+    },
+    {
+      "from": 2221.729,
+      "to": 2223.54,
+      "sid": 796,
+      "location": 2,
+      "content": "中间就是多少秒一秒",
+      "music": 0.0
+    },
+    {
+      "from": 2223.54,
+      "to": 2224.34,
+      "sid": 797,
+      "location": 2,
+      "content": "每次过一下",
+      "music": 0.0
+    },
+    {
+      "from": 2224.34,
+      "to": 2226.66,
+      "sid": 798,
+      "location": 2,
+      "content": "中间是不是就是一秒就很简单了嘞",
+      "music": 0.0
+    },
+    {
+      "from": 2226.66,
+      "to": 2228.1,
+      "sid": 799,
+      "location": 2,
+      "content": "懂我意思没有",
+      "music": 0.0
+    },
+    {
+      "from": 2228.1,
+      "to": 2228.5,
+      "sid": 800,
+      "location": 2,
+      "content": "老师不",
+      "music": 0.0
+    },
+    {
+      "from": 2228.5,
+      "to": 2230.2,
+      "sid": 801,
+      "location": 2,
+      "content": "我就看边边上来是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2230.2,
+      "to": 2232.26,
+      "sid": 802,
+      "location": 2,
+      "content": "边边上的时候那就不对劲",
+      "music": 0.0
+    },
+    {
+      "from": 2232.26,
+      "to": 2232.94,
+      "sid": 803,
+      "location": 2,
+      "content": "懂了没有",
+      "music": 0.0
+    },
+    {
+      "from": 2232.94,
+      "to": 2234.77,
+      "sid": 804,
+      "location": 2,
+      "content": "看中间是不是就简单一点嘛",
+      "music": 0.0
+    },
+    {
+      "from": 2234.77,
+      "to": 2237.21,
+      "sid": 805,
+      "location": 2,
+      "content": "每次只要它经过中间就是一秒钟",
+      "music": 0.0
+    },
+    {
+      "from": 2237.21,
+      "to": 2238.49,
+      "sid": 806,
+      "location": 2,
+      "content": "每次经过中间就是一秒钟",
+      "music": 0.0
+    },
+    {
+      "from": 2238.49,
+      "to": 2239.21,
+      "sid": 807,
+      "location": 2,
+      "content": "当然也不绝对哈",
+      "music": 0.0
+    },
+    {
+      "from": 2239.21,
+      "to": 2240.5,
+      "sid": 808,
+      "location": 2,
+      "content": "你非要去搞怪是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2240.5,
+      "to": 2242.22,
+      "sid": 809,
+      "location": 2,
+      "content": "你要搞一个什么三秒钟的钟",
+      "music": 0.0
+    },
+    {
+      "from": 2242.22,
+      "to": 2243.28,
+      "sid": 810,
+      "location": 2,
+      "content": "那也无所谓是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2243.28,
+      "to": 2244.64,
+      "sid": 811,
+      "location": 2,
+      "content": "只要时间是准的",
+      "music": 0.0
+    },
+    {
+      "from": 2244.64,
+      "to": 2247.26,
+      "sid": 812,
+      "location": 2,
+      "content": "但是一般情况下我们会有一个",
+      "music": 0.0
+    },
+    {
+      "from": 2247.26,
+      "to": 2251.96,
+      "sid": 813,
+      "location": 2,
+      "content": "所以第三点会有一个东西叫做秒摆啊",
+      "music": 0.0
+    },
+    {
+      "from": 2254.78,
+      "to": 2261.06,
+      "sid": 814,
+      "location": 2,
+      "content": "秒摆也就是周期为两秒钟的单摆",
+      "music": 0.0
+    },
+    {
+      "from": 2261.98,
+      "to": 2268.9,
+      "sid": 815,
+      "location": 2,
+      "content": "就是我们做摆钟的周期为两秒的单摆",
+      "music": 0.0
+    },
+    {
+      "from": 2271.08,
+      "to": 2273.68,
+      "sid": 816,
+      "location": 2,
+      "content": "就是我们来做什么百中的",
+      "music": 0.0
+    },
+    {
+      "from": 2273.68,
+      "to": 2275.7,
+      "sid": 817,
+      "location": 2,
+      "content": "因为如果周期为两秒钟",
+      "music": 0.0
+    },
+    {
+      "from": 2275.7,
+      "to": 2278.32,
+      "sid": 818,
+      "location": 2,
+      "content": "那么每经过一次中间的平衡位置",
+      "music": 0.0
+    },
+    {
+      "from": 2278.32,
+      "to": 2280.84,
+      "sid": 819,
+      "location": 2,
+      "content": "它就是几就是一秒钟",
+      "music": 0.0
+    },
+    {
+      "from": 2280.84,
+      "to": 2282.1,
+      "sid": 820,
+      "location": 2,
+      "content": "就非常的简单",
+      "music": 0.0
+    },
+    {
+      "from": 2282.1,
+      "to": 2285.759,
+      "sid": 821,
+      "location": 2,
+      "content": "OK那你想我要造一个周期为两秒的单摆",
+      "music": 0.0
+    },
+    {
+      "from": 2285.759,
+      "to": 2286.539,
+      "sid": 822,
+      "location": 2,
+      "content": "怎么造呢",
+      "music": 0.0
+    },
+    {
+      "from": 2286.539,
+      "to": 2288.62,
+      "sid": 823,
+      "location": 2,
+      "content": "随便造乱造嗯",
+      "music": 0.0
+    },
+    {
+      "from": 2288.62,
+      "to": 2292.34,
+      "sid": 824,
+      "location": 2,
+      "content": "就需要怎么样找根绳",
+      "music": 0.0
+    },
+    {
+      "from": 2292.34,
+      "to": 2293.82,
+      "sid": 825,
+      "location": 2,
+      "content": "再找个什么",
+      "music": 0.0
+    },
+    {
+      "from": 2293.82,
+      "to": 2295.359,
+      "sid": 826,
+      "location": 2,
+      "content": "是不是再找个球",
+      "music": 0.0
+    },
+    {
+      "from": 2295.359,
+      "to": 2297.099,
+      "sid": 827,
+      "location": 2,
+      "content": "这个绳要多长呢",
+      "music": 0.0
+    },
+    {
+      "from": 2297.099,
+      "to": 2299.399,
+      "sid": 828,
+      "location": 2,
+      "content": "有没有规定对了",
+      "music": 0.0
+    },
+    {
+      "from": 2299.399,
+      "to": 2300.379,
+      "sid": 829,
+      "location": 2,
+      "content": "你是不是要算一下",
+      "music": 0.0
+    },
+    {
+      "from": 2300.379,
+      "to": 2302.119,
+      "sid": 830,
+      "location": 2,
+      "content": "所以我们来小小的怎么样算一下",
+      "music": 0.0
+    },
+    {
+      "from": 2302.119,
+      "to": 2303.47,
+      "sid": 831,
+      "location": 2,
+      "content": "到底那根绳要多长",
+      "music": 0.0
+    },
+    {
+      "from": 2303.47,
+      "to": 2307.25,
+      "sid": 832,
+      "location": 2,
+      "content": "小带一手周期是多少二",
+      "music": 0.0
+    },
+    {
+      "from": 2307.25,
+      "to": 2313.48,
+      "sid": 833,
+      "location": 2,
+      "content": "然后呢二派根号下L除以什么G取多少吧",
+      "music": 0.0
+    },
+    {
+      "from": 2313.48,
+      "to": 2316.2,
+      "sid": 834,
+      "location": 2,
+      "content": "G取十是不是差不多或者9.8啊",
+      "music": 0.0
+    },
+    {
+      "from": 2316.2,
+      "to": 2317.78,
+      "sid": 835,
+      "location": 2,
+      "content": "我马上怎么样带进去",
+      "music": 0.0
+    },
+    {
+      "from": 2317.78,
+      "to": 2318.72,
+      "sid": 836,
+      "location": 2,
+      "content": "你发现没有",
+      "music": 0.0
+    },
+    {
+      "from": 2318.72,
+      "to": 2322.94,
+      "sid": 837,
+      "location": 2,
+      "content": "那就是根号下二二跟二",
+      "music": 0.0
+    },
+    {
+      "from": 2322.94,
+      "to": 2325.47,
+      "sid": 838,
+      "location": 2,
+      "content": "你想我可以把这二放在外面的吗",
+      "music": 0.0
+    },
+    {
+      "from": 2325.47,
+      "to": 2326.87,
+      "sid": 839,
+      "location": 2,
+      "content": "二放在外面了是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2326.87,
+      "to": 2327.81,
+      "sid": 840,
+      "location": 2,
+      "content": "里面是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2327.81,
+      "to": 2335.36,
+      "sid": 841,
+      "location": 2,
+      "content": "派平方乘以L除以什么G那就直接没了",
+      "music": 0.0
+    },
+    {
+      "from": 2336.84,
+      "to": 2340.22,
+      "sid": 842,
+      "location": 2,
+      "content": "派平方3.14的平方跟那个九差不多撒是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2340.22,
+      "to": 2341.04,
+      "sid": 843,
+      "location": 2,
+      "content": "没什么问题",
+      "music": 0.0
+    },
+    {
+      "from": 2341.04,
+      "to": 2345.74,
+      "sid": 844,
+      "location": 2,
+      "content": "所以答案就是多少L就等于几米一米",
+      "music": 0.0
+    },
+    {
+      "from": 2346.839,
+      "to": 2348.799,
+      "sid": 845,
+      "location": 2,
+      "content": "如果你的摆长设为一米",
+      "music": 0.0
+    },
+    {
+      "from": 2348.799,
+      "to": 2355.66,
+      "sid": 846,
+      "location": 2,
+      "content": "那么你的周期就大约可能应该差不多是两秒",
+      "music": 0.0
+    },
+    {
+      "from": 2355.66,
+      "to": 2356.76,
+      "sid": 847,
+      "location": 2,
+      "content": "懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 2356.76,
+      "to": 2357.8,
+      "sid": 848,
+      "location": 2,
+      "content": "当然这是个近似啊",
+      "music": 0.0
+    },
+    {
+      "from": 2357.8,
+      "to": 2359.68,
+      "sid": 849,
+      "location": 2,
+      "content": "是不3.14的平方",
+      "music": 0.0
+    },
+    {
+      "from": 2359.68,
+      "to": 2362.32,
+      "sid": 850,
+      "location": 2,
+      "content": "跟那个9.8差球不多就差不多了",
+      "music": 0.0
+    },
+    {
+      "from": 2362.32,
+      "to": 2363.48,
+      "sid": 851,
+      "location": 2,
+      "content": "懂也OK",
+      "music": 0.0
+    },
+    {
+      "from": 2363.48,
+      "to": 2365.99,
+      "sid": 852,
+      "location": 2,
+      "content": "所以摆长大概是几米一米",
+      "music": 0.0
+    },
+    {
+      "from": 2365.99,
+      "to": 2367.95,
+      "sid": 853,
+      "location": 2,
+      "content": "所以你们就会发现那种电视里面",
+      "music": 0.0
+    },
+    {
+      "from": 2367.95,
+      "to": 2369.11,
+      "sid": 854,
+      "location": 2,
+      "content": "那种钟是怎么样的",
+      "music": 0.0
+    },
+    {
+      "from": 2369.11,
+      "to": 2370.51,
+      "sid": 855,
+      "location": 2,
+      "content": "扁的还是长的吗",
+      "music": 0.0
+    },
+    {
+      "from": 2370.51,
+      "to": 2372.79,
+      "sid": 856,
+      "location": 2,
+      "content": "长的它你只有长大概是多长",
+      "music": 0.0
+    },
+    {
+      "from": 2372.79,
+      "to": 2373.59,
+      "sid": 857,
+      "location": 2,
+      "content": "一米左右",
+      "music": 0.0
+    },
+    {
+      "from": 2373.59,
+      "to": 2374.41,
+      "sid": 858,
+      "location": 2,
+      "content": "大概就是这么长",
+      "music": 0.0
+    },
+    {
+      "from": 2374.41,
+      "to": 2375.27,
+      "sid": 859,
+      "location": 2,
+      "content": "懂我意思",
+      "music": 0.0
+    },
+    {
+      "from": 2375.27,
+      "to": 2376.31,
+      "sid": 860,
+      "location": 2,
+      "content": "大概就是一米左右",
+      "music": 0.0
+    },
+    {
+      "from": 2376.31,
+      "to": 2377.31,
+      "sid": 861,
+      "location": 2,
+      "content": "一米左右的一个钟对吧",
+      "music": 0.0
+    },
+    {
+      "from": 2377.31,
+      "to": 2379.03,
+      "sid": 862,
+      "location": 2,
+      "content": "这样来回的带动怎么样摆动",
+      "music": 0.0
+    },
+    {
+      "from": 2379.03,
+      "to": 2380.76,
+      "sid": 863,
+      "location": 2,
+      "content": "摆动它在摆动的时候",
+      "music": 0.0
+    },
+    {
+      "from": 2380.76,
+      "to": 2383.84,
+      "sid": 864,
+      "location": 2,
+      "content": "每每经过一次平衡位置就记一秒",
+      "music": 0.0
+    },
+    {
+      "from": 2383.84,
+      "to": 2385.64,
+      "sid": 865,
+      "location": 2,
+      "content": "每经过一次平衡位置就记一秒",
+      "music": 0.0
+    },
+    {
+      "from": 2385.64,
+      "to": 2386.84,
+      "sid": 866,
+      "location": 2,
+      "content": "OK能理解",
+      "music": 0.0
+    },
+    {
+      "from": 2386.84,
+      "to": 2387.54,
+      "sid": 867,
+      "location": 2,
+      "content": "有意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 2387.54,
+      "to": 2388.77,
+      "sid": 868,
+      "location": 2,
+      "content": "好了",
+      "music": 0.0
+    },
+    {
+      "from": 2388.77,
+      "to": 2389.49,
+      "sid": 869,
+      "location": 2,
+      "content": "当然了",
+      "music": 0.0
+    },
+    {
+      "from": 2389.49,
+      "to": 2391.43,
+      "sid": 870,
+      "location": 2,
+      "content": "关于这个摆中还有很多的问题",
+      "music": 0.0
+    },
+    {
+      "from": 2391.43,
+      "to": 2393.33,
+      "sid": 871,
+      "location": 2,
+      "content": "比如说什么快慢问题",
+      "music": 0.0
+    },
+    {
+      "from": 2393.33,
+      "to": 2396.149,
+      "sid": 872,
+      "location": 2,
+      "content": "摆得快摆得慢",
+      "music": 0.0
+    },
+    {
+      "from": 2396.549,
+      "to": 2397.789,
+      "sid": 873,
+      "location": 2,
+      "content": "什么叫摆得慢了",
+      "music": 0.0
+    },
+    {
+      "from": 2399.629,
+      "to": 2400.469,
+      "sid": 874,
+      "location": 2,
+      "content": "摆得慢了",
+      "music": 0.0
+    },
+    {
+      "from": 2400.469,
+      "to": 2402.08,
+      "sid": 875,
+      "location": 2,
+      "content": "就是周期变怎么样了",
+      "music": 0.0
+    },
+    {
+      "from": 2402.08,
+      "to": 2403.12,
+      "sid": 876,
+      "location": 2,
+      "content": "周期变大了",
+      "music": 0.0
+    },
+    {
+      "from": 2403.12,
+      "to": 2404.1,
+      "sid": 877,
+      "location": 2,
+      "content": "是不是摆的很慢",
+      "music": 0.0
+    },
+    {
+      "from": 2404.1,
+      "to": 2405.08,
+      "sid": 878,
+      "location": 2,
+      "content": "懂我意思",
+      "music": 0.0
+    },
+    {
+      "from": 2405.08,
+      "to": 2407.0,
+      "sid": 879,
+      "location": 2,
+      "content": "摆的快就是周期变短了",
+      "music": 0.0
+    },
+    {
+      "from": 2407.0,
+      "to": 2407.44,
+      "sid": 880,
+      "location": 2,
+      "content": "就使劲",
+      "music": 0.0
+    },
+    {
+      "from": 2407.44,
+      "to": 2409.56,
+      "sid": 881,
+      "location": 2,
+      "content": "是不是在那摆来回摆的很快",
+      "music": 0.0
+    },
+    {
+      "from": 2409.56,
+      "to": 2410.84,
+      "sid": 882,
+      "location": 2,
+      "content": "懂我意思吧",
+      "music": 0.0
+    },
+    {
+      "from": 2410.84,
+      "to": 2415.75,
+      "sid": 883,
+      "location": 2,
+      "content": "摆中的快慢就意味着周期的大小",
+      "music": 0.0
+    },
+    {
+      "from": 2415.75,
+      "to": 2417.59,
+      "sid": 884,
+      "location": 2,
+      "content": "后面遇到相似的题目的时候",
+      "music": 0.0
+    },
+    {
+      "from": 2417.59,
+      "to": 2420.599,
+      "sid": 885,
+      "location": 2,
+      "content": "我再给你详细的去解释一下是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2420.599,
+      "to": 2423.539,
+      "sid": 886,
+      "location": 2,
+      "content": "这里呢我们就怎么样简单的说一下",
+      "music": 0.0
+    },
+    {
+      "from": 2423.539,
+      "to": 2425.42,
+      "sid": 887,
+      "location": 2,
+      "content": "摆中的一个定义",
+      "music": 0.0
+    },
+    {
+      "from": 2425.42,
+      "to": 2427.32,
+      "sid": 888,
+      "location": 2,
+      "content": "这节课的关键在于哪里呢",
+      "music": 0.0
+    },
+    {
+      "from": 2427.32,
+      "to": 2431.01,
+      "sid": 889,
+      "location": 2,
+      "content": "在这个位置要记住单摆的周期公式",
+      "music": 0.0
+    },
+    {
+      "from": 2431.01,
+      "to": 2433.87,
+      "sid": 890,
+      "location": 2,
+      "content": "T等于二派根号下L比G",
+      "music": 0.0
+    },
+    {
+      "from": 2433.87,
+      "to": 2436.19,
+      "sid": 891,
+      "location": 2,
+      "content": "当然你还需要把什么记住",
+      "music": 0.0
+    },
+    {
+      "from": 2436.19,
+      "to": 2440.16,
+      "sid": 892,
+      "location": 2,
+      "content": "上面这个下面这个公式只适用于谁",
+      "music": 0.0
+    },
+    {
+      "from": 2440.16,
+      "to": 2446.05,
+      "sid": 893,
+      "location": 2,
+      "content": "单摆上面这个适用于什么所有的简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 2446.05,
+      "to": 2452.93,
+      "sid": 894,
+      "location": 2,
+      "content": "所以你要写一下这一个适用于所有的简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 2452.93,
+      "to": 2458.65,
+      "sid": 895,
+      "location": 2,
+      "content": "单摆只是其中的怎么样一种所有的简谐运动",
+      "music": 0.0
+    },
+    {
+      "from": 2458.65,
+      "to": 2461.84,
+      "sid": 896,
+      "location": 2,
+      "content": "当简谐运动的回复力公式不一样了之后",
+      "music": 0.0
+    },
+    {
+      "from": 2461.84,
+      "to": 2463.28,
+      "sid": 897,
+      "location": 2,
+      "content": "它的K值就不一样",
+      "music": 0.0
+    },
+    {
+      "from": 2463.28,
+      "to": 2465.44,
+      "sid": 898,
+      "location": 2,
+      "content": "那么你算出来周期也就不一样",
+      "music": 0.0
+    },
+    {
+      "from": 2465.44,
+      "to": 2467.52,
+      "sid": 899,
+      "location": 2,
+      "content": "只有单摆算出来是二派根号下",
+      "music": 0.0
+    },
+    {
+      "from": 2467.52,
+      "to": 2471.54,
+      "sid": 900,
+      "location": 2,
+      "content": "L比G当然你能不能算弹簧振子的周期",
+      "music": 0.0
+    },
+    {
+      "from": 2471.54,
+      "to": 2475.14,
+      "sid": 901,
+      "location": 2,
+      "content": "可以比如说水平弹簧振子周期是多少",
+      "music": 0.0
+    },
+    {
+      "from": 2475.14,
+      "to": 2479.01,
+      "sid": 902,
+      "location": 2,
+      "content": "水平弹簧振子就是这个一模一样的",
+      "music": 0.0
+    },
+    {
+      "from": 2479.01,
+      "to": 2481.55,
+      "sid": 903,
+      "location": 2,
+      "content": "因为水平弹簧振子的回复力就是谁",
+      "music": 0.0
+    },
+    {
+      "from": 2481.55,
+      "to": 2485.19,
+      "sid": 904,
+      "location": 2,
+      "content": "就是弹力回复力就是负的KX弹簧的进度系数",
+      "music": 0.0
+    },
+    {
+      "from": 2485.19,
+      "to": 2487.23,
+      "sid": 905,
+      "location": 2,
+      "content": "就是这个就是它的这个系数",
+      "music": 0.0
+    },
+    {
+      "from": 2487.23,
+      "to": 2489.77,
+      "sid": 906,
+      "location": 2,
+      "content": "所以弹水平的弹簧振子是最简单的",
+      "music": 0.0
+    },
+    {
+      "from": 2489.77,
+      "to": 2492.11,
+      "sid": 907,
+      "location": 2,
+      "content": "当然还有一些别的一些震动",
+      "music": 0.0
+    },
+    {
+      "from": 2492.11,
+      "to": 2494.56,
+      "sid": 908,
+      "location": 2,
+      "content": "包括你们昨天哦",
+      "music": 0.0
+    },
+    {
+      "from": 2494.56,
+      "to": 2496.28,
+      "sid": 909,
+      "location": 2,
+      "content": "你们昨天去做了那个题没有",
+      "music": 0.0
+    },
+    {
+      "from": 2496.28,
+      "to": 2499.64,
+      "sid": 910,
+      "location": 2,
+      "content": "就是那个有有一个福利那个题啊",
+      "music": 0.0
+    },
+    {
+      "from": 2499.64,
+      "to": 2501.42,
+      "sid": 911,
+      "location": 2,
+      "content": "他是不是要你证明吗",
+      "music": 0.0
+    },
+    {
+      "from": 2501.42,
+      "to": 2502.41,
+      "sid": 912,
+      "location": 2,
+      "content": "对呀",
+      "music": 0.0
+    },
+    {
+      "from": 2502.41,
+      "to": 2504.75,
+      "sid": 913,
+      "location": 2,
+      "content": "证明出来其实浮力就是什么力",
+      "music": 0.0
+    },
+    {
+      "from": 2504.75,
+      "to": 2505.83,
+      "sid": 914,
+      "location": 2,
+      "content": "回复力",
+      "music": 0.0
+    },
+    {
+      "from": 2505.83,
+      "to": 2508.91,
+      "sid": 915,
+      "location": 2,
+      "content": "那么浮力里面就会有什么",
+      "music": 0.0
+    },
+    {
+      "from": 2508.91,
+      "to": 2512.439,
+      "sid": 916,
+      "location": 2,
+      "content": "就会有那个位移跟那个东西的是不是比例系数",
+      "music": 0.0
+    },
+    {
+      "from": 2512.439,
+      "to": 2514.039,
+      "sid": 917,
+      "location": 2,
+      "content": "那么你能不能算出来",
+      "music": 0.0
+    },
+    {
+      "from": 2514.039,
+      "to": 2517.819,
+      "sid": 918,
+      "location": 2,
+      "content": "这个昨天那个福利那个题里面的周期",
+      "music": 0.0
+    },
+    {
+      "from": 2517.819,
+      "to": 2518.919,
+      "sid": 919,
+      "location": 2,
+      "content": "可以的呀",
+      "music": 0.0
+    },
+    {
+      "from": 2518.919,
+      "to": 2520.259,
+      "sid": 920,
+      "location": 2,
+      "content": "你直接把这个往里面带就行了呀",
+      "music": 0.0
+    },
+    {
+      "from": 2520.259,
+      "to": 2520.719,
+      "sid": 921,
+      "location": 2,
+      "content": "是吧",
+      "music": 0.0
+    },
+    {
+      "from": 2520.719,
+      "to": 2523.659,
+      "sid": 922,
+      "location": 2,
+      "content": "把那个浮力的比例系数给他怎么样带进去",
+      "music": 0.0
+    },
+    {
+      "from": 2523.659,
+      "to": 2526.819,
+      "sid": 923,
+      "location": 2,
+      "content": "就可以得到那个振动的一个周期了",
+      "music": 0.0
+    },
+    {
+      "from": 2526.819,
+      "to": 2527.819,
+      "sid": 924,
+      "location": 2,
+      "content": "懂我意思",
+      "music": 0.0
+    },
+    {
+      "from": 2527.819,
+      "to": 2530.4,
+      "sid": 925,
+      "location": 2,
+      "content": "OK只要你能知道回复力",
+      "music": 0.0
+    },
+    {
+      "from": 2530.4,
+      "to": 2532.46,
+      "sid": 926,
+      "location": 2,
+      "content": "就能知道这个K",
+      "music": 0.0
+    },
+    {
+      "from": 2532.46,
+      "to": 2535.32,
+      "sid": 927,
+      "location": 2,
+      "content": "只要能知道这个K就可以知道它的周期",
+      "music": 0.0
+    },
+    {
+      "from": 2535.32,
+      "to": 2536.44,
+      "sid": 928,
+      "location": 2,
+      "content": "能理解啊",
+      "music": 0.0
+    },
+    {
+      "from": 2536.44,
+      "to": 2539.43,
+      "sid": 929,
+      "location": 2,
+      "content": "OK唯一的一个问题就在这里",
+      "music": 0.0
+    },
+    {
+      "from": 2539.43,
+      "to": 2540.99,
+      "sid": 930,
+      "location": 2,
+      "content": "然后呢关于它的一些应用",
+      "music": 0.0
+    },
+    {
+      "from": 2540.99,
+      "to": 2543.43,
+      "sid": 931,
+      "location": 2,
+      "content": "我们就下一节课再给你怎么样深化了",
+      "music": 0.0
+    },
+    {
+      "from": 2543.43,
+      "to": 2545.42,
+      "sid": 932,
+      "location": 2,
+      "content": "OK这节课就讲到这里",
+      "music": 0.0
+    },
+    {
+      "from": 2545.42,
+      "to": 2547.78,
+      "sid": 933,
+      "location": 2,
+      "content": "今天的作业你可以把那个大本怎么样",
+      "music": 0.0
+    },
+    {
+      "from": 2547.78,
+      "to": 2550.29,
+      "sid": 934,
+      "location": 2,
+      "content": "稍微的去怎么样去看一看",
+      "music": 0.0
+    },
+    {
+      "from": 2550.29,
+      "to": 2551.73,
+      "sid": 935,
+      "location": 2,
+      "content": "能做的就写一下嘛",
+      "music": 0.0
+    },
+    {
+      "from": 2551.73,
+      "to": 2553.41,
+      "sid": 936,
+      "location": 2,
+      "content": "明天我们应该讲一些知识点",
+      "music": 0.0
+    },
+    {
+      "from": 2553.41,
+      "to": 2556.18,
+      "sid": 937,
+      "location": 2,
+      "content": "然后呢再把大本给你处理了是吧",
+      "music": 0.0
+    }
+  ]
+}
