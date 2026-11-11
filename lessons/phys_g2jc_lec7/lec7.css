@@ -53,3 +53,9 @@
 .l7-paper .pbody p.wide { float:none; margin:12px 0 18px; }
 .l7-paper .pbody p.wide img { max-width:1300px; max-height:330px; }
 .bd-notes .l7-nh { color:#8C2A2C; }
+
+/* 层级：粉笔字、框架按钮与色条在本课控件之上；粉笔打开时本课控件不接手指，划过表格就是写字 */
+.l7-layer { z-index:2; }
+.bd-stage .bd-ink { z-index:3; }
+.bd-stage .bd-ui { z-index:4; }
+.l7-layer.inking, .l7-layer.inking * { pointer-events:none !important; }

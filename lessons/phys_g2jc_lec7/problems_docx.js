@@ -69,26 +69,5 @@ export const DOCX = {
   "images": [
    "l3_3_1.png"
   ]
- },
- "dt2": {
-  "label": "当堂巩固 2",
-  "html": "<p>如图所示，弹簧振子的平衡位置为<em>O</em>点，小球在<em>B</em>、<em>C</em>两点之间做简谐运动，<em>B</em>点与<em>C</em>点相距20cm。小球经过<em>B</em>点时开始计时，经过2s首次到达<em>C</em>点。下列说法正确的是（　　）</p>\n<p><img src=\"img/dt2_1.png\" /></p>\n<blockquote>\n<p>A．弹簧振子做简谐运动的周期为2s</p>\n<p>B．0~3s内，小球通过的路程为0.1m</p>\n<p>C．0~2s内，弹簧弹力对小球始终做负功</p>\n<p>D．0~1s内和1~2s内，小球所受弹簧弹力的冲量大小相等</p>\n</blockquote>",
-  "images": [
-   "dt2_1.png"
-  ]
- },
- "dt3": {
-  "label": "当堂巩固 3",
-  "html": "<p>如图（a）所示，箱子P放在水平地面上，两根相同的轻质弹簧连着小球Q，两弹簧另一端与箱子P连接，弹簧均处于竖直状态。取竖直向上为正方向，小球Q在竖直方向振动过程中相对平衡位置的位移<em>y</em>随时间<em>t</em>的变化如图（b）所示，箱子P始终保持静止。弹簧始终在弹性限度内，则（     ）</p>\n<p><img src=\"img/dt3_1.png\" /></p>\n<blockquote>\n<p>A．小球<span\nclass=\"math inline\">\\(\\text{Q}\\)</span>在平衡位置时，两弹簧弹力为零</p>\n<p>B．<span class=\"math inline\">\\(t = 0.05\\text{π\ns}\\)</span>时，小球<span\nclass=\"math inline\">\\(\\text{Q}\\)</span>的加速度为零</p>\n<p>C．<span class=\"math inline\">\\(t = 0.15\\text{π\ns}\\)</span>时，箱子<span\nclass=\"math inline\">\\(\\text{P}\\)</span>对地面的压力最小</p>\n<p>D．<span class=\"math inline\">\\(t = 0.1\\text{π\ns}\\)</span>时，小球<span\nclass=\"math inline\">\\(\\text{Q}\\)</span>的速度大小最大</p>\n</blockquote>",
-  "images": [
-   "dt3_1.png"
-  ]
- },
- "dt4": {
-  "label": "当堂巩固 4",
-  "html": "<p>如图甲，用轻弹簧悬挂的手机在竖直方向做简谐运动，<span\nclass=\"math inline\">\\(O\\)</span>点为平衡位置，<span\nclass=\"math inline\">\\(P\\)</span>点为最高点，<span\nclass=\"math inline\">\\(Q\\)</span>点为最低点。手机上的传感器记录其竖直方向的加速度<span\nclass=\"math inline\">\\(a\\)</span>随时间<span\nclass=\"math inline\">\\(t\\)</span>变化的曲线如图乙。已知手机质量为<span\nclass=\"math inline\">\\(m\\)</span>，振动周期为<span\nclass=\"math inline\">\\(T\\)</span>，最大加速度大小为<span\nclass=\"math inline\">\\(a_{\\text{m}}\\)</span>，重力加速度为<span\nclass=\"math inline\">\\(g\\)</span>，忽略空气阻力，以竖直向下为正方向。下列说法正确的是（　　）</p>\n<p><img src=\"img/dt4_1.png\" /></p>\n<blockquote>\n<p>A．<span class=\"math inline\">\\(t = 0\\)</span>时，手机在<span\nclass=\"math inline\">\\(Q\\)</span>点 B．<span\nclass=\"math inline\">\\(\\frac{T}{4} \\sim\n\\frac{T}{2}\\)</span>过程中，手机运动的动能增大</p>\n<p>C．手机运动的最大速度大小为<span\nclass=\"math inline\">\\(\\frac{1}{8}a_{\\text{m}}T\\)</span> D．<span\nclass=\"math inline\">\\(\\frac{T}{2}\\)</span>时刻，弹簧弹力大小为<span\nclass=\"math inline\">\\(m\\left( g + a_{\\text{m}} \\right)\\)</span></p>\n</blockquote>",
-  "images": [
-   "dt4_1.png"
-  ]
  }
 };
