@@ -50,3 +50,7 @@
 .l7-paper .pbody p:has(img) { float:right; margin:0 0 20px 36px; text-align:center; }
 .l7-paper .pbody img { display:block; max-width:680px; max-height:440px; height:auto; }
 .bd-notes .l7-nh { color:#8C2A2C; }
+
+/* 上一幕 / 下一幕：只有它们（和翻页笔「下一页」）能换幕 */
+.l7-nav { position:absolute; left:1450px; top:976px; width:395px; display:grid; grid-template-columns:1fr 1fr; gap:12px; pointer-events:auto; }
+.l7-nav button { min-height:66px; font-size:24px; }

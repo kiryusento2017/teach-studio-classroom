@@ -31,6 +31,8 @@ for (let i = 0; i < n; i++) {
   const info = await page.evaluate(() => ({ id: window.__lec7.SCENES[window.__lec7.cur].id || window.__lec7.SCENES[window.__lec7.cur].label,
     overflow: [...document.querySelectorAll('[data-overflow]')].filter(e => getComputedStyle(e).display !== 'none' && (e.classList.contains('bd-notes') ? window.__lec7.SCENES[window.__lec7.cur].kind === 'stage' : e.classList.contains('on'))).map(e => e.className)
       .filter(Boolean) }));
+  const notes = await page.evaluate(() => { const sc = window.__lec7.SCENES[window.__lec7.cur]; const el = [...document.querySelectorAll('.bd-notes')].find(e => e.parentElement.classList.contains('bd-stage')); return { want: sc.kind === 'stage' ? sc.knowledge.length : 0, got: el ? el.children.length : -1, shown: el ? getComputedStyle(el).display !== 'none' : false }; });
+  if (notes.got !== notes.want || (notes.want > 0 && !notes.shown)) errors.push(`第 ${i} 幕板书应有 ${notes.want} 条，实际 ${notes.got}${notes.shown ? '' : '（未显示）'}`);
   if (info.overflow.length) warns.push(`第 ${i} 幕（${info.id}）放不下：${info.overflow}`);
   await shot(String(i).padStart(2, '0') + '_' + info.id.replace(/\s/g, ''));
 }
@@ -46,8 +48,16 @@ await page.mouse.up(); await wait(300);
 for (const k of ['x', 'v', 'f', 'a']) await page.click(`#l7-toggles button[data-k=${k}]`);
 const cells = await page.$$('#l7-table td.cell'); await cells[0].click(); await cells[6].click();
 await wait(700); await shot('s2_released_arrows');
+
 const s2 = await page.evaluate(() => { const W = window.__lec7.W; return { A: W.A, running: W.running }; });
 if (Math.abs(s2.A - 220) > 5 || !s2.running) errors.push('镜 2 松手后振幅应为 220px 且在振动：' + JSON.stringify(s2));
+// 倒带只在本幕内：撤回最后点开的格子；再倒带到本幕开头后不会跨幕
+await page.keyboard.press('PageUp'); await wait(200);
+const undo1 = await page.evaluate(() => [...document.querySelectorAll('#l7-table td.cell')].map(t => t.classList.contains('open')).filter(Boolean).length);
+if (undo1 !== 1) errors.push('倒带一步后应剩 1 格打开，实际 ' + undo1);
+for (let k = 0; k < 12; k++) { await page.keyboard.press('PageUp'); await wait(60); }
+const st = await page.evaluate(() => ({ cur: window.__lec7.cur, arrows: Object.values(window.__lec7.W.arrows).some(Boolean) }));
+if (st.cur !== 2 || st.arrows) errors.push('倒带到底应停在本幕且开关全关：' + JSON.stringify(st));
 
 // 镜 4：拍照 → 曲线 → 圆 → 角度按钮
 await page.evaluate(() => window.__go(window.__lec7.SCENES.findIndex(s => s.id === 's4'))); await wait(1500);
@@ -69,7 +79,7 @@ if (Math.abs(T - 2 * Math.PI * Math.sqrt(4 / 25)) > 1e-6) errors.push('镜 7 周
 await page.evaluate(() => window.__go(0));
 for (let i = 0; i < n - 1; i++) { await page.keyboard.press('PageDown'); await wait(60); }
 const end = await page.evaluate('window.__lec7.cur');
-for (let i = 0; i < n - 1; i++) { await page.keyboard.press('PageUp'); await wait(60); }
+for (let i = 0; i < n - 1; i++) { await page.click('.l7-nav button[data-d="-1"]'); await wait(60); }
 const back = await page.evaluate('window.__lec7.cur');
 if (end !== n - 1 || back !== 0) errors.push(`翻页键：到底 ${end}，回到 ${back}`);
 

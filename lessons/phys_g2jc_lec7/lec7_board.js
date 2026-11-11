@@ -36,11 +36,37 @@ export function lec7Board() {
     flash: 0, sliders: { m: 1, k: 25, A: 8 }, releaseAt: null,
   };
 
+  // ---------- 本幕内的倒带：每个老师动作之前存一份状态，倒带只在这一幕里撤回，不跨幕 ----------
+  let history = [];
+  function snapshot() {
+    return {
+      A: W.A, theta: W.theta, running: W.running, showEnds: W.showEnds, T: W.T, arrows: { ...W.arrows }, sliders: { ...W.sliders },
+      graph: { mode: W.graph.mode, shots: W.graph.shots.map(s => ({ ...s })), reveal: W.graph.reveal, circleTgt: W.graph.circleTgt, circle: W.graph.circle, shotT: W.graph.shotT },
+      frozen: [...G.angles.querySelectorAll('button[aria-pressed=true]')].map(b => b.dataset.key)[0] || null,
+      cells: [...G.table.querySelectorAll('td.cell')].map(td => td.classList.contains('open')),
+    };
+  }
+  const record = () => { history.push(snapshot()); if (history.length > 200) history.shift(); };
+  function restore(st) {
+    Object.assign(W, { A: st.A, theta: st.theta, running: st.running, showEnds: st.showEnds, T: st.T, Atgt: null, thetaTgt: null, dragging: null });
+    Object.assign(W.arrows, st.arrows); Object.assign(W.sliders, st.sliders); Object.assign(W.graph, st.graph);
+    for (const b of G.toggles.querySelectorAll('button')) b.setAttribute('aria-pressed', W.arrows[b.dataset.k]);
+    G.table.querySelectorAll('td.cell').forEach((td, i) => td.classList.toggle('open', st.cells[i]));
+    for (const inp of G.sliders.querySelectorAll('input')) inp.value = W.sliders[inp.dataset.k];
+    syncSliders(); markAngle(st.frozen); groups();
+  }
+  function undo() {
+    if (!history.length) { api.say('已在本幕开头'); return; }
+    restore(history.pop()); api.say('倒带');
+  }
+
   // ---------- 舞台上的 HTML 部件（放在一个按 1920×1080 排版、随框架缩放的层里） ----------
   const G = {};
   function grp(id, style, html) { const d = document.createElement('div'); d.className = 'l7-grp'; d.id = 'l7-' + id; d.style.cssText = style; d.innerHTML = html; layer.appendChild(d); G[id] = d; return d; }
   function buildLayer(stage) {
     layer = document.createElement('div'); layer.className = 'l7-layer'; stage.appendChild(layer);
+    const nav = document.createElement('div'); nav.className = 'l7-nav'; nav.innerHTML = '<button data-d="-1">上一幕</button><button data-d="1">下一幕</button>'; layer.appendChild(nav);
+    nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(cur + +b.dataset.d); });
     grp('mute', 'left:1250px;top:110px', '<button>静音</button>');
     grp('toggles', 'left:760px;top:110px;display:flex;gap:10px', ['x:位移', 'v:速度', 'f:弹力', 'a:加速度'].map(s => { const [k, n] = s.split(':'); return `<button data-k="${k}" aria-pressed="false">${n}</button>`; }).join(''));
     grp('table', 'left:110px;top:600px;width:1290px', `<div class="cap2">以向右为正方向</div><table><tr><th>过程</th>${P.TABLE_COLS.map(c => `<th>${c}</th>`).join('')}</tr>${P.TABLE_ROWS.map(([a, b]) => { const r = P.processRow(a, b); return `<tr><td>${a}→${b}</td>${P.TABLE_COLS.map(c => `<td class="cell">${r[c]}</td>`).join('')}</tr>`; }).join('')}</table>`);
@@ -52,19 +78,21 @@ export function lec7Board() {
       <div class="s"><span>振幅 ${k1('A')}</span><input type="range" data-k="A" min="2" max="12" step="0.5" value="8"><span class="val" data-v="A"></span></div>
       <div class="readout" data-v="T"></div>`);
     paper = document.createElement('article'); paper.className = 'l7-paper'; paper.innerHTML = '<div class="lab"><b></b><span></span></div><div class="pbody"></div>'; layer.appendChild(paper);
-    notesEl = document.createElement('div'); notesEl.className = 'bd-notes'; notesEl.style.width = (1845 - NX) + 'px'; // 右边留出共用「随堂黑板」入口的位置 notesEl.style.fontFamily = NFONT; stage.appendChild(notesEl);
+    notesEl = document.createElement('div'); notesEl.className = 'bd-notes'; notesEl.style.width = (1845 - NX) + 'px'; notesEl.style.fontFamily = NFONT; stage.appendChild(notesEl); // 宽度右边留出共用「随堂黑板」入口
 
-    G.toggles.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; W.arrows[k] = !W.arrows[k]; b.setAttribute('aria-pressed', W.arrows[k]); });
-    G.table.addEventListener('click', e => { const td = e.target.closest('td.cell'); if (td) td.classList.toggle('open'); });
+    G.toggles.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; record(); const k = b.dataset.k; W.arrows[k] = !W.arrows[k]; b.setAttribute('aria-pressed', W.arrows[k]); });
+    G.table.addEventListener('click', e => { const td = e.target.closest('td.cell'); if (td) { record(); td.classList.toggle('open'); } });
     G.mute.addEventListener('click', () => { SND.setMuted(!SND.isMuted()); const b = G.mute.querySelector('button'); b.setAttribute('aria-pressed', SND.isMuted()); b.textContent = SND.isMuted() ? '已静音' : '静音'; });
-    G.shutter.addEventListener('click', () => { const g = W.graph; if (g.mode !== 'off') return; g.mode = 'shots'; g.shots = []; g.shotT = W.T / 16; W.running = true; groups(); });
+    G.shutter.addEventListener('click', () => { const g = W.graph; if (g.mode !== 'off') return; record(); g.mode = 'shots'; g.shots = []; g.shotT = W.T / 16; W.running = true; groups(); });
     G.angles.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
+      const b = e.target.closest('button'); if (!b) return; record();
       if (b.dataset.key === 'go') { markAngle(null); W.running = true; return; }
       const btn = P.ANGLE_BUTTONS.find(x => x.key === b.dataset.key);
       W.running = false; W.theta = btn.angle % (2 * Math.PI); markAngle(btn.key);
     });
-    G.sliders.addEventListener('input', syncSliders);
+    let sliderRec = 0;
+    G.sliders.addEventListener('pointerdown', () => { record(); sliderRec = performance.now(); });
+    G.sliders.addEventListener('input', () => { if (performance.now() - sliderRec > 1500) { record(); } sliderRec = performance.now(); syncSliders(); });
     syncSliders();
   }
   function markAngle(key) { for (const b of G.angles.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.key === key && key !== 'go'); }
@@ -98,7 +126,7 @@ export function lec7Board() {
 
   // ---------- 换幕 ----------
   function go(k) {
-    cur = Math.max(0, Math.min(SCENES.length - 1, k));
+    cur = Math.max(0, Math.min(SCENES.length - 1, k)); history = [];
     const sc = SCENES[cur];
     sceneId = sc.kind === 'problem' ? 'problem' : sc.id;
     showNotes(sc.kind === 'stage' ? sc.knowledge : []);
@@ -306,7 +334,7 @@ export function lec7Board() {
       go(start);
       window.__lec7 = { W, go, SCENES, get cur() { return cur; } };
     },
-    back() { go(cur - 1); },
+    back() { undo(); },
     seek(k) { go(k); },
     restart() { go(cur); },
     truncate() {},
@@ -317,6 +345,7 @@ export function lec7Board() {
       return Math.hypot(x - b[0], y - b[1]) <= o.r + 40 ? { kind: 'ball' } : null;
     },
     grab(h, x, y) {
+      record();
       const { u, o } = geom(), along = (x - o.px) * u[0] + (y - o.py) * u[1];
       W.dragging = { off: along - (o.leq + P.position(W.A, W.theta)), lastX: P.position(W.A, W.theta), lastT: performance.now() };
       W.Atgt = null; W.running = false; W.showEnds = false;
