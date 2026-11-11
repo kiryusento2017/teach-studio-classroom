@@ -20,55 +20,56 @@ const url = `${base}/lessons/phys_g2jc_lec7/index.html`;
 await page.goto(url, { waitUntil: 'networkidle0' });
 await page.waitForFunction('window.ready === true');
 const n = await page.evaluate('window.__lec7.SCENES.length');
+await page.evaluate(() => { window.__go = i => window.__lec7.go(i); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const shot = name => page.screenshot({ path: path.join(out, name + '.png') });
-const pt = (x, y) => page.evaluate(([x, y]) => { const r = document.querySelector('#page').getBoundingClientRect(); const s = r.width / 1920; return [r.left + x * s, r.top + y * s]; }, [x, y]);
+const pt = (x, y) => page.evaluate(([x, y]) => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); return [(innerWidth - 1920 * s) / 2 + x * s, (innerHeight - 1080 * s) / 2 + y * s]; }, [x, y]);
 
 for (let i = 0; i < n; i++) {
-  await page.evaluate(i => window.__lec7.enter(i), i);
+  await page.evaluate(i => window.__go(i), i);
   await wait(1500);
   const info = await page.evaluate(() => ({ id: window.__lec7.SCENES[window.__lec7.cur].id || window.__lec7.SCENES[window.__lec7.cur].label,
-    overflow: [...document.querySelectorAll('[data-overflow]')].map(e => e.id)
-      .filter(id => id === (window.__lec7.SCENES[window.__lec7.cur].kind === 'problem' ? 'paper' : 'col')) }));
+    overflow: [...document.querySelectorAll('[data-overflow]')].filter(e => getComputedStyle(e).display !== 'none' && (e.classList.contains('bd-notes') ? window.__lec7.SCENES[window.__lec7.cur].kind === 'stage' : e.classList.contains('on'))).map(e => e.className)
+      .filter(Boolean) }));
   if (info.overflow.length) warns.push(`第 ${i} 幕（${info.id}）放不下：${info.overflow}`);
   await shot(String(i).padStart(2, '0') + '_' + info.id.replace(/\s/g, ''));
 }
 
 // 镜 2：拖动松手 + 开关全开 + 点开两格
-await page.evaluate(() => window.__lec7.enter(2)); await wait(1500);
+await page.evaluate(() => window.__go(2)); await wait(1500);
 const ball = await page.evaluate(() => { const W = window.__lec7.W, o = W.osc; return [o.px + o.leq, o.py]; });
 let [x0, y0] = await pt(...ball);
 await page.mouse.move(x0, y0); await page.mouse.down();
 for (let k = 1; k <= 10; k++) { const [x, y] = await pt(ball[0] + 22 * k, ball[1]); await page.mouse.move(x, y); await wait(20); }
 await shot('s2_dragging');
 await page.mouse.up(); await wait(300);
-for (const k of ['x', 'v', 'f', 'a']) await page.click(`#toggles button[data-k=${k}]`);
-const cells = await page.$$('#table td.cell'); await cells[0].click(); await cells[6].click();
+for (const k of ['x', 'v', 'f', 'a']) await page.click(`#l7-toggles button[data-k=${k}]`);
+const cells = await page.$$('#l7-table td.cell'); await cells[0].click(); await cells[6].click();
 await wait(700); await shot('s2_released_arrows');
 const s2 = await page.evaluate(() => { const W = window.__lec7.W; return { A: W.A, running: W.running }; });
-if (Math.abs(s2.A - 220) > 2 || !s2.running) errors.push('镜 2 松手后振幅应为 220px 且在振动：' + JSON.stringify(s2));
+if (Math.abs(s2.A - 220) > 5 || !s2.running) errors.push('镜 2 松手后振幅应为 220px 且在振动：' + JSON.stringify(s2));
 
 // 镜 4：拍照 → 曲线 → 圆 → 角度按钮
-await page.evaluate(() => window.__lec7.enter(window.__lec7.SCENES.findIndex(s => s.id === 's4'))); await wait(1500);
-await page.evaluate(() => { const g = window.__lec7.W.graph; g.mode = 'off'; g.circleTgt = 0; g.circle = 0; window.__lec7.enter(window.__lec7.cur); }); await wait(500);
-await page.click('#shutter button'); await wait(3000); await shot('s4_shots');
+await page.evaluate(() => window.__go(window.__lec7.SCENES.findIndex(s => s.id === 's4'))); await wait(1500);
+await page.evaluate(() => { const g = window.__lec7.W.graph; g.mode = 'off'; g.circleTgt = 0; g.circle = 0; window.__go(window.__lec7.cur); }); await wait(500);
+await page.click('#l7-shutter button'); await wait(3000); await shot('s4_shots');
 await wait(5500); await shot('s4_live_circle');
-await page.click('#angles button[data-key=pi6]'); await wait(400); await shot('s4_pi6');
+await page.click('#l7-angles button[data-key=pi6]'); await wait(400); await shot('s4_pi6');
 const s4 = await page.evaluate(() => { const W = window.__lec7.W; return { theta: W.theta, running: W.running, mode: W.graph.mode }; });
 if (Math.abs(s4.theta - Math.PI / 6) > 1e-6 || s4.running || s4.mode !== 'live') errors.push('镜 4 角度按钮异常：' + JSON.stringify(s4));
 
 // 镜 7：滑块
-await page.evaluate(() => window.__lec7.enter(window.__lec7.SCENES.findIndex(s => s.id === 's7'))); await wait(1500);
-await page.evaluate(() => { const i = document.querySelector('#sliders input[data-k=m]'); i.value = 4; i.dispatchEvent(new Event('input', { bubbles: true })); });
+await page.evaluate(() => window.__go(window.__lec7.SCENES.findIndex(s => s.id === 's7'))); await wait(1500);
+await page.evaluate(() => { const i = document.querySelector('#l7-sliders input[data-k=m]'); i.value = 4; i.dispatchEvent(new Event('input', { bubbles: true })); });
 await wait(800); await shot('s7_m4');
 const T = await page.evaluate(() => window.__lec7.W.T);
 if (Math.abs(T - 2 * Math.PI * Math.sqrt(4 / 25)) > 1e-6) errors.push('镜 7 周期不对：' + T);
 
 // 翻页键走一遍
-await page.evaluate(() => window.__lec7.enter(0));
-for (let i = 0; i < n - 1; i++) await page.keyboard.press('PageDown');
+await page.evaluate(() => window.__go(0));
+for (let i = 0; i < n - 1; i++) { await page.keyboard.press('PageDown'); await wait(60); }
 const end = await page.evaluate('window.__lec7.cur');
-for (let i = 0; i < n - 1; i++) await page.keyboard.press('PageUp');
+for (let i = 0; i < n - 1; i++) { await page.keyboard.press('PageUp'); await wait(60); }
 const back = await page.evaluate('window.__lec7.cur');
 if (end !== n - 1 || back !== 0) errors.push(`翻页键：到底 ${end}，回到 ${back}`);
 

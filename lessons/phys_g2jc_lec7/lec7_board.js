@@ -1,0 +1,371 @@
+// 第 7 讲 · 机械振动 —— 共用黑板框架（player/board.js）的内容模块。
+// 「直接状态」接法：本模块自己管换幕（next/back/seek），翻页笔、目录、粉笔、板擦、倒带都用框架现成的。
+// 小蔡 11-11 定：一进某一幕，这一幕的知识点在右侧板书栏全部显示，换幕清空；题目幕整屏只放题目。
+// 舞台上的振子、曲线、圆是一个持续存在的「世界」，换幕时平滑变形，不重建。
+import { SCENES } from './content.js';
+import * as P from './physics.js';
+import * as SND from './audio.js';
+
+const NX = 1450, NFONT = '"Kaiti SC","STKaiti","KaiTi","楷体",serif';
+const COL = { ink: '#2E1519', ink2: '#5E4A47', ink3: '#97817C', line: '#EFC0B8', x: '#2563eb', v: '#2f9e5f', f: '#B81D2C', a: '#C27C0E' };
+const LAYOUT = {
+  s1: { px: 740, py: 290, ang: 90, leq: 300, r: 30 },
+  s2: { px: 250, py: 400, ang: 0, leq: 470, r: 34 },
+  s3: { px: 740, py: 160, ang: 90, leq: 420, r: 34 },
+  s4: { px: 190, py: 165, ang: 90, leq: 355, r: 30 },
+  s7: { px: 250, py: 400, ang: 0, leq: 470, r: 34 },
+};
+LAYOUT.s5 = LAYOUT.s6 = LAYOUT.s4;
+const GRAPH = { x0: 300, x1: 940, perT: 256, cx: 1160 };
+const PX_PER_CM = 22;
+const GRAPH_SCENES = ['s4', 's5', 's6'];
+
+const k1 = t => window.katex.renderToString(t, { throwOnError: false });
+const unescape = t => t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const texInline = s => s.replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => k1(unescape(t)));
+
+export function lec7Board() {
+  let api = null, cur = 0, sceneId = 's0', layer = null, notesEl = null, paper = null;
+  const swing = new Image(); swing.src = 'img/swing.jpg';
+  const W = {
+    osc: { px: 740, py: 290, ang: 90, leq: 300, r: 30, alpha: 0 }, tgt: { px: 740, py: 290, ang: 90, leq: 300, r: 30, alpha: 0 },
+    A: 70, Atgt: null, theta: 0, thetaTgt: null, T: 1.6, running: true, lw: 2.4,
+    pend: { alpha: 0, tgt: 0, t: 0 }, swing: 0, swingTgt: 0,
+    dragging: null, showEnds: false, arrows: { x: false, v: false, f: false, a: false },
+    graph: { mode: 'off', alpha: 0, tgt: 0, shots: [], shotT: 0, reveal: 0, circle: 0, circleTgt: 0 },
+    flash: 0, sliders: { m: 1, k: 25, A: 8 }, releaseAt: null,
+  };
+
+  // ---------- 舞台上的 HTML 部件（放在一个按 1920×1080 排版、随框架缩放的层里） ----------
+  const G = {};
+  function grp(id, style, html) { const d = document.createElement('div'); d.className = 'l7-grp'; d.id = 'l7-' + id; d.style.cssText = style; d.innerHTML = html; layer.appendChild(d); G[id] = d; return d; }
+  function buildLayer(stage) {
+    layer = document.createElement('div'); layer.className = 'l7-layer'; stage.appendChild(layer);
+    grp('mute', 'left:1250px;top:110px', '<button>静音</button>');
+    grp('toggles', 'left:760px;top:110px;display:flex;gap:10px', ['x:位移', 'v:速度', 'f:弹力', 'a:加速度'].map(s => { const [k, n] = s.split(':'); return `<button data-k="${k}" aria-pressed="false">${n}</button>`; }).join(''));
+    grp('table', 'left:110px;top:600px;width:1290px', `<div class="cap2">以向右为正方向</div><table><tr><th>过程</th>${P.TABLE_COLS.map(c => `<th>${c}</th>`).join('')}</tr>${P.TABLE_ROWS.map(([a, b]) => { const r = P.processRow(a, b); return `<tr><td>${a}→${b}</td>${P.TABLE_COLS.map(c => `<td class="cell">${r[c]}</td>`).join('')}</tr>`; }).join('')}</table>`);
+    grp('shutter', 'left:300px;top:790px', '<button class="big">📷 拍照</button>');
+    grp('angles', 'left:300px;top:770px;width:1100px', `<div class="hd">一个周期 ${k1('T')} 对应 ${k1('2\\pi')}，用时 = （转过的角度 ÷ ${k1('2\\pi')}）× ${k1('T')}</div><div class="row">${P.ANGLE_BUTTONS.map(b => `<button data-key="${b.key}" aria-pressed="false"><span class="big">${k1(b.tex)}</span><span class="sm">用时 ${k1(b.time)}</span><span class="sm">${k1('x=' + b.x)}</span></button>`).join('')}<button data-key="go"><span class="big">继续</span></button></div>`);
+    grp('sliders', 'left:110px;top:600px;width:1290px', `
+      <div class="s"><span>质量 ${k1('m')}</span><input type="range" data-k="m" min="0.5" max="4" step="0.1" value="1"><span class="val" data-v="m"></span></div>
+      <div class="s"><span>劲度系数 ${k1('k')}</span><input type="range" data-k="k" min="10" max="80" step="1" value="25"><span class="val" data-v="k"></span></div>
+      <div class="s"><span>振幅 ${k1('A')}</span><input type="range" data-k="A" min="2" max="12" step="0.5" value="8"><span class="val" data-v="A"></span></div>
+      <div class="readout" data-v="T"></div>`);
+    paper = document.createElement('article'); paper.className = 'l7-paper'; paper.innerHTML = '<div class="lab"><b></b><span></span></div><div class="pbody"></div>'; layer.appendChild(paper);
+    notesEl = document.createElement('div'); notesEl.className = 'bd-notes'; notesEl.style.width = (1845 - NX) + 'px'; // 右边留出共用「随堂黑板」入口的位置 notesEl.style.fontFamily = NFONT; stage.appendChild(notesEl);
+
+    G.toggles.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; W.arrows[k] = !W.arrows[k]; b.setAttribute('aria-pressed', W.arrows[k]); });
+    G.table.addEventListener('click', e => { const td = e.target.closest('td.cell'); if (td) td.classList.toggle('open'); });
+    G.mute.addEventListener('click', () => { SND.setMuted(!SND.isMuted()); const b = G.mute.querySelector('button'); b.setAttribute('aria-pressed', SND.isMuted()); b.textContent = SND.isMuted() ? '已静音' : '静音'; });
+    G.shutter.addEventListener('click', () => { const g = W.graph; if (g.mode !== 'off') return; g.mode = 'shots'; g.shots = []; g.shotT = W.T / 16; W.running = true; groups(); });
+    G.angles.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.key === 'go') { markAngle(null); W.running = true; return; }
+      const btn = P.ANGLE_BUTTONS.find(x => x.key === b.dataset.key);
+      W.running = false; W.theta = btn.angle % (2 * Math.PI); markAngle(btn.key);
+    });
+    G.sliders.addEventListener('input', syncSliders);
+    syncSliders();
+  }
+  function markAngle(key) { for (const b of G.angles.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.key === key && key !== 'go'); }
+  function syncSliders() {
+    const s = W.sliders;
+    for (const inp of G.sliders.querySelectorAll('input')) s[inp.dataset.k] = +inp.value;
+    const T = P.period(s.m, s.k);
+    G.sliders.querySelector('[data-v=m]').textContent = s.m.toFixed(1) + ' kg';
+    G.sliders.querySelector('[data-v=k]').textContent = s.k + ' N/m';
+    G.sliders.querySelector('[data-v=A]').textContent = s.A.toFixed(1) + ' cm';
+    G.sliders.querySelector('[data-v=T]').innerHTML = k1(`T=2\\pi\\sqrt{\\dfrac{m}{k}}=${T.toFixed(2)}\\ \\text{s}`);
+    if (sceneId === 's7') { W.T = T; W.Atgt = s.A * PX_PER_CM; }
+  }
+  function groups() {
+    const g = W.graph, show = {
+      mute: ['s2', 's4'].includes(sceneId), toggles: sceneId === 's2', table: sceneId === 's2', sliders: sceneId === 's7',
+      shutter: sceneId === 's4' && g.mode === 'off',
+      angles: GRAPH_SCENES.includes(sceneId) && g.mode === 'live' && g.circle > 0.6,
+    };
+    for (const k in G) G[k].classList.toggle('on', !!show[k]);
+  }
+
+  // ---------- 板书栏：框架同一套样式，一进幕全部写好 ----------
+  function showNotes(items) {
+    notesEl.innerHTML = (items || []).map(([h, b], i) => {
+      const body = b.replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => '$' + t + '$');
+      const html = api.texHTML(body.replace(/<br>/g, '\u0001')).replace(/\u0001/g, '<br>');
+      return `<div class="bd-note-line">${String.fromCharCode(0x2460 + i)} <span class="l7-nh">${api.texHTML(h.replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => '$' + t + '$'))}</span>：${html}</div>`;
+    }).join('');
+  }
+
+  // ---------- 换幕 ----------
+  function go(k) {
+    cur = Math.max(0, Math.min(SCENES.length - 1, k));
+    const sc = SCENES[cur];
+    sceneId = sc.kind === 'problem' ? 'problem' : sc.id;
+    showNotes(sc.kind === 'stage' ? sc.knowledge : []);
+    paper.classList.toggle('on', sc.kind === 'problem');
+    if (sc.kind === 'problem') renderProblem(sc);
+    setupWorld(sceneId);
+    groups();
+    api.sync(cur, 0);
+  }
+  function setupWorld(id) {
+    const lay = LAYOUT[id];
+    if (lay) Object.assign(W.tgt, lay, { alpha: 1 }); else W.tgt.alpha = 0;
+    W.pend.tgt = id === 's1' ? 1 : 0; W.swingTgt = id === 's1' ? 1 : 0;
+    W.dragging = null; SND.dragStop(); W.thetaTgt = null; W.releaseAt = null; markAngle(null);
+    if (id === 'problem' || id === 's0') return;
+    const g = W.graph, graphScene = GRAPH_SCENES.includes(id);
+    g.tgt = graphScene ? 1 : 0;
+    if (!graphScene) g.circleTgt = 0;
+    if ((id === 's5' || id === 's6') && g.mode !== 'live') { g.mode = 'live'; g.reveal = 1; }
+    if (graphScene && g.mode === 'live') g.circleTgt = 1;
+    if (id === 's1') { W.Atgt = 70; W.T = 1.6; W.running = true; W.showEnds = false; }
+    if (id === 's2') { W.Atgt = 0; W.T = 2.0; W.running = true; W.showEnds = false; }
+    if (id === 's3') { W.running = false; W.Atgt = 120; W.thetaTgt = Math.PI / 2; W.T = 1.8; W.showEnds = false; W.releaseAt = 1.3; } // 停在原长处，变形完从静止释放
+    if (graphScene) { W.Atgt = 150; W.T = 2.4; W.running = true; }
+    if (id === 's7') { W.Atgt = W.sliders.A * PX_PER_CM; W.T = P.period(W.sliders.m, W.sliders.k); W.running = true; }
+  }
+  function renderProblem(sc) {
+    paper.querySelector('.lab b').textContent = sc.label; paper.querySelector('.lab span').textContent = sc.source;
+    const body = paper.querySelector('.pbody'); body.innerHTML = texInline(sc.html);
+    const fit = () => {
+      let size = 36; body.style.fontSize = size + 'px';
+      while (body.scrollHeight > paper.clientHeight - 150 && size > 22) body.style.fontSize = --size + 'px';
+      paper.toggleAttribute('data-overflow', body.scrollHeight > paper.clientHeight - 150);
+    };
+    fit(); for (const im of body.querySelectorAll('img')) if (!im.complete) im.addEventListener('load', fit, { once: true });
+  }
+
+  // ---------- 几何与绘制 ----------
+  const sgn = ang => Math.cos(ang * Math.PI / 180) - Math.sin(ang * Math.PI / 180); // 正方向：水平向右、竖直向上
+  function geom() {
+    const o = W.osc, a = o.ang * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], n = [-Math.sin(a), Math.cos(a)];
+    const x = P.position(W.A, W.theta), d = o.leq + sgn(o.ang) * x;
+    return { o, u, n, x, eq: [o.px + u[0] * o.leq, o.py + u[1] * o.leq], b: [o.px + u[0] * d, o.py + u[1] * d] };
+  }
+  function arrow(c, x1, y1, x2, y2, color, w = 5, head = 16) {
+    const len = Math.hypot(x2 - x1, y2 - y1); if (len < 3) return;
+    const ux = (x2 - x1) / len, uy = (y2 - y1) / len, h = Math.min(head, len * 0.6);
+    c.strokeStyle = c.fillStyle = color; c.lineWidth = w; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - ux * h * 0.8, y2 - uy * h * 0.8); c.stroke();
+    c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - ux * h - uy * h * 0.55, y2 - uy * h + ux * h * 0.55);
+    c.lineTo(x2 - ux * h + uy * h * 0.55, y2 - uy * h - ux * h * 0.55); c.closePath(); c.fill();
+  }
+  function ball(c, x, y, r, alpha = 1) {
+    const save = c.globalAlpha; c.globalAlpha = save * alpha;
+    const gr = c.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
+    gr.addColorStop(0, '#7a6662'); gr.addColorStop(1, COL.ink);
+    c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.globalAlpha = save;
+  }
+  function support(c, x, y, u, n, len = 130) {
+    c.strokeStyle = COL.ink2; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(x - n[0] * len / 2, y - n[1] * len / 2); c.lineTo(x + n[0] * len / 2, y + n[1] * len / 2); c.stroke();
+    c.lineWidth = 2;
+    for (let s = -len / 2 + 8; s < len / 2; s += 16) {
+      const bx = x + n[0] * s, by = y + n[1] * s;
+      c.beginPath(); c.moveTo(bx, by); c.lineTo(bx - u[0] * 14 - n[0] * 10, by - u[1] * 14 - n[1] * 10); c.stroke();
+    }
+  }
+  function spring(c, x0, y0, x1, y1, n, lw) {
+    const len = Math.hypot(x1 - x0, y1 - y0), u = [(x1 - x0) / len, (y1 - y0) / len];
+    const coils = Math.max(7, Math.min(13, Math.round(len / 24))), amp = 18, lead = 18, body = len - 2 * lead;
+    c.strokeStyle = COL.ink2; c.lineWidth = lw; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + u[0] * lead, y0 + u[1] * lead);
+    for (let i = 1; i <= coils * 2; i++) {
+      const t = lead + body * (i - 0.5) / (coils * 2), s = i % 2 ? amp : -amp;
+      c.lineTo(x0 + u[0] * t + n[0] * s, y0 + u[1] * t + n[1] * s);
+    }
+    c.lineTo(x1 - u[0] * lead, y1 - u[1] * lead); c.lineTo(x1, y1); c.stroke();
+  }
+  function dashed(c, x0, y0, x1, y1, color = COL.ink3, w = 2) {
+    c.save(); c.setLineDash([8, 8]); c.strokeStyle = color; c.lineWidth = w;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.restore();
+  }
+  const L = (c, s, x, y, color = COL.ink, size = 28) => api.tex(c, '$' + s + '$', x, y + size * 0.35, { size, color, align: 'center' });
+
+  function drawOscillator(c) {
+    const g = geom(), { o, u, n, b } = g;
+    if (o.alpha < 0.01) return g;
+    c.save(); c.globalAlpha = o.alpha;
+    const horiz = Math.cos(o.ang * Math.PI / 180) ** 2;
+    if (horiz > 0.05) {
+      c.globalAlpha = o.alpha * horiz; c.strokeStyle = COL.ink2; c.lineWidth = 3;
+      const fy = o.r + 2;
+      c.beginPath(); c.moveTo(o.px + n[0] * fy, o.py + n[1] * fy); c.lineTo(o.px + u[0] * (o.leq + 360) + n[0] * fy, o.py + u[1] * (o.leq + 360) + n[1] * fy); c.stroke();
+      c.globalAlpha = o.alpha;
+    }
+    support(c, o.px, o.py, u, n);
+    spring(c, o.px, o.py, b[0] - u[0] * o.r, b[1] - u[1] * o.r, n, W.lw);
+    ball(c, b[0], b[1], o.r);
+    c.restore();
+    return g;
+  }
+  function drawS2(c, g) { // 水平振子：O、A、B 标记与四种箭头
+    if (sceneId !== 's2' || W.osc.alpha < 0.9) return;
+    const { eq, b } = g, r = W.osc.r, base = eq[1] + r;
+    c.strokeStyle = COL.ink3; c.lineWidth = 2; c.beginPath(); c.moveTo(eq[0], base - 6); c.lineTo(eq[0], base + 16); c.stroke();
+    L(c, 'O', eq[0], base + 44);
+    if (W.showEnds && W.A > 8 && !W.dragging) {
+      for (const s of [-1, 1]) dashed(c, eq[0] + s * W.A, base - 2 * r - 10, eq[0] + s * W.A, base + 16);
+      L(c, 'A', eq[0] - W.A, base + 44); L(c, 'B', eq[0] + W.A, base + 44);
+    }
+    const omega = 2 * Math.PI / W.T, x = P.position(W.A, W.theta);
+    const v = W.dragging ? 0 : P.velocity(W.A, omega, W.theta), acc = -omega * omega * x;
+    const rows = { x: base + 82, f: b[1] - r - 30, a: b[1] - r - 72, v: b[1] - r - 114 };
+    if (W.arrows.x) { arrow(c, eq[0], rows.x, eq[0] + x, rows.x, COL.x); if (Math.abs(x) > 6) L(c, 'x', eq[0] + x + Math.sign(x) * 24, rows.x, COL.x); }
+    if (W.arrows.v) { arrow(c, b[0], rows.v, b[0] + v * 0.25, rows.v, COL.v); if (Math.abs(v * 0.25) > 6) L(c, 'v', b[0] + v * 0.25 + Math.sign(v) * 24, rows.v, COL.v); }
+    if (W.arrows.f) { arrow(c, b[0], rows.f, b[0] - x * 0.8, rows.f, COL.f); if (Math.abs(x) > 8) L(c, 'F', b[0] - x * 0.8 - Math.sign(x) * 26, rows.f, COL.f); }
+    if (W.arrows.a) { arrow(c, b[0], rows.a, b[0] + acc * 0.08, rows.a, COL.a); if (Math.abs(acc * 0.08) > 6) L(c, 'a', b[0] + acc * 0.08 + Math.sign(acc) * 24, rows.a, COL.a); }
+  }
+  function drawS1Extras(c) {
+    if (W.swing > 0.01 && swing.complete && swing.naturalWidth) {
+      c.save(); c.globalAlpha = W.swing; c.beginPath(); c.roundRect(110, 400, 390, 260, 12); c.clip(); c.drawImage(swing, 0, 40, 960, 640, 110, 400, 390, 260); c.restore();
+    }
+    const p = W.pend; if (p.alpha < 0.01) return;
+    const qx = 1170, qy = 290, len = 360, th = 0.3 * Math.sin(2 * Math.PI * p.t / 2.0);
+    c.save(); c.globalAlpha = p.alpha;
+    support(c, qx, qy, [0, 1], [1, 0], 110);
+    dashed(c, qx, qy, qx, qy + len + 40, COL.line);
+    const bx = qx + len * Math.sin(th), by = qy + len * Math.cos(th);
+    c.strokeStyle = COL.ink2; c.lineWidth = 2.5; c.beginPath(); c.moveTo(qx, qy); c.lineTo(bx, by); c.stroke();
+    ball(c, bx, by, 28);
+    c.restore();
+    if (sceneId === 's1') for (const [s, x] of [['秋千', 305], ['竖直弹簧振子', 740], ['单摆', 1170]]) api.tex(c, s, x, 740, { size: 26, color: COL.ink2, align: 'center' });
+  }
+  const graphY = (eqY, theta) => eqY - P.position(W.A, theta);
+  function drawGraph(c, geo, dt) {
+    const g = W.graph; if (g.alpha < 0.01) return;
+    const eqY = geo.eq[1], { x0, x1, perT, cx } = GRAPH;
+    c.save(); c.globalAlpha = g.alpha;
+    arrow(c, x0, eqY, x1 + 30, eqY, COL.ink2, 2.5, 14); arrow(c, x0, eqY + 190, x0, eqY - 200, COL.ink2, 2.5, 14);
+    L(c, 't', x1 + 30, eqY + 30); L(c, 'x', x0 - 26, eqY - 200); L(c, 'O', x0 - 22, eqY + 24);
+    dashed(c, x0, eqY - W.A, x1, eqY - W.A, COL.line, 1.5); dashed(c, x0, eqY + W.A, x1, eqY + W.A, COL.line, 1.5);
+    const dTheta = 2 * Math.PI / perT;
+    if (g.mode === 'shots') for (const s of g.shots) ball(c, s.x, s.y, 10, 0.6);
+    if (g.mode === 'live') {
+      if (g.reveal < 1) g.reveal = Math.min(1, g.reveal + dt / 0.9);
+      const xEnd = x0 + (x1 - x0) * g.reveal;
+      c.strokeStyle = COL.ink; c.lineWidth = 3.5; c.beginPath();
+      for (let x = x0; x <= xEnd; x += 2) { const y = graphY(eqY, W.theta - (x1 - x) * dTheta); x === x0 ? c.moveTo(x, y) : c.lineTo(x, y); }
+      c.stroke();
+      if (g.reveal < 1) for (const s of g.shots) ball(c, s.x, s.y, 10, 0.4 * (1 - g.reveal));
+      if (g.reveal >= 1 && g.circleTgt === 0 && GRAPH_SCENES.includes(sceneId)) g.circleTgt = 1;
+      const yNow = graphY(eqY, W.theta);
+      c.fillStyle = COL.ink; c.beginPath(); c.arc(x1, yNow, 7, 0, Math.PI * 2); c.fill();
+      if (g.circle > 0.01) {
+        c.globalAlpha = g.alpha * g.circle;
+        const A = W.A, px = cx + A * Math.cos(W.theta), py = eqY - A * Math.sin(W.theta);
+        c.strokeStyle = COL.ink2; c.lineWidth = 2.5; c.beginPath(); c.arc(cx, eqY, A, 0, Math.PI * 2); c.stroke();
+        dashed(c, cx - A - 20, eqY, cx + A + 20, eqY, COL.line, 1.5);
+        c.strokeStyle = COL.ink3; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, eqY); c.lineTo(px, py); c.stroke();
+        c.beginPath(); c.arc(cx, eqY, 34, 0, -(((W.theta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)), true); c.stroke();
+        c.fillStyle = COL.ink; c.beginPath(); c.arc(cx, eqY, 5, 0, Math.PI * 2); c.fill();
+        dashed(c, geo.b[0] + W.osc.r + 6, yNow, px, py, COL.ink3, 2);
+        ball(c, px, py, 14);
+      } else dashed(c, geo.b[0] + W.osc.r + 6, yNow, x1, yNow, COL.ink3, 2);
+    }
+    c.restore();
+  }
+  function stepShots(dt) { // 镜 4：每隔 T/16 拍一张，排满 2.5 个周期后连成曲线
+    const g = W.graph; if (g.mode !== 'shots') return;
+    g.shotT += dt;
+    const every = W.T / 16, total = 40;
+    while (g.shotT >= every && g.shots.length <= total) {
+      g.shotT -= every;
+      const k = g.shots.length, eqY = geom().eq[1];
+      g.shots.push({ x: GRAPH.x0 + (GRAPH.x1 - GRAPH.x0) * k / total, y: graphY(eqY, W.theta) });
+      W.flash = 1; SND.shutter();
+      if (k === total) { g.mode = 'live'; g.reveal = 0; groups(); }
+    }
+  }
+  function drawNotesFrame(c) {
+    const has = notesEl.children.length > 0;
+    notesEl.style.display = has ? '' : 'none';
+    if (!has) return;
+    c.save();
+    c.strokeStyle = 'rgba(184,29,44,.18)'; c.lineWidth = 2; c.beginPath(); c.moveTo(NX - 24, 70); c.lineTo(NX - 24, 1030); c.stroke();
+    c.font = `600 22px ${NFONT}`; c.fillStyle = 'rgba(151,129,124,.9)'; c.fillText('板书', NX, 100);
+    c.restore();
+    const { ox, oy, scale } = api.view();
+    notesEl.style.transform = `translate(${ox + NX * scale}px,${oy + 122 * scale}px) scale(${scale})`;
+    notesEl.style.fontSize = '28px';
+    const avail = 1000 - 150 - 60;
+    if (notesEl.offsetHeight > avail) notesEl.style.fontSize = (28 * Math.max(0.62, avail / notesEl.offsetHeight)).toFixed(2) + 'px';
+    notesEl.toggleAttribute('data-overflow', notesEl.offsetHeight > avail + 1);
+  }
+
+  const ease = (cur, tgt, dt, tau = 0.2) => cur + (tgt - cur) * (1 - Math.exp(-dt / tau));
+  let lastDt = 0;
+  return {
+    acts: SCENES.map(s => ({ name: s.title || s.label, steps: [{ id: 'next', hint: '下一幕', auto: () => [{ at: 0, call: () => go(cur + 1) }] }] })),
+    notes: false,
+    mount({ stage }) { buildLayer(stage); },
+    attach(a) {
+      api = a;
+      const start = +(new URLSearchParams(location.search).get('scene') || 0);
+      go(start);
+      window.__lec7 = { W, go, SCENES, get cur() { return cur; } };
+    },
+    back() { go(cur - 1); },
+    seek(k) { go(k); },
+    restart() { go(cur); },
+    truncate() {},
+    // 镜 2：拖动振子
+    hit(x, y) {
+      if (sceneId !== 's2' || api.chalkOn) return null;
+      const { b, o } = geom();
+      return Math.hypot(x - b[0], y - b[1]) <= o.r + 40 ? { kind: 'ball' } : null;
+    },
+    grab(h, x, y) {
+      const { u, o } = geom(), along = (x - o.px) * u[0] + (y - o.py) * u[1];
+      W.dragging = { off: along - (o.leq + P.position(W.A, W.theta)), lastX: P.position(W.A, W.theta), lastT: performance.now() };
+      W.Atgt = null; W.running = false; W.showEnds = false;
+    },
+    drag(h, x, y) {
+      const d = W.dragging; if (!d) return;
+      const { u, o } = geom();
+      const xx = Math.max(-300, Math.min(300, (x - o.px) * u[0] + (y - o.py) * u[1] - o.leq - d.off));
+      W.A = Math.abs(xx); W.theta = xx >= 0 ? Math.PI / 2 : 3 * Math.PI / 2;
+      const now = performance.now(), speed = Math.abs(xx - d.lastX) / Math.max(1, now - d.lastT) / 0.8;
+      d.lastX = xx; d.lastT = now; SND.dragTone(Math.abs(xx) / 300, speed);
+    },
+    release() {
+      if (!W.dragging) return;
+      const r = P.releaseFromRest(P.position(W.A, W.theta));
+      W.A = r.A; W.theta = r.theta; W.dragging = null; W.running = true; W.showEnds = true;
+      SND.dragStop(); if (r.A > 4) SND.thump();
+    },
+    sim(dt) {
+      lastDt = dt;
+      const o = W.osc, t = W.tgt;
+      for (const k of ['px', 'py', 'ang', 'leq', 'r', 'alpha']) o[k] = ease(o[k], t[k], dt, k === 'alpha' ? 0.15 : 0.22);
+      if (W.Atgt != null) { W.A = ease(W.A, W.Atgt, dt, 0.35); if (Math.abs(W.A - W.Atgt) < 0.2) { W.A = W.Atgt; W.Atgt = null; } }
+      if (W.thetaTgt != null) { const d = ((W.thetaTgt - W.theta) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI; W.theta += d * (1 - Math.exp(-dt / 0.25)); }
+      if (W.releaseAt != null && (W.releaseAt -= dt) <= 0) { W.releaseAt = null; W.thetaTgt = null; W.theta = Math.PI / 2; W.A = 120; W.Atgt = null; W.running = true; }
+      if (W.running && !W.dragging) W.theta = P.advance(W.theta, 2 * Math.PI / W.T, dt);
+      W.pend.alpha = ease(W.pend.alpha, W.pend.tgt, dt, 0.15); W.pend.t += dt; W.swing = ease(W.swing, W.swingTgt, dt, 0.15);
+      const g = W.graph; g.alpha = ease(g.alpha, g.tgt, dt, 0.15); g.circle = ease(g.circle, g.circleTgt, dt, 0.2);
+      if (sceneId === 's7') { const s = W.sliders; W.lw = 1.6 + s.k / 22; W.tgt.r = 22 + 12 * Math.cbrt(s.m); } else W.lw = 2.4;
+      stepShots(dt);
+      const wantAngles = GRAPH_SCENES.includes(sceneId) && g.mode === 'live' && g.circle > 0.6;
+      if (G.angles.classList.contains('on') !== wantAngles) groups();
+    },
+    render(c) {
+      const { ox, oy, scale } = api.view();
+      layer.style.transform = `translate(${ox}px,${oy}px) scale(${scale})`;
+      drawNotesFrame(c);
+      const sc = SCENES[cur];
+      if (sc.kind === 'title') {
+        api.tex(c, '机械振动', 960, 520, { size: 150, color: COL.ink, weight: 600, align: 'center', font: '"Songti SC","Source Han Serif SC",serif' });
+        api.tex(c, '高二精创 · 第 7 讲', 960, 640, { size: 30, color: COL.ink3, align: 'center' });
+        return;
+      }
+      if (sc.kind === 'problem') return;
+      drawS1Extras(c);
+      const geo = drawOscillator(c);
+      drawS2(c, geo);
+      drawGraph(c, geo, lastDt);
+      if (W.flash > 0.01) { c.fillStyle = `rgba(255,255,255,${W.flash * 0.7})`; c.fillRect(0, 0, 1426, 1080); W.flash *= Math.exp(-lastDt / 0.06); }
+    },
+  };
+}

@@ -1,23 +1,23 @@
-<!doctype html>
-<html lang="zh-CN" data-subject="physics"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<!DOCTYPE html>
+<html lang="zh-CN" data-subject="physics">
+<head>
+<meta charset="UTF-8">
 <title>第7讲 · 机械振动</title>
-<link rel="stylesheet" href="../../player/deck.css"><link rel="stylesheet" href="../../player/vendor/katex/katex.min.css"><link rel="stylesheet" href="lesson.css">
-<script src="../../player/vendor/katex/katex.min.js"></script></head>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../player/deck.css">
+<link rel="stylesheet" href="../../player/board.css">
+<link rel="stylesheet" href="../../player/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="lec7.css">
+<script src="../../player/vendor/katex/katex.min.js"></script>
+</head>
 <body>
-<!-- 本课自带笔和橡皮擦；占位元素让共用的「随堂黑板」不再挂出入口（小蔡定：外面只留四个按钮） -->
-<classroom-scratchboard hidden></classroom-scratchboard>
-<div id="page">
-  <section id="stage"><canvas id="cv"></canvas><div id="ov"></div>
-    <header id="head"><span class="eyebrow">第 7 讲 · 机械振动</span><h1 id="title"></h1></header>
-  </section>
-  <aside id="col"><h2>知识点</h2><div id="kn"></div></aside>
-  <div id="titlecard"><div class="t1">机械振动</div><div class="t2">高二精创 · 第 7 讲</div></div>
-  <article id="paper"><div class="lab"><b id="plabel"></b><span id="psrc"></span></div><div id="pbody"></div></article>
-  <canvas id="ink"></canvas>
-  <nav id="nav">
-    <button data-do="prev">上一幕</button><button data-do="next">下一幕</button>
-    <button data-do="pen" aria-pressed="false">笔</button><button data-do="eraser" aria-pressed="false">橡皮擦</button>
-  </nav>
-</div>
-<script type="module" src="main.js"></script>
-</body></html>
+<div id="root"></div>
+<script type="module">
+import { board } from '../../player/board.js';
+import { lec7Board } from './lec7_board.js';
+const content = lec7Board();
+window.__board = board({ root: document.getElementById('root'), content, title: '第7讲 · 机械振动' });
+window.ready = true;
+</script>
+</body>
+</html>
