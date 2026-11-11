@@ -77,11 +77,14 @@ if (Math.abs(T - 2 * Math.PI * Math.sqrt(4 / 25)) > 1e-6) errors.push('镜 7 周
 
 // 翻页键走一遍
 await page.evaluate(() => window.__go(0));
+for (let i = 0; i < n - 1; i++) { await page.click(i % 2 ? '.bd-next-act' : '.bd-next-act'); await wait(60); }
+const endBtn = await page.evaluate('window.__lec7.cur');
+await page.evaluate(() => window.__go(0));
 for (let i = 0; i < n - 1; i++) { await page.keyboard.press('PageDown'); await wait(60); }
 const end = await page.evaluate('window.__lec7.cur');
-for (let i = 0; i < n - 1; i++) { await page.click('.l7-nav button[data-d="-1"]'); await wait(60); }
+for (let i = 0; i < n - 1; i++) { await page.click('.bd-prev-act'); await wait(60); }
 const back = await page.evaluate('window.__lec7.cur');
-if (end !== n - 1 || back !== 0) errors.push(`翻页键：到底 ${end}，回到 ${back}`);
+if (end !== n - 1 || back !== 0 || endBtn !== n - 1) errors.push(`换幕：下一幕按钮到 ${endBtn}，翻页笔到底 ${end}，上一幕按钮回到 ${back}`);
 
 await browser.close();
 console.log(`幕数 ${n}；截图 → ${out}`);

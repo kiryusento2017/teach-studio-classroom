@@ -65,8 +65,6 @@ export function lec7Board() {
   function grp(id, style, html) { const d = document.createElement('div'); d.className = 'l7-grp'; d.id = 'l7-' + id; d.style.cssText = style; d.innerHTML = html; layer.appendChild(d); G[id] = d; return d; }
   function buildLayer(stage) {
     layer = document.createElement('div'); layer.className = 'l7-layer'; stage.appendChild(layer);
-    const nav = document.createElement('div'); nav.className = 'l7-nav'; nav.innerHTML = '<button data-d="-1">上一幕</button><button data-d="1">下一幕</button>'; layer.appendChild(nav);
-    nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(cur + +b.dataset.d); });
     grp('mute', 'left:1250px;top:110px', '<button>静音</button>');
     grp('toggles', 'left:760px;top:110px;display:flex;gap:10px', ['x:位移', 'v:速度', 'f:弹力', 'a:加速度'].map(s => { const [k, n] = s.split(':'); return `<button data-k="${k}" aria-pressed="false">${n}</button>`; }).join(''));
     grp('table', 'left:110px;top:600px;width:1290px', `<div class="cap2">以向右为正方向</div><table><tr><th>过程</th>${P.TABLE_COLS.map(c => `<th>${c}</th>`).join('')}</tr>${P.TABLE_ROWS.map(([a, b]) => { const r = P.processRow(a, b); return `<tr><td>${a}→${b}</td>${P.TABLE_COLS.map(c => `<td class="cell">${r[c]}</td>`).join('')}</tr>`; }).join('')}</table>`);
