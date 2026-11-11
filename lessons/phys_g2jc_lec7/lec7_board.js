@@ -276,10 +276,12 @@ export function lec7Board() {
     ball(c, bx, by, 28);
     c.restore();
     if (sceneId === 's1') for (const [s, x] of [['秋千', 305], ['竖直弹簧振子', 740], ['单摆', 1170]]) api.tex(c, s, x, 740, { size: 26, color: COL.ink2, align: 'center' });
-    if (sceneId === 's1' && W.osc.alpha > 0.9 && W.A > 8) { // 竖直振子第一次出现：标出 O（平衡位置）、B（最高点）、A（最低点）
-      const { eq } = geom(), x0 = W.osc.px + W.osc.r + 14;
-      for (const [name, y] of [['B', eq[1] - W.A], ['O', eq[1]], ['A', eq[1] + W.A]]) { dashed(c, x0, y, x0 + 46, y, COL.ink3, 1.5); L(c, name, x0 + 70, y); }
-    }
+
+  }
+  function drawOAB(c) { // 竖直振子（镜 1、镜 3）：标出 O（平衡位置）、B（最高点，镜 3 中即弹簧原长处）、A（最低点）
+    if (!['s1', 's3'].includes(sceneId) || W.osc.alpha < 0.9 || W.A < 8 || W.releaseAt != null) return;
+    const { eq } = geom(), x0 = W.osc.px + W.osc.r + 14;
+    for (const [name, y] of [['B', eq[1] - W.A], ['O', eq[1]], ['A', eq[1] + W.A]]) { dashed(c, x0, y, x0 + 46, y, COL.ink3, 1.5); L(c, name, x0 + 70, y); }
   }
   const graphY = (eqY, theta) => eqY - P.position(W.A, theta);
   function drawGraph(c, geo, dt) {
@@ -435,6 +437,7 @@ export function lec7Board() {
       if (sc.kind === 'problem') return;
       drawS1Extras(c);
       const geo = drawOscillator(c);
+      drawOAB(c);
       drawS2(c, geo);
       drawGraph(c, geo, lastDt);
       if (W.flash > 0.01) { c.fillStyle = `rgba(255,255,255,${W.flash * 0.7})`; c.fillRect(0, 0, 1426, 1080); W.flash *= Math.exp(-lastDt / 0.06); }
