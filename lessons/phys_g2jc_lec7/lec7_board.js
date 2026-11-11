@@ -33,7 +33,7 @@ export function lec7Board() {
     pend: { alpha: 0, tgt: 0, t: 0 }, swing: 0, swingTgt: 0,
     dragging: null, showEnds: false, arrows: { x: false, v: false, f: false, a: false },
     graph: { mode: 'off', alpha: 0, tgt: 0, shots: [], shotT: 0, reveal: 0, circle: 0, circleTgt: 0 },
-    flash: 0, sliders: { m: 1, k: 25, A: 8 }, releaseAt: null, phi: 0, angPanel: false,
+    flash: 0, sliders: { m: 1, k: 25, A: 8 }, releaseAt: null, phi: 0, angPanel: false, lap: 0, // lap：图上画两个周期，点在第几个周期（0 / 1）
   };
 
   // ---------- 本幕内的倒带：每个老师动作之前存一份状态，倒带只在这一幕里撤回，不跨幕 ----------
@@ -41,8 +41,8 @@ export function lec7Board() {
   function snapshot() {
     return {
       A: W.A, theta: W.theta, running: W.running, showEnds: W.showEnds, T: W.T, arrows: { ...W.arrows }, sliders: { ...W.sliders },
-      graph: { mode: W.graph.mode, shots: W.graph.shots.map(s => ({ ...s })), reveal: W.graph.reveal, circleTgt: W.graph.circleTgt, circle: W.graph.circle, shotT: W.graph.shotT },
-      frozen: [...G.angles.querySelectorAll('button[aria-pressed=true]')].map(b => b.dataset.key)[0] || null, phi: W.phi, angPanel: W.angPanel,
+      graph: { mode: W.graph.mode, shots: W.graph.shots.map(s => ({ ...s })), reveal: W.graph.reveal, circleTgt: W.graph.circleTgt, circle: W.graph.circle, shotT: W.graph.shotT, theta0: W.graph.theta0 },
+      frozen: [...G.angles.querySelectorAll('button[aria-pressed=true]')].map(b => b.dataset.key)[0] || null, phi: W.phi, angPanel: W.angPanel, lap: W.lap,
       cells: [...G.table.querySelectorAll('td.cell')].map(td => td.classList.contains('open')),
     };
   }
@@ -53,7 +53,7 @@ export function lec7Board() {
     for (const b of G.toggles.querySelectorAll('button')) b.setAttribute('aria-pressed', W.arrows[b.dataset.k]);
     G.table.querySelectorAll('td.cell').forEach((td, i) => td.classList.toggle('open', st.cells[i]));
     for (const inp of G.sliders.querySelectorAll('input')) inp.value = W.sliders[inp.dataset.k];
-    W.phi = st.phi; W.angPanel = st.angPanel;
+    W.phi = st.phi; W.angPanel = st.angPanel; W.lap = st.lap;
     syncSliders(); markAngle(st.frozen); syncCtrl(); groups();
   }
   function undo() {
@@ -70,6 +70,7 @@ export function lec7Board() {
     grp('toggles', 'left:760px;top:110px;display:flex;gap:10px', ['x:位移', 'v:速度', 'f:弹力', 'a:加速度'].map(s => { const [k, n] = s.split(':'); return `<button data-k="${k}" aria-pressed="false">${n}</button>`; }).join(''));
     grp('table', 'left:110px;top:600px;width:1290px', `<div class="cap2">以向右为正方向</div><table><tr><th>过程</th>${P.TABLE_COLS.map(c => `<th>${c}</th>`).join('')}</tr>${P.TABLE_ROWS.map(([a, b]) => { const r = P.processRow(a, b); return `<tr><td>${a}→${b}</td>${P.TABLE_COLS.map(c => `<td class="cell">${r[c]}</td>`).join('')}</tr>`; }).join('')}</table>`);
     grp('shutter', 'left:300px;top:790px', '<button class="big">📷 拍照</button>');
+    grp('single', 'left:300px;top:790px', '<button class="big">显示图像</button>');
     const PHIS = [['0', 0, '0'], ['pi2', Math.PI / 2, '\\tfrac{\\pi}{2}'], ['pi', Math.PI, '\\pi'], ['p32', 3 * Math.PI / 2, '\\tfrac{3\\pi}{2}']];
     grp('ctrl', 'left:300px;top:800px;display:flex;gap:10px;align-items:center', `<button data-k="play">暂停</button><span class="full sep">初相 ${k1('\\varphi')}</span>${PHIS.map(([key, v, t]) => `<button class="full phi" data-phi="${key}" data-v="${v}" aria-pressed="${key === '0'}">${k1(t)}</button>`).join('')}<button class="full" data-k="ang" aria-pressed="false">角度 ▾</button>`);
     grp('angles', 'left:300px;top:880px;width:1100px', `<div class="row">${P.ANGLE_BUTTONS.map(b => `<button data-key="${b.key}" aria-pressed="false"><span class="big">${k1(b.tex)}</span><span class="sm">用时 ${k1(b.time)}</span><span class="sm">${k1('x=' + b.x)}</span></button>`).join('')}</div>`);
@@ -85,17 +86,18 @@ export function lec7Board() {
     G.table.addEventListener('click', e => { const td = e.target.closest('td.cell'); if (td) { record(); td.classList.toggle('open'); } });
     G.mute.addEventListener('click', () => { SND.setMuted(!SND.isMuted()); const b = G.mute.querySelector('button'); b.setAttribute('aria-pressed', SND.isMuted()); b.textContent = SND.isMuted() ? '已静音' : '静音'; });
     G.shutter.addEventListener('click', () => { const g = W.graph; if (g.mode !== 'off') return; record(); g.mode = 'shots'; g.shots = []; g.shotT = W.T / 16; W.running = true; groups(); });
+    G.single.addEventListener('click', () => { const g = W.graph; if (g.mode !== 'strip') return; record(); g.mode = 'live'; g.reveal = 0; g.circleTgt = 0; W.running = true; groups(); }); // 照片收起，换成两个周期的干净图像
     G.ctrl.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; record();
       if (b.dataset.k === 'play') { W.running = !W.running; if (W.running) markAngle(null); }
       else if (b.dataset.k === 'ang') { W.angPanel = !W.angPanel; }
-      else if (b.dataset.phi) { W.phi = +b.dataset.v; W.theta = W.phi; markAngle(null); } // 换初相：从 t = 0 重新开始
+      else if (b.dataset.phi) { W.phi = +b.dataset.v; W.theta = W.phi; W.lap = 0; markAngle(null); } // 换初相：从 t = 0 重新开始
       syncCtrl(); groups();
     });
     G.angles.addEventListener('click', e => { // 从平衡位置出发（φ = 0）转过这个角度，停住
       const b = e.target.closest('button'); if (!b) return; record();
       const btn = P.ANGLE_BUTTONS.find(x => x.key === b.dataset.key);
-      W.phi = 0; W.running = false; W.theta = btn.angle >= 2 * Math.PI ? 2 * Math.PI - 1e-4 : btn.angle; markAngle(btn.key); syncCtrl();
+      W.phi = 0; W.lap = 0; W.running = false; W.theta = btn.angle >= 2 * Math.PI ? 2 * Math.PI - 1e-4 : btn.angle; markAngle(btn.key); syncCtrl();
     });
     let sliderRec = 0;
     G.sliders.addEventListener('pointerdown', () => { record(); sliderRec = performance.now(); });
@@ -122,6 +124,7 @@ export function lec7Board() {
     const g = W.graph, show = {
       mute: ['s2', 's4'].includes(sceneId), toggles: sceneId === 's2', table: sceneId === 's2', sliders: sceneId === 's7',
       shutter: sceneId === 's4' && g.mode === 'off',
+      single: sceneId === 's4' && g.mode === 'strip' && g.reveal >= 1,
       ctrl: GRAPH_SCENES.includes(sceneId) && g.mode === 'live' && g.reveal >= 1,
       angles: sceneId === 's4' && g.mode === 'live' && g.reveal >= 1 && W.angPanel,
     };
@@ -287,18 +290,29 @@ export function lec7Board() {
     L(c, 't', x1 + 34, eqY - 26); L(c, 'x', x0 - 26, eqY - 200); L(c, 'O', x0 - 22, eqY + 24);
     dashed(c, x0, eqY - W.A, x1, eqY - W.A, COL.line, 1.5); dashed(c, x0, eqY + W.A, x1, eqY + W.A, COL.line, 1.5);
     if (g.mode === 'shots') for (const s of g.shots) ball(c, s.x, s.y, 10, 0.6);
+    if (g.mode === 'strip') {
+      if (g.reveal < 1) g.reveal = Math.min(1, g.reveal + dt / 1.6);
+      const step = (x1 - x0) / 32, xEnd = x0 + (x1 - x0) * g.reveal; // 相邻两张照片相隔 T/16，对应 2π/16
+      c.strokeStyle = COL.ink; c.lineWidth = 3; c.beginPath();
+      for (let x = x0; x <= xEnd; x += 2) { const y = eqY - P.position(W.A, g.theta0 + (x - x0) / step * (2 * Math.PI / 16)); x === x0 ? c.moveTo(x, y) : c.lineTo(x, y); }
+      c.stroke();
+      for (const s of g.shots) ball(c, s.x, s.y, 10, 0.75);
+    }
     if (g.mode === 'live') { // 单个周期：横轴 0～T 固定，点沿曲线走，走完从头来
       if (g.reveal < 1) g.reveal = Math.min(1, g.reveal + dt / 0.9);
-      const T = W.T, w = 2 * Math.PI / T, phi = W.phi, tx = t => x0 + (x1 - x0) * t / T;
-      const tNow = ((((W.theta - phi) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / w;
+      const T = W.T, w = 2 * Math.PI / T, phi = W.phi, tx = t => x0 + (x1 - x0) * t / (2 * T); // 横轴 0～2T，和拍照一致
+      const tNow = W.lap * T + ((((W.theta - phi) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / w;
       for (let k = 1; k <= 4; k++) {
-        const x = tx(k * T / 4); c.strokeStyle = COL.ink2; c.lineWidth = 2; c.beginPath(); c.moveTo(x, eqY - 7); c.lineTo(x, eqY + 7); c.stroke();
-        L(c, ['\\tfrac{T}{4}', '\\tfrac{T}{2}', '\\tfrac{3T}{4}', 'T'][k - 1], x, eqY + 34, COL.ink2, 24);
+        const x = tx(k * T / 2); c.strokeStyle = COL.ink2; c.lineWidth = 2; c.beginPath(); c.moveTo(x, eqY - 7); c.lineTo(x, eqY + 7); c.stroke();
       }
       const xEnd = x0 + (x1 - x0) * g.reveal;
       c.strokeStyle = COL.ink; c.lineWidth = 3.5; c.beginPath();
-      for (let x = x0; x <= xEnd; x += 2) { const y = eqY - P.position(W.A, w * (x - x0) / (x1 - x0) * T + phi); x === x0 ? c.moveTo(x, y) : c.lineTo(x, y); }
+      for (let x = x0; x <= xEnd; x += 2) { const y = eqY - P.position(W.A, w * (x - x0) / (x1 - x0) * 2 * T + phi); x === x0 ? c.moveTo(x, y) : c.lineTo(x, y); }
       c.stroke();
+      for (let k = 1; k <= 4; k++) { // 刻度字画在曲线之后，垫一块底色，免得被曲线压住
+        const x = tx(k * T / 2); c.fillStyle = '#FDF6F0'; c.fillRect(x - 24, eqY + 13, 48, 44);
+        L(c, ['\\tfrac{T}{2}', 'T', '\\tfrac{3T}{2}', '2T'][k - 1], x, eqY + 34, COL.ink2, 24);
+      }
       if (g.reveal < 1) for (const s of g.shots) ball(c, s.x, s.y, 10, 0.4 * (1 - g.reveal));
       if (g.reveal >= 1 && g.circleTgt === 0 && (sceneId === 's4' || sceneId === 's6')) g.circleTgt = 1;
       const yNow = graphY(eqY, W.theta), xNow = tx(tNow);
@@ -322,13 +336,14 @@ export function lec7Board() {
   function stepShots(dt) { // 镜 4：每隔 T/16 拍一张，排满 2.5 个周期后连成曲线
     const g = W.graph; if (g.mode !== 'shots') return;
     g.shotT += dt;
-    const every = W.T / 16, total = 40;
+    const every = W.T / 16, total = 32; // 每周期 16 张，拍满两个周期
     while (g.shotT >= every && g.shots.length <= total) {
       g.shotT -= every;
       const k = g.shots.length, eqY = geom().eq[1];
+      if (k === 0) g.theta0 = W.theta;
       g.shots.push({ x: GRAPH.x0 + (GRAPH.x1 - GRAPH.x0) * k / total, y: graphY(eqY, W.theta) });
       W.flash = 1; SND.shutter();
-      if (k === total) { g.mode = 'live'; g.reveal = 0; groups(); }
+      if (k === total) { g.mode = 'strip'; g.reveal = 0; groups(); } // 照片按时间排开，接着用曲线串起来
     }
   }
   function drawNotesFrame(c) {
@@ -396,7 +411,11 @@ export function lec7Board() {
       if (W.Atgt != null) { W.A = ease(W.A, W.Atgt, dt, 0.35); if (Math.abs(W.A - W.Atgt) < 0.2) { W.A = W.Atgt; W.Atgt = null; } }
       if (W.thetaTgt != null) { const d = ((W.thetaTgt - W.theta) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI; W.theta += d * (1 - Math.exp(-dt / 0.25)); }
       if (W.releaseAt != null && (W.releaseAt -= dt) <= 0) { W.releaseAt = null; W.thetaTgt = null; W.theta = Math.PI / 2; W.A = 120; W.Atgt = null; W.running = true; }
-      if (W.running && !W.dragging) W.theta = P.advance(W.theta, 2 * Math.PI / W.T, dt);
+      if (W.running && !W.dragging) {
+        const u = th => (((th - W.phi) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), u0 = u(W.theta);
+        W.theta = P.advance(W.theta, 2 * Math.PI / W.T, dt);
+        if (u(W.theta) < u0) W.lap ^= 1; // 走完一个周期，换到另一个周期
+      }
       W.pend.alpha = ease(W.pend.alpha, W.pend.tgt, dt, 0.15); W.pend.t += dt; W.swing = ease(W.swing, W.swingTgt, dt, 0.15);
       const g = W.graph; g.alpha = ease(g.alpha, g.tgt, dt, 0.15); g.circle = ease(g.circle, g.circleTgt, dt, 0.2);
       if (sceneId === 's7') { const s = W.sliders; W.lw = 1.6 + s.k / 22; W.tgt.r = 22 + 12 * Math.cbrt(s.m); } else W.lw = 2.4;

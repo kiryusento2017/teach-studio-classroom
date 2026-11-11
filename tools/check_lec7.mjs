@@ -63,7 +63,9 @@ if (st.cur !== 2 || st.arrows) errors.push('倒带到底应停在本幕且开关
 await page.evaluate(() => window.__go(window.__lec7.SCENES.findIndex(s => s.id === 's4'))); await wait(1500);
 await page.evaluate(() => { const g = window.__lec7.W.graph; g.mode = 'off'; g.circleTgt = 0; g.circle = 0; window.__go(window.__lec7.cur); }); await wait(500);
 await page.click('#l7-shutter button'); await wait(3000); await shot('s4_shots');
-await wait(5500); await shot('s4_live_circle');
+await wait(6000); await shot('s4_strip');
+if ((await page.evaluate('window.__lec7.W.graph.mode')) !== 'strip') errors.push('镜 4 拍完应停在照片排开状态');
+await wait(1200); await page.click('#l7-single button'); await wait(2000); await shot('s4_live_circle');
 await page.click('#l7-ctrl button[data-k=ang]'); await wait(300);
 await page.click('#l7-angles button[data-key=pi6]'); await wait(400); await shot('s4_pi6');
 const s4 = await page.evaluate(() => { const W = window.__lec7.W; return { theta: W.theta, running: W.running, mode: W.graph.mode }; });
