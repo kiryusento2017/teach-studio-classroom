@@ -1,6 +1,6 @@
 // 第 7 讲 · 机械振动 —— 各幕的标题、知识栏和题目。
 // 讲义题干由 tools/extract_lec7_problems.py 从 docx 生成（problems_docx.js），这里只排顺序。
-// 补充题（黄夫人讲义、跳跳字幕）是看图/听字幕转写的，见文件末尾，需小蔡核对。
+// 补充题是看图 / 听字幕转写的（见 EXTRA），需小蔡核对。
 import { DOCX } from './problems_docx.js';
 
 const K = {
@@ -53,36 +53,54 @@ const K = {
 const EXTRA = {
   concept: {
     label: '概念辨析',
-    source: '据跳跳第 1 讲（25′）整理',
     html: '<p>关于简谐运动回复力的说法，正确的是（　　）</p><blockquote><p>A．回复力 \\(F=-kx\\) 中 \\(x\\) 是指振子相对于平衡位置的位移</p><p>B．回复力 \\(F=-kx\\) 中 \\(x\\) 是指振子从初位置指向末位置的位移</p><p>C．回复力一定是物体所受的合力</p><p>D．回复力一定是恒力</p></blockquote>',
   },
   hfr_p3: {
     label: '练习',
-    source: '黄夫人讲义 p397 练习 1',
     html: '<p>（多选）如图所示，一小球在弹簧上方 \\(B\\) 点由静止释放，初始时 \\(B\\) 点位置弹簧处于原长状态，小球下落的最低点记为 \\(A\\) 点，此后小球在 \\(AB\\) 之间做往复运动，关于小球的运动分析，下列说法错误的是（　　）</p><p><img src="img/hfr_p3_l1.png"></p><blockquote><p>A．弹簧处于原长时，小球的速度最大</p><p>B．小球从 \\(B\\) 到 \\(A\\) 的运动过程中，弹簧做的总功为零</p><p>C．小球的速度增大时，加速度一定减小</p><p>D．小球向平衡位置移动时，弹性势能一定减小</p></blockquote>',
+  },
+  hfr_p3l2: {
+    label: '练习',
+    html: '<p>如图所示，在光滑地面上，一弹簧左端固定在墙壁上，右端连接了一个物体，\\(O\\) 点为弹簧为原长时物体的位置。现对物体施加一外力，压缩弹簧，使得物体在 \\(A\\) 点保持平衡，现撤去外力，物体在 \\(AB\\) 之间做往复运动。关于物体的运动分析，下列选项正确的是（　　）</p><p><img src="img/hfr_p3_l2.png"></p><blockquote><p>A．物体的位移方向总是指向平衡位置</p><p>B．加速度方向总和位移方向相反</p><p>C．位移方向总和速度方向相反</p><p>D．速度方向和位移方向相同</p></blockquote>',
+  },
+  hfr_p11tab: {
+    label: '读图',
+    html: '<p>请描述下列图像中第 3 秒对应物理量的变化情况（说明方向与大小），如：“正向增大”。</p><p class="wide"><img src="img/hfr_p11_tab.png"></p><p>位移：＿＿＿＿＿＿　　速度：＿＿＿＿＿＿　　加速度（合外力）：＿＿＿＿＿＿</p>',
+  },
+  hfr_p11l3: {
+    label: '练习',
+    html: '<p>一质点做简谐运动的图像如图所示，下列说法正确的是（　　）</p><p><img src="img/hfr_p11_l3.png"></p><blockquote><p>A．\\(0\\sim t_1\\) 的时间内，质点的位移方向和加速度方向均为负</p><p>B．\\(t_1\\) 到 \\(t_2\\) 的过程中，质点的速度大小和加速度大小均增大</p><p>C．\\(t_2\\) 到 \\(t_3\\) 的过程中，质点的位移大小和加速度大小均增大</p><p>D．\\(t_3\\sim t_4\\) 的时间内，质点的位移方向和速度方向均为正</p></blockquote>',
+  },
+  hfr_p12l4: {
+    label: '练习',
+    html: '<p>如图甲所示，一弹簧左端固定在竖直墙壁上，右端连接一小球，弹簧无形变时小球静止于光滑水平地面上 \\(O\\) 点处。若把小球拉至 \\(A\\) 点后由静止释放，则小球在 \\(A\\)、\\(B\\) 之间做简谐运动，以水平向右为正方向，小球的振动图像如图乙所示，则下列说法中正确的是（　　）</p><p class="wide"><img src="img/hfr_p12_l4.png"></p><blockquote><p>A．\\(A\\)、\\(B\\) 之间的距离为 6 cm</p><p>B．\\(t=1.2\\ \\text{s}\\) 时刻小球位于 \\(B\\) 点，且此时小球的加速度最大</p><p>C．在 0.4 s～0.8 s 时间内，小球运动的速度逐渐减小，所受的弹簧弹力逐渐增大</p><p>D．在 1.0 s～1.4 s 时间内，小球运动的路程为 6 cm，位移为零</p></blockquote>',
+  },
+  hfr_p15l2: {
+    label: '练习',
+    html: '<p>（多选）弹簧振子做简谐振动，\\(O\\) 为平衡位置，以它从 \\(O\\) 点开始运动作为计时起点，经过 0.3 s 后第一次到达 \\(M\\) 点，再经过 0.2 s 后第二次到达 \\(M\\) 点，则它第三次到达 \\(M\\) 点还需要经过的时间为（　　）</p><blockquote><p>A．1.1 s</p><p>B．1.4 s</p><p>C．1.6 s</p><p>D．\\(\\dfrac13\\ \\text{s}\\)</p></blockquote>',
   },
   hfr_p10: {
     label: '练习',
-    source: '黄夫人讲义 p404 练习 1',
     html: '<p>做简谐运动的物体，其位移随时间的变化规律为 \\(x=2\\sin\\left(50\\pi t+\\dfrac{\\pi}{6}\\right)\\,\\text{cm}\\)，则下列说法正确的是（　　）</p><blockquote><p>A．它的振幅为 4 cm</p><p>B．它的周期为 0.02 s</p><p>C．它的初相位是 \\(\\dfrac{\\pi}{6}\\)</p><p>D．它在 \\(\\dfrac14\\) 周期内通过的路程一定是 2 cm</p></blockquote>',
   },
 };
 
-const prob = key => ({ kind: 'problem', ...(DOCX[key] || EXTRA[key]), source: DOCX[key] ? `讲义 ${DOCX[key].label}` : EXTRA[key].source });
+const prob = key => ({ kind: 'problem', ...(DOCX[key] || EXTRA[key]) }); // 小蔡定：题目不标出处
 
 export const SCENES = [
   { kind: 'title', id: 's0', title: '机械振动' },
   { kind: 'stage', id: 's1', title: '机械振动', knowledge: K.s1 },
   { kind: 'stage', id: 's2', title: '弹簧振子模型', knowledge: K.s2 },
-  prob('concept'),
+  prob('concept'), prob('hfr_p3l2'),
   { kind: 'stage', id: 's3', title: '竖直弹簧振子', knowledge: K.s3 },
   prob('hfr_p3'),
   { kind: 'stage', id: 's4', title: '简谐运动', knowledge: K.s4 },
   prob('hfr_p10'),
   { kind: 'stage', id: 's5', title: '振动图像', knowledge: K.s5 },
-  prob('li1'),
+  prob('hfr_p11tab'), prob('hfr_p11l3'), prob('hfr_p12l4'), prob('li1'),
   { kind: 'stage', id: 's6', title: '对称性与周期性', knowledge: K.s6 },
-  prob('l2_1'), prob('li2'), prob('l1_1'), prob('l2_2'), prob('l1_2'),
+  prob('l2_1'), prob('li2'), prob('l1_1'), prob('l2_2'), prob('hfr_p15l2'), prob('l1_2'),
   { kind: 'stage', id: 's7', title: '周期公式', knowledge: K.s7 },
   prob('li3'), prob('l3_1'), prob('l3_2'), prob('l3_3'),
+  prob('dt2'), prob('dt3'), prob('dt4'),
 ];

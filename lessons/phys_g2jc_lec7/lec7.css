@@ -45,10 +45,11 @@
 .l7-paper.on { opacity:1; pointer-events:auto; }
 .l7-paper .lab { margin-bottom:18px; font-family:var(--sans); }
 .l7-paper .lab b { display:inline-block; background:var(--accent); color:#fff; font-size:24px; font-weight:600; padding:4px 16px; border-radius:6px; }
-.l7-paper .lab span { margin-left:16px; font-size:20px; color:var(--ink3); }
 .l7-paper .pbody p { margin:0 0 .5em; }
 .l7-paper .pbody blockquote { margin:.4em 0 0; padding:0; white-space:pre-line; }
 .l7-paper .pbody blockquote p { margin:0 0 .3em; }
 .l7-paper .pbody p:has(img) { float:right; margin:0 0 20px 36px; text-align:center; }
 .l7-paper .pbody img { display:block; max-width:680px; max-height:440px; height:auto; }
+.l7-paper .pbody p.wide { float:none; margin:12px 0 18px; }
+.l7-paper .pbody p.wide img { max-width:1300px; max-height:330px; }
 .bd-notes .l7-nh { color:#8C2A2C; }

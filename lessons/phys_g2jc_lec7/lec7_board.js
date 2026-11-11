@@ -78,7 +78,7 @@ export function lec7Board() {
       <div class="s"><span>劲度系数 ${k1('k')}</span><input type="range" data-k="k" min="10" max="80" step="1" value="25"><span class="val" data-v="k"></span></div>
       <div class="s"><span>振幅 ${k1('A')}</span><input type="range" data-k="A" min="2" max="12" step="0.5" value="8"><span class="val" data-v="A"></span></div>
       <div class="readout" data-v="T"></div>`);
-    paper = document.createElement('article'); paper.className = 'l7-paper'; paper.innerHTML = '<div class="lab"><b></b><span></span></div><div class="pbody"></div>'; layer.appendChild(paper);
+    paper = document.createElement('article'); paper.className = 'l7-paper'; paper.innerHTML = '<div class="lab"><b></b></div><div class="pbody"></div>'; layer.appendChild(paper);
     notesEl = document.createElement('div'); notesEl.className = 'bd-notes'; notesEl.style.width = (1845 - NX) + 'px'; notesEl.style.fontFamily = NFONT; stage.appendChild(notesEl); // 宽度右边留出共用「随堂黑板」入口
 
     G.toggles.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; record(); const k = b.dataset.k; W.arrows[k] = !W.arrows[k]; b.setAttribute('aria-pressed', W.arrows[k]); });
@@ -168,8 +168,8 @@ export function lec7Board() {
     if (id === 's7') { W.Atgt = W.sliders.A * PX_PER_CM; W.T = P.period(W.sliders.m, W.sliders.k); W.running = true; }
   }
   function renderProblem(sc) {
-    paper.querySelector('.lab b').textContent = sc.label; paper.querySelector('.lab span').textContent = ''; // 小蔡定：题目不标出处
-    const body = paper.querySelector('.pbody'); body.innerHTML = texInline(sc.html);
+    paper.querySelector('.lab b').textContent = sc.label;
+    const body = paper.querySelector('.pbody'); body.innerHTML = texInline(sc.html.replace(/\s+([B-D]．)/g, '<br>$1')); // 讲义里同一行的几个选项，显示时各占一行
     const fit = () => {
       let size = 36; body.style.fontSize = size + 'px';
       while (body.scrollHeight > paper.clientHeight - 150 && size > 22) body.style.fontSize = --size + 'px';
