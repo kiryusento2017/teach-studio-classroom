@@ -402,7 +402,6 @@ export function lec7Board() {
     render(c) {
       const { ox, oy, scale } = api.view();
       layer.style.transform = `translate(${ox}px,${oy}px) scale(${scale})`;
-      layer.classList.toggle('inking', !!api.chalkOn);
       drawNotesFrame(c);
       const sc = SCENES[cur];
       if (sc.kind === 'title') {
