@@ -1,10 +1,11 @@
 # teach-studio 打包方案（上课软件）
 
 2026-10-05 立，0.0.1 首发、0.0.2 加粉笔；10-06 出 0.0.3（修知识点切例题糊屏、加提示按钮）、0.0.4（首页能滚动）。**照这份做，别另起炉灶**：本机不装打包工具，借 GitHub 的机器打。
+2026-11-12 起产物改传 **GitHub Release**（不再用 `upload-artifact`），原因见文末「坑」第 8 条。
 
 ## 出什么
 
-| 文件（放在 `classroom/dist/`） | 给谁 | 打包机器 |
+| 文件（GitHub Release `v<版本>` 的附件，下载后放 `classroom/dist/`） | 给谁 | 打包机器 |
 |---|---|---|
 | `teach-studio-<版本>-mac-arm64.dmg` | M 系列 Mac | `macos-latest` |
 | `teach-studio-<版本>-mac-x64.dmg` | Intel Mac | `macos-15-intel` |
@@ -30,10 +31,9 @@
    ```
    cd classroom
    rm -f dist/*.dmg dist/*.exe
-   gh run download <运行编号> --repo kiryusento2017/edu_book_generator --dir dist/_dl
-   find dist/_dl -type f \( -name "*.dmg" -o -name "*.exe" \) -exec mv {} dist/ \;
-   rm -rf dist/_dl
+   gh release download v0.0.5 --repo kiryusento2017/edu_book_generator --dir dist
    ```
+   Release 由工作流的 `release` job 自动建好，附件名就是上表那四个；同版本重跑会覆盖（`--clobber`）。
 
 ## 怎么验
 
@@ -46,7 +46,7 @@
 | 文件 | 作用 |
 |---|---|
 | `classroom/electron-builder.yml` | 软件名、打进包的目录（只 `main/ player/ lessons/ answer_page/`）、四种包的文件名 |
-| `.github/workflows/build-classroom.yml`（仓库根） | 三台机器、触发条件、上传产物 |
+| `.github/workflows/build-classroom.yml`（仓库根） | 三台机器、触发条件、建 Release 并上传产物 |
 | `classroom/main/electron.mjs` | 打包后把学生作答记录指到系统数据目录（`CLASSROOM_RECORDS`） |
 | `classroom/main/server.mjs` | 读 `CLASSROOM_RECORDS`，没有就用开发时的 `userdata/records` |
 
@@ -59,6 +59,7 @@
 5. **测试脚本要 8765 服务在跑**：课件窗口一关服务就停。只做测试时用 `node main/server.mjs &`，不必开窗口打扰小蔡。
 6. **只想同步代码、不想打包**：最后一个提交的信息里带 `[skip ci]`，这次推送就不会触发打包（10-05 收尾时就是这么推的）。
 7. 和小蔡的云端项目同名（也叫 teach-studio），两个装在同一台机器上快捷方式和安装目录可能撞。
+8. **artifact 存储配额 500MB**（Free 账户，[官方配额](https://docs.github.com/en/billing/reference/product-usage-included)）：四个包合计约 513MB，0.0.5 那次三台机器都构建成功、全卡在 `upload-artifact`（`Artifact storage quota has been hit`）。所以 0.0.5 起改传 GitHub Release，`gh run download` 换成 `gh release download`。**别把 `upload-artifact` 加回去**。
 
 ## 本机不装包
 
