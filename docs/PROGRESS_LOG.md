@@ -166,3 +166,15 @@
 **下一步**：①小蔡看课件、提意见；②镜4 知识栏 7 条放不下待定；③`player/catalog.json` 加首页入口要先问；④单摆一讲的分镜还没聊。
 
 **关键状态**：预览 `CLASSROOM_PORT=9179 node main/server.mjs` → `/lessons/phys_g2jc_lec7/index.html?scene=N`。本页用占位 `<classroom-scratchboard hidden>` 屏蔽了共用随堂黑板入口（小蔡要外面只留四个按钮），右上「退出程序」保留。补充题 3 道为看图/听字幕转写需小蔡核对。黄夫人 PDF 页图在项目 `_tmp/hfr_pdf_pages/`（小蔡说先留着）。工作区仍有 10-12 以来的未提交改动，本次未动。
+
+## 2026-11-12 · teach-studio 0.0.5 出包 + 本机启动器修复（新会话交接点 · 从这里接）
+
+**已完成**：0.0.5 四个包（Mac arm64/x64 dmg、Windows 安装版/便携版）改由 GitHub Release `v0.0.5` 发布，`classroom/dist/` 已有四个包。原因：0.0.5 首次 CI 三台机器都构建成功，全部卡在 `upload-artifact`——Free 账户 artifact 配额 500MB，四个包约 513MB 放不下。workflow 改为 `release` job 先建 Release，三台各自构建完 `gh release upload`（不占 artifact 配额）；顺手删掉 0.0.1～0.0.4 的 12 个旧 artifact（约 2GB）。`PACKAGING.md` 同步下载步骤（`gh release download`）与配额坑（第 8 条）。
+另修本机启动器 `/Applications/teach-studio.app`：原 applet 打不开（`FSFindFolder -43`，Electron 秒退），根因是环境里带着 `ELECTRON_RUN_AS_NODE=1`，Electron 被当 Node 跑（`does not provide an export named 'BrowserWindow'`）。重建 applet，脚本里 `unset ELECTRON_RUN_AS_NODE`，保留原图标与 `com.canlin.teachstudio.dev` 标识。
+
+**验证**：CI run 43157146224 三台 success，Release 四个附件齐全；`hdiutil verify` 两个 dmg VALID；Intel dmg 内二进制 `x86_64`、ARM 包内 `arm64`；ARM 包挂载启动后 `/`、第7讲课件、KaTeX 三个 200；本机启动器重建后 open 打开，三个地址 200、窗口渲染进程在。Windows 两个包只 `file` 看过（PE32 Nullsoft），希沃实机未验。
+
+**下一步**：①小蔡看 0.0.5 课件提意见；②Windows 包拷希沃实机验；③补充题 8 道待核对；④单摆一讲分镜未聊。
+
+**关键状态**：分支 feat/classroom，最新提交 779ee11（打包改 Release）；`classroom/dist/` 四个包；Release `v0.0.5`；本机启动器已修（旧启动器备份在 `_scratch/teach-studio.app.bak`）。`ELECTRON_RUN_AS_NODE=1` 的来源没定位到 launchd/shell 配置，验 Electron 包时统一 `env -u` 或在启动脚本里 unset。
+
