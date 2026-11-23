@@ -47,7 +47,7 @@ export function waveExtBoard() {
   let ev = [];
   // 双向波实时延迟队列（和 wave.js 同款物理引擎，手拉即传波、松手无缝衔接简谐，零顿挫）
   let biSrcS = [];
-  let biSrc = { uy: 0, fy: 0, grab: false, motor: null };
+  let biSrc = { uy: 0, vy: 0, fy: 0, grab: false, motor: null };
   // 交互拖拽瞬态
   let dirDrag = { on: false, x0: 0, baseShift: 0, liveShift: 0 };
   let mulDrag = { on: false, x0: 0, baseOff: 0, liveOff: 0 };
@@ -96,17 +96,35 @@ export function waveExtBoard() {
   }
   const curSpaceTarget = T => last('spacen', T)?.to ?? 0;
 
+  function followSmooth(u, v, target, dt, kp, maxV) {
+    const kv = 4 * kp, n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
+    for (let k = 0; k < n; k++) {
+      const vDes = maxV * Math.tanh((kp * (target - u)) / maxV);
+      v += kv * (vDes - v) * h;
+      u += v * h;
+    }
+    return [u, v];
+  }
+  function evalBiMotor(m, T) {
+    const dt = Math.max(0, T - m.t0), w1 = TWO_PI / m.P, w0 = m.w0 ?? w1, tauW = 0.65;
+    const eW = Math.exp(-dt / tauW), w = w1 + (w0 - w1) * eW;
+    const ph = m.ph + w1 * dt + (w0 - w1) * tauW * (1 - eW);
+    const A0 = m.A0 ?? m.A, respA = 0.9, a = TWO_PI / respA;
+    const kA = sp(dt, respA), dkA = dt > 0 ? a * a * dt * Math.exp(-a * dt) : 0;
+    const A = A0 + (m.A - A0) * kA, dA = (m.A - A0) * dkA;
+    const s = Math.sin(ph), c = Math.cos(ph);
+    return [A * s, dA * s + A * w * c];
+  }
+
   function sim(dt, T) {
     if (biSrc.grab) {
-      const follow = 1 - Math.exp(-dt / 0.025);
-      biSrc.uy += (biSrc.fy - biSrc.uy) * follow;
+      [biSrc.uy, biSrc.vy] = followSmooth(biSrc.uy, biSrc.vy, biSrc.fy, dt, 10, 480);
     } else if (biSrc.motor) {
-      const m = biSrc.motor;
-      biSrc.uy = m.A * Math.sin(TWO_PI * (T - m.t0) / m.P + m.ph);
+      [biSrc.uy, biSrc.vy] = evalBiMotor(biSrc.motor, T);
     } else {
-      biSrc.uy *= Math.exp(-dt / 0.14);
+      [biSrc.uy, biSrc.vy] = followSmooth(biSrc.uy, biSrc.vy, 0, dt, 6, 480);
     }
-    if (biSrc.grab || biSrc.motor || Math.abs(biSrc.uy) > 0.05 || biSrcS.length) {
+    if (biSrc.grab || biSrc.motor || Math.abs(biSrc.uy) > 0.05 || Math.abs(biSrc.vy) > 0.5 || biSrcS.length) {
       biSrcS.push({ t: T, uy: biSrc.uy });
       while (biSrcS.length > 2 && biSrcS[1].t < T - 90) biSrcS.shift();
     }
@@ -143,16 +161,21 @@ export function waveExtBoard() {
   function release(h, T) {
     if (h === 'bi_src') {
       biSrc.grab = false;
-      const u = biSrc.uy;
+      const u0 = biSrc.uy, v0 = biSrc.vy;
       const firstMove = biSrcS.find(p => Math.abs(p.uy) > 4);
-      const dir = firstMove ? (firstMove.uy >= 0 ? 1 : -1) : (u >= 0 ? 1 : -1);
-      const A = Math.max(95, Math.abs(u));
-      // 位置与速度连续接续简谐波，松手零顿挫
-      const prev = biSrcS[Math.max(0, biSrcS.length - 4)];
-      const du = prev ? u - prev.uy : dir;
-      let ph = Math.asin(Math.max(-1, Math.min(1, u / A)));
-      if (du < 0) ph = PI - ph;
-      const m = { t0: T, A, P: BI_T, ph };
+      const dir = firstMove ? (firstMove.uy >= 0 ? 1 : -1) : (u0 >= 0 ? 1 : -1);
+      const A = Math.min(BI_AMP, Math.max(95, Math.abs(u0)));
+      // 位置与速度 C¹ 双连续接棒 + 频率平滑滑行到 BI_T，快摇松手零顿挫
+      const rec = biSrcS.filter(p => p.t > T - 4), zc = [];
+      for (let k = 1; k < rec.length; k++) if ((rec[k - 1].uy > 0) !== (rec[k].uy > 0) && Math.abs(rec[k].uy - rec[k - 1].uy) > 0.3) zc.push(rec[k].t);
+      const Praw = zc.length >= 2 ? 2 * (zc[zc.length - 1] - zc[0]) / (zc.length - 1) : BI_T;
+      const P0 = Math.min(2.6, Math.max(0.95, Praw));
+      let w0 = TWO_PI / P0;
+      const room = Math.sqrt(Math.max(400, BI_AMP * BI_AMP - u0 * u0));
+      if (Math.abs(v0) / w0 > room) w0 = Math.min(TWO_PI / 0.72, Math.abs(v0) / room);
+      const A0 = Math.hypot(u0, v0 / w0);
+      const ph = A0 > 0.5 ? Math.atan2(u0, v0 / w0) : (dir > 0 ? 0 : PI);
+      const m = { t0: T, A, P: BI_T, ph, A0: A0 > 0.5 ? A0 : 0, w0 };
       biSrc.motor = m;
       ev.push({ t: T, type: 'bi_pull', dir, ...m });
       api.done('pull');
@@ -196,7 +219,7 @@ export function waveExtBoard() {
         ev.push({ t: T, type: 'bi_fronts' });
         api.done('fronts');
       } else if (!has('bi_pull', T) && Math.hypot(x - BI_OX, y - BI_OY) < 110) {
-        const m = { t0: T, A: BI_AMP, P: BI_T, ph: 0 };
+        const m = { t0: T, A: BI_AMP, P: BI_T, ph: 0, A0: 0, w0: TWO_PI / BI_T };
         biSrc.motor = m;
         if (!has('bi_start', T)) ev.push({ t: T, type: 'bi_start' });
         ev.push({ t: T, type: 'bi_pull', dir: 1, ...m });
@@ -269,13 +292,15 @@ export function waveExtBoard() {
   function truncate(t) {
     ev = ev.filter(e => e.t <= t);
     biSrcS = biSrcS.filter(p => p.t <= t);
-    const ls = biSrcS[biSrcS.length - 1];
+    const ls = biSrcS[biSrcS.length - 1], ls0 = biSrcS[biSrcS.length - 2];
+    const dts = ls && ls0 && ls.t > ls0.t ? ls.t - ls0.t : 0;
     const lm = last('bi_pull', t);
     biSrc = {
       uy: ls?.uy ?? 0,
+      vy: dts ? (ls.uy - ls0.uy) / dts : 0,
       fy: ls?.uy ?? 0,
       grab: false,
-      motor: lm ? { t0: lm.t0, A: lm.A, P: lm.P, ph: lm.ph } : null,
+      motor: lm ? { t0: lm.t0, A: lm.A, P: lm.P, ph: lm.ph, A0: lm.A0, w0: lm.w0 } : null,
     };
   }
 
@@ -407,16 +432,18 @@ export function waveExtBoard() {
     if (startE) {
       const frontDist = Math.min(BI_N * BI_GAP, dt * BI_V);
       const lx = BI_OX - frontDist, rx = BI_OX + frontDist;
-      const arrDy = dir > 0 ? -72 : 72;
       drawArrow(ctx, BI_OX - 50, 275, BI_OX - 170, 275, C.blue, 4);
       drawArrow(ctx, BI_OX + 50, 275, BI_OX + 170, 275, C.blue, 4);
       api.tex(ctx, '向左传', BI_OX - 110, 250, { size: 21, weight: 600, color: C.blue, align: 'center' });
       api.tex(ctx, '向右传', BI_OX + 110, 250, { size: 21, weight: 600, color: C.blue, align: 'center' });
 
       if (showFronts && frontDist > 30) {
+        const fy = BI_OY - biU(frontIdx, T);
+        const ay0 = dir > 0 ? Math.min(BI_OY, fy) - 24 : Math.max(BI_OY, fy) + 24;
+        const ay1 = ay0 + (dir > 0 ? -52 : 52);
         for (const fx of [lx, rx]) {
-          drawArrow(ctx, fx, BI_OY, fx, BI_OY + arrDy, C.accent, 5);
-          api.tex(ctx, dir > 0 ? '起振 ↑' : '起振 ↓', fx, BI_OY + arrDy + (dir > 0 ? -24 : 34), { size: 22, weight: 700, color: C.accent, align: 'center' });
+          drawArrow(ctx, fx, ay0, fx, ay1, C.accent, 5);
+          api.tex(ctx, dir > 0 ? '起振 ↑' : '起振 ↓', fx, ay1 + (dir > 0 ? -18 : 28), { size: 22, weight: 700, color: C.accent, align: 'center' });
         }
       }
     }

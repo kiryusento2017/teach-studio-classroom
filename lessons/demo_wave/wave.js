@@ -32,7 +32,7 @@ export function waveBoard() {
   let ev = [];                     // { t, type, ... }
   let srcS = [];                   // { t, ux, uy }：绳左端（波源）的位移，uy 向上为正
   let phS = [];                    // { t, ph, f }：喇叭的相位与频率
-  let src = { ux: 0, uy: 0, grab: false, axis: null, gx: 0, gy: 0, fx: 0, fy: 0, motor: null };
+  let src = { ux: 0, uy: 0, vx: 0, vy: 0, grab: false, axis: null, gx: 0, gy: 0, fx: 0, fy: 0, motor: null };
   let snd = { on: false, f: 1.0, ph: 0, grabKnob: false, ky: 0, f0: 1.0 };
   let wf = { down: 0, x: 0, y: 0 };                               // 连拍区里按下的手指（按住不放 = 定格）
   const last = (type, T) => { let r = null; for (const e of ev) if (e.type === type && e.t <= T) r = e; return r; };
@@ -89,22 +89,40 @@ export function waveBoard() {
     } catch {}
   }
 
-  // ── 物理推进 ──
+  // ── 物理推进：二阶临界阻尼跟手（带柔和速度上限）+ 松手 C¹ 位置/速度双连续解析接棒 ──
+  function followSmooth(u, v, target, dt, kp, maxV) {
+    const kv = 4 * kp, n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
+    for (let k = 0; k < n; k++) {
+      const vDes = maxV * Math.tanh((kp * (target - u)) / maxV);
+      v += kv * (vDes - v) * h;
+      u += v * h;
+    }
+    return [u, v];
+  }
+  function evalMotor(m, T) {
+    const dt = Math.max(0, T - m.t0), w1 = 2 * PI / m.P, w0 = m.w0 ?? w1, tauW = 0.65;
+    const eW = Math.exp(-dt / tauW), w = w1 + (w0 - w1) * eW;
+    const ph = m.ph + w1 * dt + (w0 - w1) * tauW * (1 - eW);
+    const A0 = m.A0 ?? m.A, respA = 0.9, a = 2 * PI / respA;
+    const kA = sp(dt, respA), dkA = dt > 0 ? a * a * dt * Math.exp(-a * dt) : 0;
+    const A = A0 + (m.A - A0) * kA, dA = (m.A - A0) * dkA;
+    const s = Math.sin(ph), c = Math.cos(ph);
+    return [A * s, dA * s + A * w * c];
+  }
   function sim(dt, T) {
     sound(has('spk', T) && api?.act === 0 && has('act4', T) && !has('act5', T) && dt < 0.1, snd.f);
     if (has('rope', T)) {
-      const decay = Math.exp(-dt / 0.14);
       if (src.grab) {
-        const follow = 1 - Math.exp(-dt / 0.025);
-        if (src.axis === 'y') { src.uy += (src.fy - src.uy) * follow; src.ux *= decay; }
-        else if (src.axis === 'x') { src.ux += (src.fx - src.ux) * follow; src.uy *= decay; }
-        else { src.ux += (src.fx - src.ux) * follow; src.uy += (src.fy - src.uy) * follow; }
+        if (src.axis === 'y') { [src.uy, src.vy] = followSmooth(src.uy, src.vy, src.fy, dt, 10, 500); [src.ux, src.vx] = followSmooth(src.ux, src.vx, 0, dt, 6, 170); }
+        else if (src.axis === 'x') { [src.ux, src.vx] = followSmooth(src.ux, src.vx, src.fx, dt, 10, 170); [src.uy, src.vy] = followSmooth(src.uy, src.vy, 0, dt, 6, 500); }
+        else { [src.ux, src.vx] = followSmooth(src.ux, src.vx, src.fx, dt, 10, 170); [src.uy, src.vy] = followSmooth(src.uy, src.vy, src.fy, dt, 10, 500); }
       } else if (src.motor) {
-        const m = src.motor, u = m.A * Math.sin(2 * PI * (T - m.t0) / m.P + m.ph);
-        if (m.axis === 'x') { src.ux = u; src.uy *= decay; }
-        else { src.uy = u; src.ux *= decay; }
+        const m = src.motor, [u, v] = evalMotor(m, T);
+        if (m.axis === 'x') { src.ux = u; src.vx = v; [src.uy, src.vy] = followSmooth(src.uy, src.vy, 0, dt, 6, 500); }
+        else { src.uy = u; src.vy = v; [src.ux, src.vx] = followSmooth(src.ux, src.vx, 0, dt, 6, 170); }
       } else {
-        src.ux *= decay; src.uy *= decay;
+        [src.ux, src.vx] = followSmooth(src.ux, src.vx, 0, dt, 6, 170);
+        [src.uy, src.vy] = followSmooth(src.uy, src.vy, 0, dt, 6, 500);
       }
       srcS.push({ t: T, ux: src.ux, uy: src.uy });
     }
@@ -113,19 +131,25 @@ export function waveBoard() {
     while (phS.length > 2 && phS[1].t < T - 120) phS.shift();
   }
   function motorFrom(T, axis) {
-    const key = axis === 'x' ? 'ux' : 'uy', rec = srcS.filter(p => p.t > T - 6), zc = [];
+    const key = axis === 'x' ? 'ux' : 'uy', vkey = axis === 'x' ? 'vx' : 'vy';
+    const rec = srcS.filter(p => p.t > T - 6), zc = [];
     for (let k = 1; k < rec.length; k++) if ((rec[k - 1][key] > 0) !== (rec[k][key] > 0) && Math.abs(rec[k][key] - rec[k - 1][key]) > 0.3) zc.push(rec[k].t);
     if (zc.length < 3) return null;
     const ints = zc.slice(1).map((t, k) => t - zc[k]).slice(-4);
-    const P = Math.min(2.8, Math.max(1.7, 2 * ints.reduce((p, q) => p + q, 0) / ints.length));
-    const u = src[key];
-    const peak = Math.max(...rec.filter(p => p.t > T - P).map(p => Math.abs(p[key])));
-    const A = Math.min(axis === 'x' ? LX : 150, Math.max(axis === 'x' ? 14 : 30, peak, Math.abs(u)));
-    const prev = rec[Math.max(0, rec.length - 4)];
-    const du = prev ? u - prev[key] : 0;
-    let ph = Math.asin(Math.max(-1, Math.min(1, u / A)));
-    if (du < 0) ph = PI - ph;
-    return { t0: T, A, P, ph, axis };
+    const Praw = 2 * ints.reduce((p, q) => p + q, 0) / ints.length;
+    const P = Math.min(2.6, Math.max(1.75, Praw));
+    const u0 = src[key], v0 = src[vkey];
+    const Amax = axis === 'x' ? LX : 150;
+    const peak = Math.max(...rec.filter(p => p.t > T - Math.max(P, 2.2)).map(p => Math.abs(p[key])));
+    const A = Math.min(Amax, Math.max(axis === 'x' ? 18 : 90, peak, Math.abs(u0)));
+    // 以当前手速周期起步，且反推 w0 保证 A0 不越界，随后 0.9s 平滑滑行到黄金周期 P
+    const P0 = Math.min(2.6, Math.max(0.95, Praw));
+    let w0 = 2 * PI / P0;
+    const room = Math.sqrt(Math.max(axis === 'x' ? 36 : 400, Amax * Amax - u0 * u0));
+    if (Math.abs(v0) / w0 > room) w0 = Math.min(2 * PI / 0.72, Math.abs(v0) / room);
+    const A0 = Math.hypot(u0, v0 / w0);
+    const ph = A0 > 0.5 ? Math.atan2(u0, v0 / w0) : 0;
+    return { t0: T, A, P, ph, axis, A0: A0 > 0.5 ? A0 : 0, w0 };
   }
 
   // ── 连拍：第 n 张照片在 t0 + n·DTW 时刻拍下；p = 它已经「落下」了几格（p < 1 时正在从绳上掉下来）──
@@ -234,7 +258,7 @@ export function waveBoard() {
     if (st === 'rope' && Math.abs(dx) > 480 && Math.abs(dy) < 160) {
       const ym = ys.reduce((p, q) => p + q, 0) / ys.length;
       ev.push({ t: T, type: 'rope', y0: ym, xa: Math.min(x0, x1), xb: Math.max(x0, x1) });
-      srcS = [{ t: T, ux: 0, uy: 0 }]; src = { ux: 0, uy: 0, grab: false, axis: null, gx: 0, gy: 0, fx: 0, fy: 0, motor: null };
+      srcS = [{ t: T, ux: 0, uy: 0 }]; src = { ux: 0, uy: 0, vx: 0, vy: 0, grab: false, axis: null, gx: 0, gy: 0, fx: 0, fy: 0, motor: null };
       api.done('rope'); return;
     }
     if (st === 'cut' && minY < ry - 90 && maxY > ry + 90 && maxX - minX < 220) {
@@ -278,8 +302,9 @@ export function waveBoard() {
   function truncate(t) {
     ev = ev.filter(e => e.t <= t);
     srcS = srcS.filter(p => p.t <= t); phS = phS.filter(p => p.t <= t);
-    const ls = srcS[srcS.length - 1], lm = last('motor', t), lst = last('stopMotor', t);
-    src = { ux: ls?.ux ?? 0, uy: ls?.uy ?? 0, grab: false, axis: null, gx: 0, gy: 0, fx: 0, fy: 0, motor: lm && (!lst || lst.t < lm.t) ? { t0: lm.t0, A: lm.A, P: lm.P, ph: lm.ph, axis: lm.axis } : null };
+    const ls = srcS[srcS.length - 1], ls0 = srcS[srcS.length - 2], lm = last('motor', t), lst = last('stopMotor', t);
+    const dts = ls && ls0 && ls.t > ls0.t ? ls.t - ls0.t : 0;
+    src = { ux: ls?.ux ?? 0, uy: ls?.uy ?? 0, vx: dts ? (ls.ux - ls0.ux) / dts : 0, vy: dts ? (ls.uy - ls0.uy) / dts : 0, grab: false, axis: null, gx: 0, gy: 0, fx: 0, fy: 0, motor: lm && (!lst || lst.t < lm.t) ? { t0: lm.t0, A: lm.A, P: lm.P, ph: lm.ph, axis: lm.axis, A0: lm.A0, w0: lm.w0 } : null };
     const lp = phS[phS.length - 1];
     snd = { on: has('spk', t), f: last('knob', t)?.f ?? 1.0, ph: lp?.ph ?? 0, grabKnob: false, ky: 0, f0: 1.0 };
     wf = { down: 0, x: 0, y: 0 };
