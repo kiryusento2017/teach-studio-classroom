@@ -2,7 +2,7 @@
 //   幕 0：起振方向与双向波（中间红球波源向上一拉 → 向左右对称传开 → 标出波前起振方向）
 //   幕 1：四种方法判方向 · ±T/4 波形（带动法 / 同侧法 / 上下坡法 / 拖动平移画 ±T/4 虚线波）
 //   幕 2：波的多解问题（上半：实线拖向右 1/4λ、向左 3/4λ、切 n=0,1,2 与 T>Δt 开关；下半：P、Q 锁死挤压空间波数 n）
-import { TWO_PI, waveState, multiSolTime, multiSolSpace } from './wave_math.js';
+import { TWO_PI, multiSolTime, multiSolSpace } from './wave_math.js';
 
 const PI = Math.PI;
 const C = {
@@ -16,13 +16,11 @@ const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
 // 幕 0：双向波参数（与 wave.js 同一黄金比例：每波长约 18 颗球，舒展顺滑无锯齿）
 const BI_OX = 740, BI_OY = 520, BI_N = 16, BI_GAP = 38, BI_V = 340, BI_DLY = BI_GAP / BI_V, BI_T = 2.0, BI_AMP = 110;
 
-// 幕 1：四法判向波形参数
+// 幕 1：两法判向波形参数（先 ① 平移法，再 ② 同侧法）
 const D_X0 = 120, D_X1 = 1320, D_Y0 = 460, D_AMP = 130, D_LAM = 680;
 const D_PILLS = [
-  { id: 'drive', label: '① 带动法', x: 180, y: 830, w: 220, h: 64 },
-  { id: 'same',  label: '② 同侧法', x: 430, y: 830, w: 220, h: 64 },
-  { id: 'slope', label: '③ 上下坡法', x: 680, y: 830, w: 240, h: 64 },
-  { id: 'shift', label: '④ 平移法 (±T/4)', x: 950, y: 830, w: 290, h: 64 },
+  { id: 'shift', label: '① 平移法 (±T/4)', x: 380, y: 830, w: 320, h: 64 },
+  { id: 'same',  label: '② 同侧法',        x: 740, y: 830, w: 280, h: 64 },
 ];
 
 // 幕 2：多解参数（上半：时间+双向；下半：空间周期）
@@ -69,6 +67,8 @@ export function waveExtBoard({ part = 'all' } = {}) {
   }
   function playZaWarudo(kind, idx = 1) {
     try {
+      // 严锁门禁：唯有当前正处于本模块第 0 阶段（双向波）时才允许发声，跳幕/快进一律静音
+      if (!api || api.act !== 0 || stageOf(api.T) !== 0) return;
       if (kind === 'stop' && zwAudio.ok && zwAudio.el) {
         zwAudio.el.currentTime = 0;
         zwAudio.el.volume = 0.85;
@@ -221,6 +221,10 @@ export function waveExtBoard({ part = 'all' } = {}) {
   }
 
   function sim(dt, T) {
+    // 一旦离开双向波阶段或切到其他幕，立即静音停止音频
+    if ((!api || api.act !== 0 || stageOf(T) !== 0) && zwAudio.el && !zwAudio.el.paused) {
+      try { zwAudio.el.pause(); zwAudio.el.currentTime = 0; } catch {}
+    }
     const ts = curTimeScale(T);
     const dTau = dt * ts;
     biTau += dTau;
@@ -285,8 +289,9 @@ export function waveExtBoard({ part = 'all' } = {}) {
 
   function release(h, T) {
     if (h === 'bi_src') {
-      if (!has('bi_pull', T)) {
-        const dir = biSrc.fy !== 0 ? (biSrc.fy >= 0 ? 1 : -1) : (biSrc.uy >= 0 ? 1 : -1);
+      // 唯有主动拉动红球超过位移阈值才触发，单纯误触点击不触发
+      if (!has('bi_pull', T) && Math.abs(biSrc.fy) > 18) {
+        const dir = biSrc.fy >= 0 ? 1 : -1;
         triggerBiWave(T, dir, true);
       } else {
         biSrc.grab = false;
@@ -327,9 +332,7 @@ export function waveExtBoard({ part = 'all' } = {}) {
   function tap(x, y, T) {
     const stg = stageOf(T);
     if (stg === 0) {
-      if (!has('bi_pull', T) && Math.hypot(x - BI_OX, y - BI_OY) < 110) {
-        triggerBiWave(T, 1, true);
-      } else if (has('bi_resume', T) && inRect(x, y, { x: 1120, y: 115, w: 240, h: 48 })) {
+      if (has('bi_resume', T) && inRect(x, y, { x: 1120, y: 115, w: 240, h: 48 })) {
         // 支持老师点击右上「重放慢动作」按钮再演一次砸瓦鲁多
         biSrcS = []; biTau = 0; lastTickIdx = 0;
         ev = ev.filter(e => !['bi_start', 'bi_pull', 'bi_fronts', 'bi_resume'].includes(e.type));
@@ -342,15 +345,13 @@ export function waveExtBoard({ part = 'all' } = {}) {
       for (const b of D_PILLS) {
         if (inRect(x, y, b)) {
           ev.push({ t: T, type: 'method', m: b.id });
-          if (b.id === 'drive') api.done('m_drive');
-          if (b.id === 'same') api.done('m_same');
-          if (b.id === 'slope') api.done('m_slope');
           if (b.id === 'shift') {
             const prev = curDirShift(T);
             const next = Math.abs(prev - 0.25) < 0.05 ? -0.25 : 0.25;
             ev.push({ t: T, type: 'dshift', from: prev, to: next });
             api.done('m_shift');
           }
+          if (b.id === 'same') api.done('m_same');
           return;
         }
       }
@@ -669,13 +670,13 @@ export function waveExtBoard({ part = 'all' } = {}) {
     }
   }
 
-  // ── 渲染幕 1：四种方法判方向 + ±T/4 平移 ──
+  // ── 渲染幕 1：先平移法（±T/4）看本质，再同侧法速判 ──
   function renderDirMethods(ctx, T) {
     const m = curMethod(T);
     const shift = curDirShift(T);
 
-    api.tex(ctx, '判断质点振动方向：四种方法对照', 120, 120, { size: 30, weight: 700, color: C.ink });
-    api.tex(ctx, '点下面四个胶囊切换方法；也可直接用手左右拖动波形画 $\\pm\\tfrac{T}{4}$ 虚线', 120, 166, { size: 22, color: C.ink3 });
+    api.tex(ctx, '判断质点振动方向：先平移法看本质，再同侧法速判', 120, 120, { size: 30, weight: 700, color: C.ink });
+    api.tex(ctx, '直接用手左右拖动波形画 $\\pm\\tfrac{T}{4}$ 虚线（平移法），再点「② 同侧法」对照', 120, 166, { size: 22, color: C.ink3 });
 
     // 波传播方向总标
     drawArrow(ctx, 1110, 240, 1270, 240, C.blue, 5);
@@ -688,18 +689,6 @@ export function waveExtBoard({ part = 'all' } = {}) {
     api.tex(ctx, '$y$', D_X0 - 26, D_Y0 - D_AMP - 48, { size: 24, color: C.ink2 });
 
     const yAt = (px, sh = 0) => D_Y0 - D_AMP * Math.sin(TWO_PI * ((px - D_X0) / D_LAM - sh));
-
-    // 上下坡法分段高亮
-    if (m === 'slope') {
-      for (let x = D_X0; x < D_X1 - 4; x += 6) {
-        const st = waveState(x - D_X0, 0, { A: D_AMP, lambda: D_LAM, T: 2, dir: 1 });
-        ctx.save();
-        ctx.strokeStyle = st.slope > 0 ? 'rgba(37,99,235,.45)' : 'rgba(184,29,44,.45)';
-        ctx.lineWidth = 14; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(x, yAt(x)); ctx.lineTo(x + 7, yAt(x + 7)); ctx.stroke();
-        ctx.restore();
-      }
-    }
 
     // 实线波形（t 时刻）
     ctx.save();
@@ -717,45 +706,8 @@ export function waveExtBoard({ part = 'all' } = {}) {
     const ptC = { x: D_X0 + 0.25 * D_LAM, label: 'C' };
     ptA.y = yAt(ptA.x); ptB.y = yAt(ptB.x); ptC.y = yAt(ptC.x);
 
-    // 方法 ①：带动法（高亮左侧靠近波源的先振点 P'）
-    if (m === 'drive') {
-      for (const [pt, col, up] of [[ptA, C.accent, true], [ptB, C.blue, false]]) {
-        const px2 = pt.x - 42, py2 = yAt(px2);
-        ctx.save();
-        ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]);
-        ctx.beginPath(); ctx.moveTo(px2, py2); ctx.lineTo(pt.x, py2); ctx.stroke();
-        ctx.restore();
-        drawSphere(ctx, px2, py2, 11, '#F2B84B', '#8A5A12');
-        drawArrow(ctx, pt.x, pt.y, pt.x, pt.y + (up ? -72 : 72), col, 5);
-        api.tex(ctx, `${pt.label}'(先振)`, px2 + (up ? 8 : -16), py2 + (up ? -28 : 34), { size: 20, weight: 600, color: C.gold, align: up ? 'center' : 'right' });
-      }
-      api.tex(ctx, '振动本质：后振质点重复靠近波源一侧的先振邻点（谁在前，就跟着谁走）', 180, 745, { size: 23, weight: 600, color: C.ink });
-    }
-
-    // 方法 ②：同侧法（凤栾于飞主推）
-    if (m === 'same') {
-      // A（下坡）：右 + 上 都在曲线右上方同侧；B（上坡）：右 + 下 都在曲线右下方同侧
-      drawArrow(ctx, ptA.x, ptA.y, ptA.x + 76, ptA.y, C.blue, 4, true);
-      drawArrow(ctx, ptA.x, ptA.y, ptA.x, ptA.y - 76, C.accent, 5);
-      drawArrow(ctx, ptB.x, ptB.y, ptB.x + 76, ptB.y, C.blue, 4, true);
-      drawArrow(ctx, ptB.x, ptB.y, ptB.x, ptB.y + 76, C.accent, 5);
-      // 波峰 C 特例
-      drawArrow(ctx, ptC.x, ptC.y, ptC.x, ptC.y + 58, C.gold, 4);
-      api.tex(ctx, '波峰特例：只能向下回平衡位置', ptC.x - 16, ptC.y - 52, { size: 20, weight: 600, color: C.gold, align: 'center' });
-      api.tex(ctx, '同侧法：虚线 $v_{\\text{波}}$ 只是标注桥梁（质点不水平移动），与 $v_{\\text{质点}}$ 必在曲线同一侧', 180, 745, { size: 23, weight: 600, color: C.ink });
-    }
-
-    // 方法 ③：上下坡法
-    if (m === 'slope') {
-      drawArrow(ctx, ptA.x, ptA.y, ptA.x, ptA.y - 74, C.accent, 5);
-      drawArrow(ctx, ptB.x, ptB.y, ptB.x, ptB.y + 74, C.blue, 5);
-      api.tex(ctx, '下坡上 ↑', ptA.x + 22, ptA.y - 54, { size: 23, weight: 700, color: C.accent });
-      api.tex(ctx, '上坡下 ↓', ptB.x + 22, ptB.y + 62, { size: 23, weight: 700, color: C.blue });
-      api.tex(ctx, '顺着波传播方向看：上坡段全向下，下坡段全向上（口诀：上坡下，下坡上）', 180, 745, { size: 23, weight: 600, color: C.ink });
-    }
-
-    // 方法 ④：平移法（支持手拖 ±T/4 未来/过去）
-    if (m === 'shift' || Math.abs(shift) > 0.01) {
+    // 方法 ①：平移法（支持手拖 ±T/4 未来/过去）
+    if (m === 'shift' || dirDrag.on) {
       ctx.save();
       ctx.strokeStyle = C.gold; ctx.lineWidth = 4; ctx.setLineDash([12, 8]); ctx.beginPath();
       for (let x = D_X0; x <= D_X1; x += 4) {
@@ -771,6 +723,19 @@ export function waveExtBoard({ part = 'all' } = {}) {
         : shift < -0.03 ? `向左倒移 ${Math.abs(shift).toFixed(2)}\\lambda \\;(\\text{过去 } -${Math.abs(shift).toFixed(2)}T)`
         : '左右拖动波形，观察未来（右移）与过去（倒车左移）';
       api.tex(ctx, shift === 0 ? fracTxt : `传播本质：$${fracTxt}$`, 180, 745, { size: 23, weight: 600, color: C.gold });
+    }
+
+    // 方法 ②：同侧法（凤栾于飞主推）
+    if (m === 'same') {
+      // A（下坡）：右 + 上 都在曲线右上方同侧；B（上坡）：右 + 下 都在曲线右下方同侧
+      drawArrow(ctx, ptA.x, ptA.y, ptA.x + 76, ptA.y, C.blue, 4, true);
+      drawArrow(ctx, ptA.x, ptA.y, ptA.x, ptA.y - 76, C.accent, 5);
+      drawArrow(ctx, ptB.x, ptB.y, ptB.x + 76, ptB.y, C.blue, 4, true);
+      drawArrow(ctx, ptB.x, ptB.y, ptB.x, ptB.y + 76, C.accent, 5);
+      // 波峰 C 特例
+      drawArrow(ctx, ptC.x, ptC.y, ptC.x, ptC.y + 58, C.gold, 4);
+      api.tex(ctx, '波峰特例：只能向下回平衡位置', ptC.x - 16, ptC.y - 52, { size: 20, weight: 600, color: C.gold, align: 'center' });
+      api.tex(ctx, '同侧法：虚线 $v_{\\text{波}}$ 只是标注桥梁（质点不水平移动），与 $v_{\\text{质点}}$ 必在曲线同一侧', 180, 745, { size: 23, weight: 600, color: C.ink });
     }
 
     // 绘制 A、B、C 三质点（统一使用 3D 高光球体）
@@ -955,20 +920,11 @@ export function waveExtBoard({ part = 'all' } = {}) {
     if (id === 'pull') {
       ring(BI_OX, BI_OY, 34);
       ghost([[BI_OX, BI_OY - 18], [BI_OX, BI_OY - 125]]);
-    } else if (id === 'fronts') {
-      const startE = last('bi_start', T) ?? last('bi_pull', T);
-      const fd = startE ? Math.min(BI_N * BI_GAP, Math.max(120, (T - startE.t) * BI_V)) : 260;
-      ring(BI_OX - fd, BI_OY, 32);
-      ring(BI_OX + fd, BI_OY, 32);
-    } else if (id === 'm_drive') {
+    } else if (id === 'm_shift') {
       box(D_PILLS[0]);
+      ghost([[D_X0 + 340, D_Y0 - 150], [D_X0 + 540, D_Y0 - 150]]);
     } else if (id === 'm_same') {
       box(D_PILLS[1]);
-    } else if (id === 'm_slope') {
-      box(D_PILLS[2]);
-    } else if (id === 'm_shift') {
-      box(D_PILLS[3]);
-      ghost([[D_X0 + 340, D_Y0 - 150], [D_X0 + 540, D_Y0 - 150]]);
     } else if (id === 'drag_right') {
       box(M_BTNS[0]);
       ghost([[M_X0 + 240, M_Y1 - 108], [M_X0 + 400, M_Y1 - 108]]);
@@ -985,7 +941,7 @@ export function waveExtBoard({ part = 'all' } = {}) {
   function onStep(a, s, T, fromTruncate) {
     if (fromTruncate || a !== 0) return;
     const stId = acts[0]?.steps[s]?.id;
-    if (stId === 'm_drive' && !has('ext_s1', T)) ev.push({ t: T, type: 'ext_s1' });
+    if (stId === 'm_shift' && !has('ext_s1', T)) ev.push({ t: T, type: 'ext_s1' });
     if (stId === 'drag_right' && part !== 'm5' && !has('ext_s2', T)) ev.push({ t: T, type: 'ext_s2' });
   }
 
@@ -1013,13 +969,11 @@ export function waveExtBoard({ part = 'all' } = {}) {
   const Wr = (id, write, note = '') => ({ id, kind: 'write', write, hint: '点右侧板书区写下结论', note });
 
   const stepsM2 = [
-    { id: 'pull', hint: '抓住中间红球向上一拉（触发「砸瓦鲁多」慢动作逐颗看起振 ↑）', note: '波源在中央，慢动作下每一颗质点刚被带动的第一下都向上（与波源一致）', auto: () => path(q => [BI_OX, BI_OY - 90 * q], 0.35) },
+    { id: 'pull', hint: '抓住中间红球向上一拉（触发「砸瓦鲁多」慢动作逐颗看起振 ↑）', note: '波源在中央，慢动作下每一颗质点刚被带动的第一下都向上（与波源一致）', auto: () => [{ at: 0.02, call: () => triggerBiWave(api.T, 1, false) }] },
     Wr('w_init', '起振方向：介质中所有质点的起振方向都与波源相同；同介质双向波关于波源对称。'),
-    { id: 'm_drive', hint: '点「① 带动法」', note: '受迫振动本质：后振质点重复先振邻点', auto: () => tapAt(D_PILLS[0].x + 90, D_PILLS[0].y + 30) },
-    { id: 'm_same',  hint: '点「② 同侧法」', note: '最常用：$v_{\\text{波}}$ 与 $v_{\\text{质点}}$ 在曲线同一侧', auto: () => tapAt(D_PILLS[1].x + 90, D_PILLS[1].y + 30) },
-    { id: 'm_slope', hint: '点「③ 上下坡法」', note: '沿传播方向看：上坡下，下坡上', auto: () => tapAt(D_PILLS[2].x + 90, D_PILLS[2].y + 30) },
-    { id: 'm_shift', hint: '向右拖动波形（或点「④ 平移法」）', note: '顺传播方向移 $\\frac{1}{4}\\lambda$ 是未来，逆方向倒车是过去', auto: () => tapAt(D_PILLS[3].x + 120, D_PILLS[3].y + 30) },
-    Wr('w_dir', '四法判向：带动法（振动本质）、平移法（传播本质，顺移未来/倒移过去）、同侧法与上下坡法（速判）。'),
+    { id: 'm_shift', hint: '向右拖动波形（或点「① 平移法」）', note: '先看传播本质：顺传播方向移 $\\frac{1}{4}\\lambda$ 是未来，逆方向倒车是过去', auto: () => tapAt(D_PILLS[0].x + 140, D_PILLS[0].y + 30) },
+    { id: 'm_same',  hint: '点「② 同侧法」', note: '做题速判：$v_{\\text{波}}$ 与 $v_{\\text{质点}}$ 在曲线同一侧', auto: () => tapAt(D_PILLS[1].x + 120, D_PILLS[1].y + 30) },
+    Wr('w_dir', '判振动方向：①平移法（传播本质，顺移未来/倒移过去）；②同侧法（速判：$v_{\\text{波}}$ 与 $v_{\\text{质点}}$ 在曲线同侧）。'),
   ];
   const stepsM5 = [
     { id: 'drag_right', hint: '把实线向右拖 1/4λ 重合虚线（或点「向右 +1/4λ」）', note: '向右传最小距离 1/4λ', auto: () => tapAt(M_BTNS[0].x + 80, M_BTNS[0].y + 26) },
@@ -1029,10 +983,10 @@ export function waveExtBoard({ part = 'all' } = {}) {
     Wr('w_multi', '多解三大根因：①传播方向双向性；②时间周期性 $\\Delta t=(n+\\alpha)T$；③空间周期性 $\\Delta x=(n+\\alpha)\\lambda$。先找限制条件再定 $n$。'),
   ];
   const acts = part === 'm2'
-    ? [{ name: '模块二 · 起振方向与四法判向', steps: stepsM2 }]
+    ? [{ name: '模块二 · 起振方向与判向（平移法·同侧法）', steps: stepsM2 }]
     : part === 'm5'
       ? [{ name: '模块五 · 波的多解问题', steps: stepsM5 }]
-      : [{ name: '起振方向、四法判向与波的多解', steps: [...stepsM2, ...stepsM5] }];
+      : [{ name: '起振方向、判向与波的多解', steps: [...stepsM2, ...stepsM5] }];
 
   return {
     acts, sim, render, hit, grab, drag, release, tap, onStep, truncate, notesX: 1460,
