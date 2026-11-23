@@ -20,10 +20,12 @@ export function compose(parts, { prefixes = [] } = {}) {
   const local = (a, k) => a - offs[k];
   return {
     acts, notesX: parts[0].notesX,
+    mount(x) { parts.forEach(p => p.mount?.(x)); },
     attach(x) { api = x; parts.forEach((p, i) => p.attach?.(sub(i))); },
     sim(dt, T) { parts.forEach(p => p.sim?.(dt, T)); },
     render(ctx, T, o) {
       const k = owner(o.a), e = [...enter].reverse().find(q => q.t <= T && q.k === k), f = e ? sp(T - e.t) : 1;
+      parts.forEach((p, i) => { if (i !== k) p.hideLayer?.(); });
       if (f < 0.999 && k > 0) {                                // 上一段还在淡出
         ctx.save(); ctx.globalAlpha *= 1 - f; parts[k - 1].render(ctx, T, { ...o, hint: 0, a: offs[k] - 1 - offs[k - 1] }); ctx.restore();
       }

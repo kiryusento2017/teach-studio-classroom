@@ -2,9 +2,10 @@
 <html lang="zh-CN" data-subject="physics">
 <head>
 <meta charset="UTF-8">
-<title>什么是波 · 黑板</title>
+<title>第 12 讲 波的形成与描述 · 手势黑板</title>
 <link rel="stylesheet" href="../../player/deck.css">
 <link rel="stylesheet" href="../../player/board.css">
+<link rel="stylesheet" href="lec12.css">
 <link rel="stylesheet" href="../../player/vendor/katex/katex.min.css">
 <script src="../../player/vendor/katex/katex.min.js"></script>
 </head>
@@ -14,11 +15,21 @@
 import { board } from '../../player/board.js';
 import { compose } from '../../player/compose.js';
 import { waveBoard } from './wave.js';
+import { waveExtBoard } from './wave_ext.js';
+import { lec12ProblemsBoard } from './lec12_problems.js';
 import { ex2Board } from './ex2.js';
+
 const wave = waveBoard();
-const content = compose([wave, ex2Board()], { prefixes: ['', '例题 · '] });   // 先讲知识点，再讲题目（第五讲 39 页变式训练2）
-const b = board({ root: document.getElementById('root'), content, title: '波形图与振动图' });
+const waveExt = waveExtBoard();
+const lec12 = lec12ProblemsBoard();
+const content = compose(
+  [wave, waveExt, lec12, ex2Board()],
+  { prefixes: ['', '', '', '拓展例题 · '] },
+);
+const b = board({ root: document.getElementById('root'), content, title: '第 12 讲 波的形成与描述' });
 window.__wave = wave;
+window.__waveExt = waveExt;
+window.__lec12 = lec12;
 window.__board = b;
 </script>
 </body>

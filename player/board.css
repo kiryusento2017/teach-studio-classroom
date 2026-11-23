@@ -19,7 +19,7 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
   transform:scale(var(--s)); transform-origin:0 0; }
 .bd-chip { font:500 22px var(--sans); color:var(--ink3); pointer-events:none; }
 .bd-chip b { color:var(--accent); font-weight:700; }
-.bd-menu { position:absolute; left:calc(18px * var(--s)); top:calc(84px * var(--s)); width:420px; padding:14px; border-radius:20px;
+.bd-menu { position:absolute; left:calc(18px * var(--s)); top:calc(84px * var(--s)); width:440px; max-height:calc((100vh - 110px) / var(--s)); overflow-y:auto; overscroll-behavior:contain; padding:14px; border-radius:20px;
   background:rgba(255,255,255,.92); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:0 24px 60px rgba(46,21,25,.18);
   display:flex; flex-direction:column; gap:6px; transform:scale(var(--s)); transform-origin:0 0; transition:opacity .2s, translate .2s; }
 .bd-menu.off { opacity:0; translate:-14px 0; pointer-events:none; }

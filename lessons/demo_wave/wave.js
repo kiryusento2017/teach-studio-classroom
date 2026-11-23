@@ -608,7 +608,10 @@ export function waveBoard() {
       { id: 'col', hint: '点绳子上的某一点', note: '每张照片上同一个点连成一竖列；把这一列放平——就是这个点的振动图。', auto: (c, T) => { const [x, y] = beadXY(20, T); return tapAt(x, y); } },
       Wr('w7', '两张图是同一列波「读」出来的：横着读（同一时刻）→ 波形图；竖着读（同一个点）→ 振动图。'),
       { id: 'ridge', hint: '在照片上点一个波峰', note: '同一个波峰在越晚拍的照片里越往右——这道斜纹越斜，波跑得越快。', auto: (c, T) => {
-          const q = photos(T).find(q => q.p > 3 && q.p < 4) ?? photos(T)[3]; let bi = 10, by = -1e9;
+          const ph = photos(T);
+          const q = ph.find(q => q.p > 3 && q.p < 4) ?? ph.find(q => q.p >= 1);
+          if (!q) return [{ at: 0.25, call: () => {} }];
+          let bi = 10, by = -1e9;
           for (let f = 6; f < 20; f += 0.1) { const u = beadU(f, q.tn)[1]; if (u > by) { by = u; bi = f; } }
           return [{ at: 0, type: 'down', x: xOf(bi), y: q.y - by * RS }, { at: 0.08, type: 'up', x: xOf(bi), y: q.y - by * RS }]; } },
       Wr('w8', '$v=\\lambda/T$：$\\lambda$ 从波形图读，$T$ 从振动图读。'),
