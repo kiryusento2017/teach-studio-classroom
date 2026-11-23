@@ -12,33 +12,6 @@
       "status": "初版"
     },
     {
-      "id": "phys_g1a_lec7",
-      "subject": "physics",
-      "subjectName": "物理",
-      "grade": "高一 · 秋季",
-      "title": "第 7 讲　力的合成与分解",
-      "path": "/lessons/phys_g1a_lec7/index.html",
-      "chapters": ["合力与分力", "平行四边形与三角形", "合成、分解与多个力", "第一模块原题"],
-      "note": "第一模块试做 · 7 组知识图 · 4 道静态原题 · 随堂黑板",
-      "status": "第一模块样稿"
-    },
-    {
-      "id": "phys_g2tx_lec19",
-      "subject": "physics",
-      "subjectName": "物理",
-      "grade": "高二 · 天锡",
-      "title": "第 19 讲　测量玻璃的折射率",
-      "path": "/lessons/phys_g2tx_lec19/index.html",
-      "chapters": [
-        "插针操作与针像遮挡",
-        "光路重建与折射定律",
-        "计算法、图像法与单位圆法",
-        "误差分析与自查"
-      ],
-      "note": "知识点试做 · 15 段 · 38 个手动停顿",
-      "status": "知识点样段"
-    },
-    {
       "id": "demo_wave",
       "subject": "physics",
       "subjectName": "物理",
@@ -53,54 +26,6 @@
       ],
       "note": "手指画、拉、抖；翻页笔替你做；P 键看提示",
       "status": "样段"
-    },
-    {
-      "id": "phys_g2tx_lec5",
-      "subject": "physics",
-      "subjectName": "物理",
-      "grade": "高二 · 天锡",
-      "title": "第 5 讲　机械振动",
-      "path": "/lessons/phys_g2tx_lec5/index.html",
-      "chapters": [
-        "简谐运动的特征",
-        "振动图与波形图",
-        "单摆",
-        "受迫振动与共振",
-        "真题与收尾"
-      ],
-      "note": "28 页 · 4 段真实例子 · 13 道题",
-      "status": "完整"
-    },
-    {
-      "id": "phys_g1tx_lec9_ex1",
-      "subject": "physics",
-      "subjectName": "物理",
-      "grade": "高一 · 天锡",
-      "title": "第 9 讲　例 1 · 蹦极",
-      "path": "/lessons/phys_g1tx_lec9/slides/ex1_bungee.html",
-      "chapters": [
-        "预测",
-        "观察",
-        "解释"
-      ],
-      "note": "样题 · 扫码作答",
-      "status": "样题"
-    },
-    {
-      "id": "phys_g1tx_lec9_mod2",
-      "subject": "physics",
-      "subjectName": "物理",
-      "grade": "高一 · 天锡",
-      "title": "第 9 讲　模块 2 · 超重与失重",
-      "path": "/lessons/phys_g1tx_lec9/slides/mod2_weight.html",
-      "chapters": [
-        "电梯模拟",
-        "例 2",
-        "练 2-1",
-        "练 2-2"
-      ],
-      "note": "16 步",
-      "status": "样题"
     }
   ]
 }
