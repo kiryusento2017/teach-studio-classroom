@@ -42,7 +42,7 @@ const S_BTNS = [
   { id: 'sn2', label: 'n = 2 (11/4λ)', x: 740, y: 904, w: 235, h: 54 },
 ];
 
-export function waveExtBoard() {
+export function waveExtBoard({ part = 'all' } = {}) {
   let api = null;
   let ev = [];
   // 双向波实时延迟队列（和 wave.js 同款物理引擎，手拉即传波、松手无缝衔接简谐，零顿挫）
@@ -65,7 +65,7 @@ export function waveExtBoard() {
   const biU = (k, T) => sampleAt(biSrcS, T - Math.abs(k) * BI_DLY);
   const sp = (t, resp = 0.45) => { if (t <= 0) return 0; const w = TWO_PI / resp; return 1 - (1 + w * t) * Math.exp(-w * t); };
   const fade = (T, type, resp = 0.55) => { const e = last(type, T); return e ? sp(T - e.t, resp) : 0; };
-  const stageOf = T => (has('ext_s2', T) ? 2 : has('ext_s1', T) ? 1 : 0);
+  const stageOf = T => (part === 'm5' ? 2 : has('ext_s2', T) ? 2 : has('ext_s1', T) ? 1 : 0);
 
   // ── 幕 1 状态：当前方法 + 平移量（单位：波长） ──
   const curMethod = T => last('method', T)?.m ?? null;
@@ -774,12 +774,18 @@ export function waveExtBoard() {
 
   function onStep(a, s, T, fromTruncate) {
     if (fromTruncate || a !== 0) return;
-    if (s === 3 && !has('ext_s1', T)) ev.push({ t: T, type: 'ext_s1' });
-    if (s === 8 && !has('ext_s2', T)) ev.push({ t: T, type: 'ext_s2' });
+    const stId = acts[0]?.steps[s]?.id;
+    if (stId === 'm_drive' && !has('ext_s1', T)) ev.push({ t: T, type: 'ext_s1' });
+    if (stId === 'drag_right' && part !== 'm5' && !has('ext_s2', T)) ev.push({ t: T, type: 'ext_s2' });
   }
 
   function render(ctx, T, { hint }) {
-    const k1 = fade(T, 'ext_s1', 0.55), k2 = fade(T, 'ext_s2', 0.55);
+    if (part === 'm5') {
+      renderMultiSol(ctx, T);
+      if (hint > 0) drawHint(ctx, T, Math.min(1, hint));
+      return;
+    }
+    const k1 = fade(T, 'ext_s1', 0.55), k2 = part === 'm2' ? 0 : fade(T, 'ext_s2', 0.55);
     const a0 = 1 - k1, a1 = k1 * (1 - k2), a2 = k2;
     if (a0 > 0.01) { ctx.save(); ctx.globalAlpha *= a0; renderBiWave(ctx, T); ctx.restore(); }
     if (a1 > 0.01) { ctx.save(); ctx.globalAlpha *= a1; renderDirMethods(ctx, T); ctx.restore(); }
@@ -796,26 +802,28 @@ export function waveExtBoard() {
   };
   const Wr = (id, write, note = '') => ({ id, kind: 'write', write, hint: '点右侧板书区写下结论', note });
 
-  const acts = [
-    {
-      name: '起振方向、四法判向与波的多解',
-      steps: [
-        { id: 'pull', hint: '抓住中间红球往上拉一下再松手', note: '波源在中央，振动同时向左右对称传开', auto: () => path(q => [BI_OX, BI_OY - BI_AMP * Math.sin(q * TWO_PI * 0.75)], 1.2) },
-        { id: 'fronts', hint: '在波形区点一下，标出左右波前起振方向', note: '所有质点起振方向与波源一致；双向波关于波源对称', auto: () => tapAt(BI_OX + 200, BI_OY) },
-        Wr('w_init', '起振方向：介质中所有质点的起振方向都与波源相同；同介质双向波关于波源对称。'),
-        { id: 'm_drive', hint: '点「① 带动法」', note: '受迫振动本质：后振质点重复先振邻点', auto: () => tapAt(D_PILLS[0].x + 90, D_PILLS[0].y + 30) },
-        { id: 'm_same',  hint: '点「② 同侧法」', note: '最常用：$v_{\\text{波}}$ 与 $v_{\\text{质点}}$ 在曲线同一侧', auto: () => tapAt(D_PILLS[1].x + 90, D_PILLS[1].y + 30) },
-        { id: 'm_slope', hint: '点「③ 上下坡法」', note: '沿传播方向看：上坡下，下坡上', auto: () => tapAt(D_PILLS[2].x + 90, D_PILLS[2].y + 30) },
-        { id: 'm_shift', hint: '向右拖动波形（或点「④ 平移法」）', note: '顺传播方向移 $\\frac{1}{4}\\lambda$ 是未来，逆方向倒车是过去', auto: () => tapAt(D_PILLS[3].x + 120, D_PILLS[3].y + 30) },
-        Wr('w_dir', '四法判向：带动法（振动本质）、平移法（传播本质，顺移未来/倒移过去）、同侧法与上下坡法（速判）。'),
-        { id: 'drag_right', hint: '把实线向右拖 1/4λ 重合虚线（或点「向右 +1/4λ」）', note: '向右传最小距离 1/4λ', auto: () => tapAt(M_BTNS[0].x + 80, M_BTNS[0].y + 26) },
-        { id: 'drag_left',  hint: '把实线向左拖 3/4λ 重合虚线（或点「向左 −3/4λ」）', note: '未指明传播方向时必须讨论左、右双向', auto: () => tapAt(M_BTNS[1].x + 80, M_BTNS[1].y + 26) },
-        { id: 'period_n',   hint: '点「n = 1」或「条件: T > Δt」体验周期多解与限制条件', note: '每多走 1 个波长波形就重合一次；限制条件用来筛掉多余的 n', auto: () => tapAt(M_BTNS[3].x + 50, M_BTNS[3].y + 26) },
-        { id: 'space_n',    hint: '点下方「n = 1 (7/4λ)」看 P、Q 间塞进完整波', note: '空间周期性：已知两点间距与相位差，$\\Delta x=(n+\\text{余数})\\lambda$', auto: () => tapAt(S_BTNS[1].x + 90, S_BTNS[1].y + 26) },
-        Wr('w_multi', '多解三大根因：①传播方向双向性；②时间周期性 $\\Delta t=(n+\\alpha)T$；③空间周期性 $\\Delta x=(n+\\alpha)\\lambda$。先找限制条件再定 $n$。'),
-      ],
-    },
+  const stepsM2 = [
+    { id: 'pull', hint: '抓住中间红球往上拉一下再松手', note: '波源在中央，振动同时向左右对称传开', auto: () => path(q => [BI_OX, BI_OY - BI_AMP * Math.sin(q * TWO_PI * 0.75)], 1.2) },
+    { id: 'fronts', hint: '在波形区点一下，标出左右波前起振方向', note: '所有质点起振方向与波源一致；双向波关于波源对称', auto: () => tapAt(BI_OX + 200, BI_OY) },
+    Wr('w_init', '起振方向：介质中所有质点的起振方向都与波源相同；同介质双向波关于波源对称。'),
+    { id: 'm_drive', hint: '点「① 带动法」', note: '受迫振动本质：后振质点重复先振邻点', auto: () => tapAt(D_PILLS[0].x + 90, D_PILLS[0].y + 30) },
+    { id: 'm_same',  hint: '点「② 同侧法」', note: '最常用：$v_{\\text{波}}$ 与 $v_{\\text{质点}}$ 在曲线同一侧', auto: () => tapAt(D_PILLS[1].x + 90, D_PILLS[1].y + 30) },
+    { id: 'm_slope', hint: '点「③ 上下坡法」', note: '沿传播方向看：上坡下，下坡上', auto: () => tapAt(D_PILLS[2].x + 90, D_PILLS[2].y + 30) },
+    { id: 'm_shift', hint: '向右拖动波形（或点「④ 平移法」）', note: '顺传播方向移 $\\frac{1}{4}\\lambda$ 是未来，逆方向倒车是过去', auto: () => tapAt(D_PILLS[3].x + 120, D_PILLS[3].y + 30) },
+    Wr('w_dir', '四法判向：带动法（振动本质）、平移法（传播本质，顺移未来/倒移过去）、同侧法与上下坡法（速判）。'),
   ];
+  const stepsM5 = [
+    { id: 'drag_right', hint: '把实线向右拖 1/4λ 重合虚线（或点「向右 +1/4λ」）', note: '向右传最小距离 1/4λ', auto: () => tapAt(M_BTNS[0].x + 80, M_BTNS[0].y + 26) },
+    { id: 'drag_left',  hint: '把实线向左拖 3/4λ 重合虚线（或点「向左 −3/4λ」）', note: '未指明传播方向时必须讨论左、右双向', auto: () => tapAt(M_BTNS[1].x + 80, M_BTNS[1].y + 26) },
+    { id: 'period_n',   hint: '点「n = 1」或「条件: T > Δt」体验周期多解与限制条件', note: '每多走 1 个波长波形就重合一次；限制条件用来筛掉多余的 n', auto: () => tapAt(M_BTNS[3].x + 50, M_BTNS[3].y + 26) },
+    { id: 'space_n',    hint: '点下方「n = 1 (7/4λ)」看 P、Q 间塞进完整波', note: '空间周期性：已知两点间距与相位差，$\\Delta x=(n+\\text{余数})\\lambda$', auto: () => tapAt(S_BTNS[1].x + 90, S_BTNS[1].y + 26) },
+    Wr('w_multi', '多解三大根因：①传播方向双向性；②时间周期性 $\\Delta t=(n+\\alpha)T$；③空间周期性 $\\Delta x=(n+\\alpha)\\lambda$。先找限制条件再定 $n$。'),
+  ];
+  const acts = part === 'm2'
+    ? [{ name: '模块二 · 起振方向与四法判向', steps: stepsM2 }]
+    : part === 'm5'
+      ? [{ name: '模块五 · 波的多解问题', steps: stepsM5 }]
+      : [{ name: '起振方向、四法判向与波的多解', steps: [...stepsM2, ...stepsM5] }];
 
   return {
     acts, sim, render, hit, grab, drag, release, tap, onStep, truncate, notesX: 1460,

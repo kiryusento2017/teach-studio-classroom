@@ -18,7 +18,8 @@ const SIM_KEYS = new Set(['li5', 'li6', 'l6_1', 'l6_2']);
 const C = { accent: '#B81D2C', ink: '#2E1519', ink3: '#97817C', blue: '#2563eb', gold: '#C27C0E', green: '#15803d', line: '#EFC0B8' };
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
 
-export function lec12ProblemsBoard() {
+export function lec12ProblemsBoard({ groups = null } = {}) {
+  const ACTIVE = groups ? groups.map(i => GROUPS[i]) : GROUPS;
   let api = null;
   let layer = null, tabsEl = null, cardEl = null, ansBtn = null, simBox = null, simTitle = null, simCv = null, simCtx = null, simCtrl = null, simRead = null;
   let activeAct = -1, curKey = null, ansOpen = false, lastRendered = '';
@@ -75,7 +76,7 @@ export function lec12ProblemsBoard() {
     if (!layer || !BY_KEY[key]) return;
     activeAct = aIdx; curKey = key; ansOpen = false;
     ansBtn.classList.remove('open'); ansBtn.textContent = '显示答案与解析';
-    const g = GROUPS[aIdx];
+    const g = ACTIVE[aIdx];
     const q = BY_KEY[key];
     const hasSim = SIM_KEYS.has(key);
 
@@ -293,7 +294,7 @@ export function lec12ProblemsBoard() {
 
   function sim(dt) {
     if (layer && api) {
-      const isMe = api.act >= 0 && api.act < GROUPS.length;
+      const isMe = api.act >= 0 && api.act < ACTIVE.length;
       if (!isMe) layer.classList.remove('on');
     }
     if (curKey === 'li5' && simState.li5.playing) {
@@ -306,10 +307,10 @@ export function lec12ProblemsBoard() {
     if (!layer || !api) return;
     const { ox, oy, scale } = api.view();
     layer.style.transform = `translate(${ox}px,${oy}px) scale(${scale})`;
-    const isMe = a >= 0 && a < GROUPS.length;
+    const isMe = a >= 0 && a < ACTIVE.length;
     layer.classList.toggle('on', isMe);
     if (!isMe) return;
-    const g = GROUPS[a];
+    const g = ACTIVE[a];
     const targetKey = g.keys[Math.min(s ?? 0, g.keys.length - 1)];
     if (a !== activeAct || (lastRendered !== `${a}:${targetKey}` && curKey !== targetKey && !layer.dataset.manual)) {
       renderQuestion(a, targetKey);
@@ -319,7 +320,7 @@ export function lec12ProblemsBoard() {
 
   function onStep(a, s) {
     if (layer) delete layer.dataset.manual;
-    const g = GROUPS[a];
+    const g = ACTIVE[a];
     if (g) renderQuestion(a, g.keys[Math.min(s, g.keys.length - 1)]);
   }
 
@@ -334,7 +335,7 @@ export function lec12ProblemsBoard() {
   function truncate() {}
 
   // 每幕 3 道题 → 2 个「切到下一题」步骤（到第 3 题本幕结束，红虚线消失，必须按「下一幕」才切到下一题型）
-  const acts = GROUPS.map(g => ({
+  const acts = ACTIVE.map(g => ({
     name: g.title,
     steps: g.keys.slice(0, -1).map((k, idx) => ({
       id: `${k}_next`,

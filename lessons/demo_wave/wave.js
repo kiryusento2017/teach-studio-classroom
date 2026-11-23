@@ -24,10 +24,10 @@ const SB = 640, SX0 = 150, SX1 = 1400, SYC = 560, SA = 70, VA = 110, VW = 484;  
 // 第五幕的两张图
 const GY1 = 500, GY2 = 790, GS = 0.6;
 // 4 帧静止 T/4 胶片对比（方案 A：不滚动、不眼花，按 t = 0, T/4, T/2, 3T/4 定格 4 张大图）
-const FY0 = 330, FH = 94, FS = 0.29;                                                // 第 1 帧中心高度、行距、帧内纵向缩放
+const FY0 = 336, FH = 88, FS = 0.27;                                                // 第 1 帧中心高度、行距、帧内纵向缩放（顶部留足空隙不挡绳）
 const PVB = { x0: 115, x1: 705, y: 890 }, PW = { x0: 810, x1: 1380, y: 890 };       // 底部两张大图：振动图（左）、波形图（右）
 
-export function waveBoard() {
+export function waveBoard({ part = 'all' } = {}) {
   let api = null;
   let ev = [];                     // { t, type, ... }
   let srcS = [];                   // { t, ux, uy }：绳左端（波源）的位移，uy 向上为正
@@ -57,7 +57,10 @@ export function waveBoard() {
     }
     return [sampleAt(srcS, tau, 'ux'), sampleAt(srcS, tau, 'uy')];
   }
-  const ropeY = T => RY + (RYE - RY) * fade(T, 'act5', 0.9) + (194 - RYE) * fade(T, 'act6', 0.6);
+  const ropeY = T => {
+    const base = part === 'm4' ? RYE : RY + (RYE - RY) * fade(T, 'act5', 0.9);
+    return base + (178 - RYE) * fade(T, 'act6', 0.6);
+  };
   const gapShift = (i, T) => {
     const cE = last('cut', T); if (!cE || i < cE.c) return 0;
     const jE = last('join', T), open = sp(T - cE.t, 0.35), close = jE && jE.t > cE.t ? sp(T - jE.t, 0.35) : 0;
@@ -202,7 +205,7 @@ export function waveBoard() {
   // ── 手势 ──
   function hit(x, y, T) {
     const inSound = has('act4', T) && !has('act5', T);
-    if (has('rope', T) && !has('act4', T)) { const [sx, sy] = beadXY(0, T);
+    if (has('rope', T) && !has('act4', T) && !has('act5', T) && !has('act6', T)) { const [sx, sy] = beadXY(0, T);
       // 要抖波源的那几步：小球振动经过的整条竖带都算抓到；剪/接绳只认小球本身；进入声音/双图/胶片段后不再允许抓波源，避免圈绳拍照误停波源
       const strip = ['shake', 'long', 'trans'].includes(api.stepId) && Math.abs(x - sx) < 90 && Math.abs(y - ropeY(T)) < 220;
       if (strip || Math.hypot(x - sx, y - sy) < 70) return 'src'; }
@@ -306,15 +309,35 @@ export function waveBoard() {
       else if (dx < -30) ev.push({ t: T, type: 'shift', ok: false });
     }
   }
+  function seedM4(T) {
+    if (part !== 'm4') return;
+    if (!has('rope', T)) ev.push({ t: T, type: 'rope', y0: RYE, xa: RX0, xb: XR });
+    if (!has('act5', T)) ev.push({ t: T, type: 'act5' });
+    if (!src.motor || src.motor.axis !== 'y') {
+      const m = { t0: T - 10, A: 95, P: 1.9, ph: 0, axis: 'y' };
+      src.motor = m;
+      ev.push({ t: T, type: 'motor', ...m });
+      srcS = [];
+      for (let q = -10; q <= 0.001; q += 1 / 60) {
+        const tt = T + q;
+        srcS.push({ t: tt, ux: 0, uy: evalMotor(m, tt)[0] });
+      }
+      const [u, v] = evalMotor(m, T);
+      src.uy = u; src.vy = v;
+    }
+  }
   function onStep(a, s, T, fromTruncate) {
     if (fromTruncate || a !== 0) return;
-    if (s === 7 && !has('stage_type', T)) ev.push({ t: T, type: 'stage_type' });
-    if (s === 10 && !has('act4', T)) ev.push({ t: T, type: 'act4' });
-    if (s === 14 && !has('act5', T)) {
+    const stId = acts[0]?.steps[s]?.id;
+    if (part === 'm3' && !has('act4', T)) ev.push({ t: T, type: 'act4' });
+    if (part === 'm4') seedM4(T);
+    if (stId === 'long' && !has('stage_type', T)) ev.push({ t: T, type: 'stage_type' });
+    if (stId === 'speaker' && !has('act4', T)) ev.push({ t: T, type: 'act4' });
+    if (stId === 'conflict' && !has('act5', T)) {
       ev.push({ t: T, type: 'act5' });
       if (!src.motor || src.motor.axis !== 'y') { const m = { t0: T, A: 95, P: 1.9, ph: 0, axis: 'y' }; src.motor = m; ev.push({ t: T, type: 'motor', ...m }); }   // 绳子回来时确保横波在振
     }
-    if (s === 19 && !has('act6', T)) ev.push({ t: T, type: 'act6' });
+    if (stId === 'film' && !has('act6', T)) ev.push({ t: T, type: 'act6' });
   }
   function truncate(t) {
     ev = ev.filter(e => e.t <= t);
@@ -324,6 +347,8 @@ export function waveBoard() {
     src = { ux: ls?.ux ?? 0, uy: ls?.uy ?? 0, vx: dts ? (ls.ux - ls0.ux) / dts : 0, vy: dts ? (ls.uy - ls0.uy) / dts : 0, grab: false, axis: null, gx: 0, gy: 0, fx: 0, fy: 0, motor: lm && (!lst || lst.t < lm.t) ? { t0: lm.t0, A: lm.A, P: lm.P, ph: lm.ph, axis: lm.axis, A0: lm.A0, w0: lm.w0 } : null };
     const lp = phS[phS.length - 1];
     snd = { on: has('spk', t), f: last('knob', t)?.f ?? 1.0, ph: lp?.ph ?? 0, grabKnob: false, ky: 0, f0: 1.0 };
+    if (part === 'm3' && !has('act4', t)) ev.push({ t, type: 'act4' });
+    if (part === 'm4' && !has('rope', t)) seedM4(t);
   }
 
   // ── 画 ──
@@ -364,10 +389,10 @@ export function waveBoard() {
   function curvePath(ctx, f, x0, x1, step = 3) { ctx.beginPath(); for (let x = x0; x <= x1; x += step) { const y = f(x); x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } }
 
   function render(ctx, T, { hint, a }) {
-    const k4 = fade(T, 'act4', 0.6), k5 = fade(T, 'act5', 0.7), k6 = fade(T, 'act6', 0.6);
-    const ropeAlpha = 1 - k4 * (1 - k5);                              // 声音段时绳子淡出，双图段丝滑升回
+    const k4 = part === 'm3' ? 1 : fade(T, 'act4', 0.6), k5 = part === 'm4' ? 1 : fade(T, 'act5', 0.7), k6 = fade(T, 'act6', 0.6);
+    const ropeAlpha = part === 'm3' ? 0 : (part === 'm4' ? 1 : 1 - k4 * (1 - k5));
     if (has('rope', T) && ropeAlpha > 0.01) { ctx.save(); ctx.globalAlpha = ropeAlpha; drawRope(ctx, T, a, k5); ctx.restore(); }
-    if (k4 > 0.01 && k5 < 0.99) { ctx.save(); ctx.globalAlpha = k4 * (1 - k5); drawSound(ctx, T); ctx.restore(); }
+    if (k4 > 0.01 && k5 < 0.99 && part !== 'm4') { ctx.save(); ctx.globalAlpha = k4 * (1 - k5); drawSound(ctx, T); ctx.restore(); }
     if (has('act5', T) && k6 < 0.99) { ctx.save(); ctx.globalAlpha = k5 * (1 - k6); drawGraphs(ctx, T); ctx.restore(); }
     if (api.held) text(ctx, '⏸ 定格中（松手继续）', 740, 120, { size: 26, color: C.accent, weight: 700, align: 'center' });
     if (k6 > 0.01) drawFilm(ctx, T, a, k6);
@@ -376,11 +401,14 @@ export function waveBoard() {
 
   // 绳：前段是一排小球连着细弹簧；进入双图段起换成光滑的绳子
   function drawRope(ctx, T, a, k5) {
-    const rE = last('rope', T), age = T - rE.t, settle = sp(age - 0.5, 0.6), k6 = fade(T, 'act6', 0.6);
+    const rE = last('rope', T), age = T - rE.t, settle = part === 'm4' ? 1 : sp(age - 0.5, 0.6), k6 = fade(T, 'act6', 0.6);
     const pE = last('pick', T), vE = last('vg', T), cE = last('cut', T), jE = last('join', T), stE = last('stage_type', T), colE = last('col', T);
-    const inIntro = !has('act4', T);
+    const inIntro = !has('act4', T) && part !== 'm4';
     const sel = has('act6', T) ? (colE ? colE.i : -1) : (has('act5', T) && vE ? vE.i : pE && inIntro && !cE && !stE ? pE.i : -1);
-    const place = f => { const [bx, by] = beadXY(f, T), ry = ropeY(T), by2 = ry + (by - ry) * (1 - 0.28 * k6), xd = rE.xa + (rE.xb - rE.xa) * f / (NB - 1); return [xd + (bx - xd) * settle, rE.y0 + (by2 - rE.y0) * settle]; };
+    // 胶片段把顶部实绳半幅归一限制在 <=56px，确保波谷绝不碰到下方第 1 张胶片框
+    const ampCap = Math.min(0.6, 56 / Math.max(56, src.motor?.A || 95));
+    const ampMul = 1 - (1 - ampCap) * k6;
+    const place = f => { const [bx, by] = beadXY(f, T), ry = ropeY(T), by2 = ry + (by - ry) * ampMul, xd = rE.xa + (rE.xb - rE.xa) * f / (NB - 1); return [xd + (bx - xd) * settle, rE.y0 + (by2 - rE.y0) * settle]; };
     const pts = []; for (let i = 0; i < NB; i++) pts.push([...place(i), sp(age - i * 0.012, 0.35)]);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (k5 < 0.99 && srcS.some(p => Math.abs(p.ux) > 4)) for (let i = 0; i + 1 < NB; i++) {           // 纵波的疏密
@@ -516,13 +544,19 @@ export function waveBoard() {
       const yNow = GY2 - beadU(vE.i, T)[1] * GS;
       ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(x1, yNow, 9, 0, 2 * PI); ctx.fill();
       text(ctx, '最新一刻 →', x1 - 14, GY2 + 96, { size: 22, color: C.gold, align: 'right' });
-      ctx.setLineDash([5, 7]); ctx.strokeStyle = 'rgba(194,124,14,.6)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(xp, ropeY(T) - beadU(vE.i, T)[1] + 18); ctx.lineTo(xp, GY1 - 110); ctx.stroke(); ctx.setLineDash([]);
+      // 金虚线从顶部金球一路穿透中间「波形图」（穿过金点）直达底部「振动图」底边
+      ctx.setLineDash([6, 7]); ctx.strokeStyle = 'rgba(194,124,14,.68)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(xp, ropeY(T) - beadU(vE.i, T)[1] + 18); ctx.lineTo(xp, GY2 + 104); ctx.stroke(); ctx.setLineDash([]);
+      if (sn) {
+        const snapU = f => (sn.wave ? frozenU(sn.wave, f) : beadU(f, sn.t)[1]);
+        const yy = GY1 - snapU(vE.i) * GS;
+        drawSphere(ctx, xp, yy, 10, '#F2B84B', '#8A5A12', g);
+      }
       ctx.restore();
     }
   }
 
-  // 方案 A：4 帧静止 T/4 胶片分步对比（不滚动、不眼花，每一步只亮 1 层）
+  // 方案 A：4 帧静止 T/4 胶片分步对比（不滚动、不眼花，按绳子真实周期 T/4 依次剥落）
   function drawFilm(ctx, T, a, k6) {
     ctx.save(); ctx.globalAlpha = k6;
     const fe = filmE(T), rowE = last('row', T), colE = last('col', T), rdE = last('ridge', T);
@@ -530,23 +564,24 @@ export function waveBoard() {
     if (!fe) {
       card(ctx, 210, 420, 1060, 170, k6);
       text(ctx, '把波形图和振动图合在一起看：按每隔 $\\frac{T}{4}$ 拍 4 张定格照片', 740, 495, { size: 30, color: C.ink, weight: 700, align: 'center' });
-      text(ctx, '点一下画面（或圈住绳子），立刻定格 $t=0,\\ \\frac{T}{4},\\ \\frac{T}{2},\\ \\frac{3T}{4}$ 四张静态波形', 740, 548, { size: 22, color: C.ink3, align: 'center' });
+      text(ctx, '点一下画面（或圈住绳子），按真实周期每隔 $\\frac{T}{4}$ 依次定格四张静态波形', 740, 548, { size: 22, color: C.ink3, align: 'center' });
       ctx.restore();
       return;
     }
 
-    // 4 张静态胶片卡（依次从绳上平滑落位后完全静止）
+    // 4 张静态胶片卡（按绳子真实周期 fe.P/4 约每 0.48s 依次从实绳上平滑剥落，从容清晰）
+    const stepT = (fe.P || 1.9) * 0.25;
     for (let k = 0; k < 4; k++) {
-      const g = sp(T - fe.t - k * 0.12, 0.5);
+      const g = sp(T - fe.t - k * stepT, 0.65);
       if (g <= 0.01) continue;
       const cy = ropeY(T) + (frameY(k) - ropeY(T)) * g;
-      const sc = 1 + (FS - 1) * g;
+      const sc = 0.6 + (FS - 0.6) * g;
       const isRow = rowE && rowE.k === k;
       ctx.save(); ctx.globalAlpha *= Math.min(1, g * 1.4);
       ctx.fillStyle = isRow ? 'rgba(184,29,44,.07)' : 'rgba(255,255,255,.88)';
       ctx.strokeStyle = isRow ? C.accent : 'rgba(239,192,184,.9)';
       ctx.lineWidth = isRow ? 2.5 : 1.5;
-      ctx.beginPath(); ctx.roundRect(80, cy - 41, 1344, 82, 14); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(80, cy - 38, 1344, 76, 14); ctx.fill(); ctx.stroke();
       // 平衡位置参考虚线
       ctx.strokeStyle = 'rgba(151,129,124,.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.moveTo(RX0, cy); ctx.lineTo(XR - 8, cy); ctx.stroke(); ctx.setLineDash([]);
@@ -690,40 +725,49 @@ export function waveBoard() {
   const shakeY = T => { const [sx, sy] = beadXY(0, T), ry = ropeY(T); return path(q => [sx, q === 0 ? sy : ry - 110 * Math.sin(q * 2 * PI * 1.75)], 3.2); };
   const shakeX = T => { const [sx, sy] = beadXY(0, T); return path(q => [q === 0 ? sx : RX0 + 30 * Math.sin(q * 2 * PI * 1.75), sy], 3.2); };
   const Wr = (id, write, note = '') => ({ id, kind: 'write', write, hint: '在右边板书区点一下，写下这一条', note });
-  const acts = [
-    { name: '机械波核心原理（一镜到底）', steps: [
-      { id: 'rope', hint: '从左到右划一条长横线', note: '「一排小球，用小弹簧连着——这就是介质。」', auto: () => path(q => [RX0 + (XR - RX0) * q, RY + 10 * Math.sin(q * 6)], 0.8) },
-      { id: 'shake', hint: '抓住最左边的红球，上下抖几下再松手', note: '一个带一个，振动传了出去。松手后它按你的节奏继续振。', auto: (c, T) => shakeY(T) },
-      { id: 'pick', hint: '点绳上随便一个球', note: '「它跟着波往前跑了吗？」——没有，只在原地上下振。', auto: (c, T) => { const [x, y] = beadXY(14, T + 0.05); return tapAt(x, y); } },
-      Wr('w1', '机械波：振动在介质中的传播，传递能量与信息。各质点只在平衡位置附近振动，不随波迁移。'),
-      { id: 'cut', hint: '竖着一刀，把它从中间切断', note: '「没有介质会怎样？」', auto: (c, T) => { const x = xOf(18), ry = ropeY(T); return path(q => [x + 20 * q, ry - 160 + 320 * q], 0.35); } },
-      { id: 'join', hint: '横着一笔跨过断口，把它接上', note: '接上以后，振动又传过去了。', auto: (c, T) => { const cc = last('cut', T)?.c ?? 18, gx = RX0 + (cc - 0.5) * GAP + 20, ry = ropeY(T); return path(q => [gx - 70 + 140 * q, ry + 4], 0.35); } },
-      Wr('w2', '形成条件：波源 + 介质（真空不传声）；波源停振时，已发出的波不会立即停止传播。'),
-      { id: 'long', hint: '抓住红球，左右抖', note: '振动方向和传播方向在一条线上：纵波。', auto: (c, T) => shakeX(T) },
-      { id: 'trans', hint: '再抓住红球，上下抖', note: '振动方向和传播方向垂直：横波。', auto: (c, T) => shakeY(T) },
-      Wr('w3', '横波（峰/谷）：振向 $\\perp$ 传向；纵波（密/疏，如声波）：振向 $\\parallel$ 传向；相邻峰/密间距 $=\\lambda$。'),
-      { id: 'speaker', hint: '点左边的喇叭，让它发声', note: '「声音从空气传进水里，会发生什么？」红线是图像，不是声音的样子。', auto: () => tapAt(95, SYC) },
-      { id: 'probes', hint: '在空气里点一处，再在水里点一处', note: '两处各显示「每秒振几次」——一样多。', auto: () => [...tapAt(420, SYC), ...tapAt(1050, SYC).map(q => ({ ...q, at: q.at + 0.6 }))] },
-      { id: 'knob', hint: '按住下面的旋钮往上拖，换个音调', note: '空气里的数先变，等新的声音传到水里，水里的数也变成一样——频率由喇叭决定。两边速度不变，$\\lambda$ 跟着变。', auto: () => path(q => [300, 900 - 120 * q], 0.8) },
-      Wr('w4', '$v=\\lambda f$。波速由介质决定；频率由波源决定，进入新介质频率不变，波长随之改变。'),
-      { id: 'conflict', hint: '在黑板上点一下', note: '「这两张图，是一回事吗？」——先让学生说。', auto: () => tapAt(740, 640) },
-      { id: 'snap', hint: '一笔圈住整根绳子（拍照）', note: '「咔」——这一瞬间所有点的位置。', auto: () => path(q => [730 + 700 * Math.cos(2 * PI * q + PI), RYE + 190 * Math.sin(2 * PI * q + PI)], 1.0) },
-      Wr('w5', '波形图：同一时刻、所有质点（简谐波各点振幅相同）；横轴位置 $x$，读 $\\lambda$、$A$。'),
-      { id: 'vg', hint: '在绳上某一点正下方，往下竖着划一笔', note: '跟住这一个点，记下它每一刻的位置。', auto: (c, T) => { const x = xOf(24), ry = ropeY(T); return path(q => [x, ry + 190 + 140 * q], 0.4); } },
-      Wr('w6', '振动图：一个质点、所有时刻；横轴是时间 $t$，读 $T$、$A$。'),
-      { id: 'film', hint: '点一下画面，按每隔 T/4 拍下 4 张定格照片', note: '按 0、T/4、T/2、3T/4 定格 4 张静态波形，不滚动、不眼花。', auto: () => tapAt(740, 505) },
-      { id: 'row', hint: '点第 1 张（或任意一张）定格照片', note: '横着看一整张：同一时刻所有点的位置 → 留作右下角的波形图。', auto: () => tapAt(740, frameY(0)) },
-      { id: 'col', hint: '在 4 张照片的同一列上点一个质点', note: '竖着看同一个金点在 4 个时刻的高度，放平到时间轴 → 左下角的振动图。', auto: () => tapAt(xOf(18), frameY(1)) },
-      Wr('w7', '两张图是同一列波「读」出来的：横着读（同一时刻）→ 波形图；竖着读（同一个点）→ 振动图。'),
-      { id: 'ridge', hint: '点第 1 张照片上的波峰，看它每过 T/4 往右走多远', note: '每过 T/4 波峰右移 λ/4，走完 1 个周期 T 恰好移动 1 个波长 λ → v = λ/T。', auto: (c, T) => {
-          const fe = filmE(T), bx = fe ? xOf(findFilmCrest(fe, 7)) : xOf(7);
-          return tapAt(bx, frameY(0)); } },
-      Wr('w8', '$v=\\lambda/T$：$\\lambda$ 从波形图读，$T$ 从振动图读。'),
-      { id: 'ask', hint: '在右下角的波形图上点一个点', note: '「这一点此刻往哪振？」——先让学生猜。', auto: () => tapAt(PW.x0 + (PW.x1 - PW.x0) * 0.42, PW.y) },
-      { id: 'shift', hint: '把波形图往右（沿传播方向）推一下', note: '微平移法：推一点，看这一点新的高度比原来高还是低。', auto: () => path(q => [PW.x0 + 200 + 120 * q, PW.y + 40], 0.4) },
-      Wr('w9', '判断振动方向：带动法（学靠近波源的邻居）；微平移法（把波形沿传播方向推一点）。'),
-    ] },
+  const stepsM1 = [
+    { id: 'rope', hint: '从左到右划一条长横线', note: '「一排小球，用小弹簧连着——这就是介质。」', auto: () => path(q => [RX0 + (XR - RX0) * q, RY + 10 * Math.sin(q * 6)], 0.8) },
+    { id: 'shake', hint: '抓住最左边的红球，上下抖几下再松手', note: '一个带一个，振动传了出去。松手后它按你的节奏继续振。', auto: (c, T) => shakeY(T) },
+    { id: 'pick', hint: '点绳上随便一个球', note: '「它跟着波往前跑了吗？」——没有，只在原地上下振。', auto: (c, T) => { const [x, y] = beadXY(14, T + 0.05); return tapAt(x, y); } },
+    Wr('w1', '机械波：振动在介质中的传播，传递能量与信息。各质点只在平衡位置附近振动，不随波迁移。'),
+    { id: 'cut', hint: '竖着一刀，把它从中间切断', note: '「没有介质会怎样？」', auto: (c, T) => { const x = xOf(18), ry = ropeY(T); return path(q => [x + 20 * q, ry - 160 + 320 * q], 0.35); } },
+    { id: 'join', hint: '横着一笔跨过断口，把它接上', note: '接上以后，振动又传过去了。', auto: (c, T) => { const cc = last('cut', T)?.c ?? 18, gx = RX0 + (cc - 0.5) * GAP + 20, ry = ropeY(T); return path(q => [gx - 70 + 140 * q, ry + 4], 0.35); } },
+    Wr('w2', '形成条件：波源 + 介质（真空不传声）；波源停振时，已发出的波不会立即停止传播。'),
+    { id: 'long', hint: '抓住红球，左右抖', note: '振动方向和传播方向在一条线上：纵波。', auto: (c, T) => shakeX(T) },
+    { id: 'trans', hint: '再抓住红球，上下抖', note: '振动方向和传播方向垂直：横波。', auto: (c, T) => shakeY(T) },
+    Wr('w3', '横波（峰/谷）：振向 $\\perp$ 传向；纵波（密/疏，如声波）：振向 $\\parallel$ 传向；相邻峰/密间距 $=\\lambda$。'),
   ];
+  const stepsM3 = [
+    { id: 'speaker', hint: '点左边的喇叭，让它发声', note: '「声音从空气传进水里，会发生什么？」红线是图像，不是声音的样子。', auto: () => tapAt(95, SYC) },
+    { id: 'probes', hint: '在空气里点一处，再在水里点一处', note: '两处各显示「每秒振几次」——一样多。', auto: () => [...tapAt(420, SYC), ...tapAt(1050, SYC).map(q => ({ ...q, at: q.at + 0.6 }))] },
+    { id: 'knob', hint: '按住下面的旋钮往上拖，换个音调', note: '空气里的数先变，等新的声音传到水里，水里的数也变成一样——频率由喇叭决定。两边速度不变，$\\lambda$ 跟着变。', auto: () => path(q => [300, 900 - 120 * q], 0.8) },
+    Wr('w4', '$v=\\lambda f$。波速由介质决定；频率由波源决定，进入新介质频率不变，波长随之改变。'),
+  ];
+  const stepsM4 = [
+    { id: 'conflict', hint: '在黑板上点一下', note: '「这两张图，是一回事吗？」——先让学生说。', auto: () => tapAt(740, 640) },
+    { id: 'snap', hint: '一笔圈住整根绳子（拍照）', note: '「咔」——这一瞬间所有点的位置。', auto: () => path(q => [730 + 700 * Math.cos(2 * PI * q + PI), RYE + 190 * Math.sin(2 * PI * q + PI)], 1.0) },
+    Wr('w5', '波形图：同一时刻、所有质点（简谐波等振幅）；横轴位置 $x$，读 $\\lambda$、$A$。'),
+    { id: 'vg', hint: '在绳上某一点正下方，往下竖着划一笔', note: '跟住这一个点，记下它每一刻的位置。', auto: (c, T) => { const x = xOf(24), ry = ropeY(T); return path(q => [x, ry + 190 + 140 * q], 0.4); } },
+    Wr('w6', '振动图：一个质点、所有时刻；横轴是时间 $t$，读 $T$、$A$。'),
+    { id: 'film', hint: '点一下画面，按每隔 T/4 拍下 4 张定格照片', note: '按 0、T/4、T/2、3T/4 定格 4 张静态波形，不滚动、不眼花。', auto: () => tapAt(740, 505) },
+    { id: 'row', hint: '点第 1 张（或任意一张）定格照片', note: '横着看一整张：同一时刻所有点的位置 → 留作右下角的波形图。', auto: () => tapAt(740, frameY(0)) },
+    { id: 'col', hint: '在 4 张照片的同一列上点一个质点', note: '竖着看同一个金点在 4 个时刻的高度，放平到时间轴 → 左下角的振动图。', auto: () => tapAt(xOf(18), frameY(1)) },
+    Wr('w7', '两张图是同一列波「读」出来的：横着读（同一时刻）→ 波形图；竖着读（同一个点）→ 振动图。'),
+    { id: 'ridge', hint: '点第 1 张照片上的波峰，看它每过 T/4 往右走多远', note: '每过 T/4 波峰右移 λ/4，走完 1 个周期 T 恰好移动 1 个波长 λ → v = λ/T。', auto: (c, T) => {
+        const fe = filmE(T), bx = fe ? xOf(findFilmCrest(fe, 7)) : xOf(7);
+        return tapAt(bx, frameY(0)); } },
+    Wr('w8', '$v=\\lambda/T$：$\\lambda$ 从波形图读，$T$ 从振动图读。'),
+    { id: 'ask', hint: '在右下角的波形图上点一个点', note: '「这一点此刻往哪振？」——先让学生猜。', auto: () => tapAt(PW.x0 + (PW.x1 - PW.x0) * 0.42, PW.y) },
+    { id: 'shift', hint: '把波形图往右（沿传播方向）推一下', note: '微平移法：推一点，看这一点新的高度比原来高还是低。', auto: () => path(q => [PW.x0 + 200 + 120 * q, PW.y + 40], 0.4) },
+    Wr('w9', '判断振动方向：带动法（学靠近波源的邻居）；微平移法（把波形沿传播方向推一点）。'),
+  ];
+  const acts = part === 'm1'
+    ? [{ name: '模块一 · 机械波的形成、条件与横纵波', steps: stepsM1 }]
+    : part === 'm3'
+      ? [{ name: '模块三 · 波速、频率与波长（v = λf）', steps: stepsM3 }]
+      : part === 'm4'
+        ? [{ name: '模块四 · 波形图与振动图（4 帧 T/4 胶片）', steps: stepsM4 }]
+        : [{ name: '机械波核心原理（一镜到底）', steps: [...stepsM1, ...stepsM3, ...stepsM4] }];
 
   return {
     acts, sim, render, hit, grab, drag, release, tap, stroke, truncate, onStep, notesX: 1460,

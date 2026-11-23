@@ -254,7 +254,13 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
       if (k !== nt.shown) { nt.spans.forEach((sp, i) => sp.style.visibility = i < k ? 'visible' : 'hidden'); nt.shown = k; }
     }
     for (const el of [...notesEl.children]) if (!notes.some(nt => nt.el === el)) el.remove();
-    notesEl.style.fontSize = getPageFontSize(notePageOfAct(a)).toFixed(1) + 'px';
+    // 字号按当前实际显示的板书所属页锁死（刚切到下一幕还没写新板书时，仍保持上一页的字号，避免旧板书突然变大溢出）
+    const visNote = notes.find(nt => nt.T <= T && nt.T > pageStart(T));
+    const activePage = visNote ? notePageOfAct(visNote.a) : notePageOfAct(a);
+    let fz = getPageFontSize(activePage);
+    notesEl.style.fontSize = fz.toFixed(1) + 'px';
+    const availH = 1000 - 150 - 75;
+    if (notesEl.offsetHeight > availH) notesEl.style.fontSize = Math.max(15, fz * (availH / notesEl.offsetHeight)).toFixed(1) + 'px';
     let y = 122 + notesEl.offsetHeight + 36;
     // 下一行要写的位置：一支淡淡的笔在等老师点
     const st = cur();

@@ -18,10 +18,19 @@ import { waveBoard } from './wave.js';
 import { waveExtBoard } from './wave_ext.js';
 import { lec12ProblemsBoard } from './lec12_problems.js';
 
-const wave = waveBoard();
-const waveExt = waveExtBoard();
-const lec12 = lec12ProblemsBoard();
-const content = compose([wave, waveExt, lec12]);
+// 讲练结合：5 大知识点模块各紧跟对应题型（共 11 幕，零超纲、板书每页精简大字）
+const content = compose([
+  waveBoard({ part: 'm1' }),                // 1. 模块一：波的形成、条件与横纵波
+  lec12ProblemsBoard({ groups: [0] }),      // 2. 题型01：波的形成和传播
+  waveExtBoard({ part: 'm2' }),             // 3. 模块二：起振方向与四法判向
+  lec12ProblemsBoard({ groups: [1] }),      // 4. 题型02：质点振动的特点
+  waveBoard({ part: 'm3' }),                // 5. 模块三：波速、频率与波长（v = λf）
+  lec12ProblemsBoard({ groups: [2, 3] }),   // 6. 题型03  7. 题型04
+  waveBoard({ part: 'm4' }),                // 8. 模块四：波形图与振动图（4 帧 T/4 胶片）
+  lec12ProblemsBoard({ groups: [4] }),      // 9. 题型05：波动图像与振动图像
+  waveExtBoard({ part: 'm5' }),             // 10. 模块五：波的多解问题
+  lec12ProblemsBoard({ groups: [5] }),      // 11. 题型06：波的多解问题
+]);
 const b = board({
   root: document.getElementById('root'),
   content,
@@ -29,9 +38,6 @@ const b = board({
   hintDelay: 0,
   manualActNav: true,
 });
-window.__wave = wave;
-window.__waveExt = waveExt;
-window.__lec12 = lec12;
 window.__board = b;
 </script>
 </body>
