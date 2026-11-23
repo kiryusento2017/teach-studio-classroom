@@ -154,6 +154,9 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     if (!stepLog.length) stepLog = [{ T: 0, a: 0, s: 0 }];
     const e = stepLog[stepLog.length - 1]; a = e.a; s = e.s;
     T = t; stepT = e.T; lastAction = t; queue = [];
+    lastNotePage = notePageOfAct(a);
+    notesPageAlpha = 1;
+    notesPanelAlpha = (content.notes !== false && !acts[a]?.hideNotes) ? 1 : 0;
     content.onStep?.(a, s, T, true);
     refreshUI();
   }
@@ -190,9 +193,10 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
   // ── 翻页笔「下一步」：黑板替老师做当前这一步 ──
   // ── 板书区（黑板右侧一栏）：动画演示完，老师点一下，结论才一字一字写出来 ──
   const NX = content.notesX ?? 1450, NW = 1822 - NX, NFONT = '"Kaiti SC","STKaiti","KaiTi","楷体",serif';
-  let notes = [];                                              // { T, text, n, el }
-  let notePages = [];                                          // 板书翻页的时刻（进了标着 newNotes 的幕）
-  const pageStart = t => { let r = -Infinity; for (const p of notePages) if (p <= t) r = p; return r; };
+  let notes = [];                                              // { T, a, page, text, n, el }
+  let notePages = [];                                          // 兼容字段
+  let lastNotePage = 0, notesPageAlpha = 1;
+  let notesPanelAlpha = (content.notes !== false && !acts[0]?.hideNotes) ? 1 : 0;
   const notesEl = document.createElement('div'); notesEl.className = 'bd-notes'; notesEl.style.width = NW + 'px'; notesEl.style.fontFamily = NFONT; mathLayer.appendChild(notesEl);
   // 预计算每一页板书满载时的固定字号：同一页从第 ① 条写到最后一条字号全程恒定，不忽大忽小
   const pageFontCache = new Map();
@@ -223,19 +227,34 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
   }
   function writeNote() {
     const st = cur(); if (!st || st.kind !== 'write') return;
-    // 板书翻页：这一幕属于标着 newNotes 的新一段，而上一条板书还是前一段写的 → 先翻页再写（编号从 ① 重来）
-    let ps = 0; for (let i = 0; i <= a; i++) if (acts[i].newNotes) ps = i;
-    const prev = notes[notes.length - 1];
-    if (ps > 0 && prev && prev.a < ps) notePages.push(T - 1e-6);
-    const p0 = pageStart(T);
-    notes.push({ T, a, text: st.write, n: notes.filter(nt => nt.T > p0).length + 1 });
+    const pg = notePageOfAct(a);
+    notes.push({ T, a, page: pg, text: st.write, n: notes.filter(nt => nt.page === pg).length + 1 });
     lastAction = T; done(st.id);
   }
-  function drawNotes() {
+  function drawNotes(dt = 0.016) {
+    const wantPanel = content.notes !== false && !acts[a]?.hideNotes;
+    const curPage = notePageOfAct(a);
+    if (curPage !== lastNotePage) { lastNotePage = curPage; notesPageAlpha = 0; }
+    const stepK = Math.min(1, dt * 9);
+    notesPanelAlpha += ((wantPanel ? 1 : 0) - notesPanelAlpha) * stepK;
+    if (Math.abs((wantPanel ? 1 : 0) - notesPanelAlpha) < 0.008) notesPanelAlpha = wantPanel ? 1 : 0;
+    notesPageAlpha += (1 - notesPageAlpha) * stepK;
+    if (1 - notesPageAlpha < 0.008) notesPageAlpha = 1;
+
+    if (notesPanelAlpha <= 0.008) {
+      notesEl.style.opacity = '0';
+      notesEl.style.visibility = 'hidden';
+      return;
+    }
+    notesEl.style.visibility = 'visible';
+    const contentAlpha = notesPanelAlpha * notesPageAlpha;
+    notesEl.style.opacity = contentAlpha.toFixed(3);
+
     ctx.save();
+    ctx.globalAlpha *= notesPanelAlpha;
     ctx.strokeStyle = 'rgba(184,29,44,.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(NX - 24, 70); ctx.lineTo(NX - 24, 1030); ctx.stroke();
     ctx.font = `600 22px ${NFONT}`; ctx.fillStyle = 'rgba(151,129,124,.9)'; ctx.fillText('板书', NX, 100);
-    // 板书排在公式层里（汉字楷体，公式 KaTeX）：一个字一个字（一个公式算几个字）地写出来；写满了整体等比缩小
+    // 板书排在公式层里（汉字楷体，公式 KaTeX）：一进新幕立即切换当前板书页，绝不残留上一幕旧板书
     notesEl.style.transform = `translate(${ox + NX * scale}px,${oy + 122 * scale}px) scale(${scale})`;
     for (const nt of notes) {
       if (!nt.el) {
@@ -245,7 +264,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
         nt.el.innerHTML = toks.map(t => `<span>${texHTML(t)}</span>`).join('');
         nt.spans = [...nt.el.children]; nt.cost = toks.map(t => t[0] === '$' ? Math.ceil(t.length / 4) : 1); nt.shown = -1;
       }
-      const vis = nt.T <= T && nt.T > pageStart(T);   // 和翻页同一刻写的那条属于上一页
+      const vis = nt.T <= T && nt.page === curPage;
       if (vis && nt.el.parentNode !== notesEl) notesEl.appendChild(nt.el);
       if (!vis && nt.el.parentNode) { nt.el.remove(); nt.shown = -1; }
       if (!vis) continue;
@@ -254,10 +273,8 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
       if (k !== nt.shown) { nt.spans.forEach((sp, i) => sp.style.visibility = i < k ? 'visible' : 'hidden'); nt.shown = k; }
     }
     for (const el of [...notesEl.children]) if (!notes.some(nt => nt.el === el)) el.remove();
-    // 字号按当前实际显示的板书所属页锁死（刚切到下一幕还没写新板书时，仍保持上一页的字号，避免旧板书突然变大溢出）
-    const visNote = notes.find(nt => nt.T <= T && nt.T > pageStart(T));
-    const activePage = visNote ? notePageOfAct(visNote.a) : notePageOfAct(a);
-    let fz = getPageFontSize(activePage);
+    // 字号按当前板书页满载时的固定字号锁死，整页恒定不跳动
+    let fz = getPageFontSize(curPage);
     notesEl.style.fontSize = fz.toFixed(1) + 'px';
     const availH = 1000 - 150 - 75;
     if (notesEl.offsetHeight > availH) notesEl.style.fontSize = Math.max(15, fz * (availH / notesEl.offsetHeight)).toFixed(1) + 'px';
@@ -341,7 +358,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
         const dx = p.x - p.x0, dy = p.y - p.y0, len = Math.hypot(dx, dy), dur = T - p.t0;
         if (len < 14 && dur < 0.45) {
           if (cornerTap(p.x0, p.y0)) return;
-          if (cur()?.kind === 'write' && p.x0 >= NX - 40) { writeNote(); return; }
+          if (cur()?.kind === 'write' && !acts[a]?.hideNotes && p.x0 >= NX - 40) { writeNote(); return; }
           content.tap?.(p.x0, p.y0, T, a, s);
         } else content.stroke?.(p.path, T, a, s, dur);
       } else if (p.kind === 'multi' && multi && P.size === 0) {
@@ -465,7 +482,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
       ? (hintDelay === 0 ? Math.max(0.35, T - lastAction) : (T - lastAction > hintDelay ? T - lastAction - hintDelay : 0))
       : 0;
     content.render(ctx, T, { hint: hintVal, a, s, rewinding: !!rew });
-    if (content.notes !== false) drawNotes();
+    if (content.notes !== false) drawNotes(dt);
     texSweep(); drawFx(dt);
     inkCtx.setTransform(1, 0, 0, 1, 0, 0); inkCtx.clearRect(0, 0, inkCv.width, inkCv.height);
     inkCtx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);

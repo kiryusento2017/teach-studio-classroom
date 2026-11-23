@@ -358,9 +358,10 @@ export function lec12ProblemsBoard({ groups = null } = {}) {
   }
   function truncate() {}
 
-  // 每幕 3 道题 → 2 个「切到下一题」步骤（到第 3 题本幕结束，红虚线消失，必须按「下一幕」才切到下一题型）
+  // 每幕 3 道题 → 2 个「切到下一题」步骤（全屏题目页不显示右侧板书区）
   const acts = ACTIVE.map(g => ({
     name: g.title,
+    hideNotes: true,
     steps: g.keys.slice(0, -1).map((k, idx) => ({
       id: `${k}_next`,
       hint: `当前：${BY_KEY[k].label}（点红虚线标签「${BY_KEY[g.keys[idx + 1]].label}」切下一题）`,

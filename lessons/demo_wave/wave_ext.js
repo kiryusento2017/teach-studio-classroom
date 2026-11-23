@@ -23,22 +23,31 @@ const D_PILLS = [
   { id: 'same',  label: '② 同侧法',                       x: 740, y: 830, w: 280, h: 64 },
 ];
 
-// 幕 2：多解参数（黄夫人《机械波》P424 两道母题：上半例题 1 双波形图 λ=4m, Δt=0.5s；下半例题 2 双振动图 Δx=10m, T=6s）
-const M_X0 = 140, M_X1 = 1220, M_Y1 = 330, M_A1 = 76, M_LAM1 = 720; // 1.5λ = 6m → 1m = 180px, λ = 4m = 720px
-const M_BTNS = [
-  { id: 'dir_r', label: '(1) 向右 $+\\frac{1}{4}\\lambda$', x: 120, y: 452, w: 225, h: 54 },
-  { id: 'dir_l', label: '(2) 向左 $-\\frac{3}{4}\\lambda$', x: 358, y: 452, w: 225, h: 54 },
-  { id: 'n0',    label: '$n = 0$',                          x: 602, y: 452, w: 108, h: 54 },
-  { id: 'n1',    label: '$n = 1$',                          x: 722, y: 452, w: 108, h: 54 },
-  { id: 'n2',    label: '$n = 2$',                          x: 842, y: 452, w: 108, h: 54 },
-  { id: 'limit', label: '特例：$T > \\Delta t$',            x: 970, y: 452, w: 215, h: 54 },
-];
-const S_X0 = 760, S_X1 = 1310, S_Y = 785, S_A = 64;
-const S_BTNS = [
-  { id: 'sn0', label: '$n = 0\\;(\\Delta t = 4\\,\\mathrm{s})$',  x: 120, y: 906, w: 250, h: 54 },
-  { id: 'sn1', label: '$n = 1\\;(\\Delta t = 10\\,\\mathrm{s})$', x: 390, y: 906, w: 260, h: 54 },
-  { id: 'sn2', label: '$n = 2\\;(\\Delta t = 16\\,\\mathrm{s})$', x: 670, y: 906, w: 260, h: 54 },
-];
+// 幕 2（m5_1 & m5_2）：波的多解全屏两道母题（黄夫人《机械波》P424 例题 1 & 例题 2，隐藏右侧板书，铺满 1920×1080）
+const M_X0 = 200, M_X1 = 1700, M_LAM1 = 1000; // 1.5λ = 6m → 1m = 250px, λ = 4m = 1000px
+const M1_OPEN_BTN = { id: 'm51_open', label: '▶ 打开动态平移图讲解', x: 760, y: 740, w: 390, h: 68 };
+const M2_OPEN_BTN = { id: 'm52_open', label: '▶ 打开动态平移与空间联动图', x: 730, y: 740, w: 450, h: 68 };
+function m1Btns(ansK = 0) {
+  const y = Math.round(692 - 86 * ansK);
+  return [
+    { id: 'dir_r', label: '(1) 向右 $+\\frac{1}{4}\\lambda$', x: 256,  y, w: 228, h: 58 },
+    { id: 'dir_l', label: '(2) 向左 $-\\frac{3}{4}\\lambda$', x: 500,  y, w: 228, h: 58 },
+    { id: 'n0',    label: '$n = 0$',                          x: 746,  y, w: 114, h: 58 },
+    { id: 'n1',    label: '$n = 1$',                          x: 876,  y, w: 114, h: 58 },
+    { id: 'n2',    label: '$n = 2$',                          x: 1006, y, w: 114, h: 58 },
+    { id: 'limit', label: '特例：$T > \\Delta t$',            x: 1138, y, w: 232, h: 58 },
+    { id: 'ans1',  label: ansK > 0.5 ? '隐藏答案' : '显示答案', x: 1468, y, w: 186, h: 58 },
+  ];
+}
+function m2Btns(ansK = 0) {
+  const y = Math.round(692 - 86 * ansK);
+  return [
+    { id: 'sn0',  label: '$n = 0\\;(\\Delta t = 4\\,\\mathrm{s})$',  x: 345,  y, w: 268, h: 58 },
+    { id: 'sn1',  label: '$n = 1\\;(\\Delta t = 10\\,\\mathrm{s})$', x: 633,  y, w: 278, h: 58 },
+    { id: 'sn2',  label: '$n = 2\\;(\\Delta t = 16\\,\\mathrm{s})$', x: 931,  y, w: 278, h: 58 },
+    { id: 'ans2', label: ansK > 0.5 ? '隐藏答案' : '显示答案',        x: 1365, y, w: 196, h: 58 },
+  ];
+}
 
 export function waveExtBoard({ part = 'all' } = {}) {
   let api = null;
@@ -144,7 +153,11 @@ export function waveExtBoard({ part = 'all' } = {}) {
   const biU = k => sampleTau(biSrcS, biTau - Math.abs(k) * BI_DLY);
   const sp = (t, resp = 0.45) => { if (t <= 0) return 0; const w = TWO_PI / resp; return 1 - (1 + w * t) * Math.exp(-w * t); };
   const fade = (T, type, resp = 0.55) => { const e = last(type, T); return e ? sp(T - e.t, resp) : 0; };
-  const stageOf = T => (part === 'm5' ? 2 : has('ext_s2', T) ? 2 : has('ext_s1', T) ? 1 : 0);
+  const stageOf = T => (part === 'm5_1' || part === 'm5' ? 2 : part === 'm5_2' ? 3 : has('ext_s2', T) ? 2 : has('ext_s1', T) ? 1 : 0);
+  const m1AnsK = T => { const e = last('m51_ans', T); return !e ? 0 : e.on ? sp(T - e.t, 0.45) : 1 - sp(T - e.t, 0.45); };
+  const m2AnsK = T => { const e = last('m52_ans', T); return !e ? 0 : e.on ? sp(T - e.t, 0.45) : 1 - sp(T - e.t, 0.45); };
+  const m1SimK = T => fade(T, 'm51_sim', 0.5);
+  const m2SimK = T => fade(T, 'm52_sim', 0.55);
   // 慢动作时间流速：拉起波源后降为 0.35× 慢动作，波传到左右两端（k = ±16）后平滑恢复 1.0×
   function curTimeScale(T) {
     const pullE = last('bi_pull', T);
@@ -263,7 +276,11 @@ export function waveExtBoard({ part = 'all' } = {}) {
       if (Math.hypot(x - BI_OX, y - oy) < 85) return 'bi_src';
     }
     if (stg === 1 && y > D_Y0 - D_AMP - 70 && y < D_Y0 + D_AMP + 70 && x > D_X0 - 20 && x < D_X1 + 20) return 'dir_wave';
-    if (stg === 2 && y > M_Y1 - M_A1 - 55 && y < M_Y1 + M_A1 + 55 && x > M_X0 - 20 && x < M_X1 + 20) return 'mul_wave';
+    if (stg === 2 && has('m51_sim', T)) {
+      const ak = m1AnsK(T);
+      const cy = 486 - 68 * ak, amp = 122 - 28 * ak;
+      if (y > cy - amp - 55 && y < cy + amp + 55 && x > M_X0 - 20 && x < M_X1 + 20) return 'mul_wave';
+    }
     return null;
   }
 
@@ -358,7 +375,15 @@ export function waveExtBoard({ part = 'all' } = {}) {
       return;
     }
     if (stg === 2) {
-      for (const b of M_BTNS) {
+      if (!has('m51_sim', T)) {
+        if (inRect(x, y, M1_OPEN_BTN)) {
+          ev.push({ t: T, type: 'm51_sim' });
+          api.done('m51_open');
+        }
+        return;
+      }
+      const ak = m1AnsK(T);
+      for (const b of m1Btns(ak)) {
         if (inRect(x, y, b)) {
           const from = curMulOff(T);
           const dir = curMulDir(T);
@@ -386,12 +411,33 @@ export function waveExtBoard({ part = 'all' } = {}) {
               ev.push({ t: T, type: 'moff', from, to, dir, n: 0 });
             }
             api.done('period_n');
+          } else if (b.id === 'ans1') {
+            const curOn = last('m51_ans', T)?.on ?? false;
+            ev.push({ t: T, type: 'm51_ans', on: !curOn });
+            if (!curOn) api.done('m51_ans');
           }
           return;
         }
       }
-      for (const b of S_BTNS) {
+      return;
+    }
+    if (stg === 3) {
+      if (!has('m52_sim', T)) {
+        if (inRect(x, y, M2_OPEN_BTN)) {
+          ev.push({ t: T, type: 'm52_sim' });
+          api.done('m52_open');
+        }
+        return;
+      }
+      const ak = m2AnsK(T);
+      for (const b of m2Btns(ak)) {
         if (inRect(x, y, b)) {
+          if (b.id === 'ans2') {
+            const curOn = last('m52_ans', T)?.on ?? false;
+            ev.push({ t: T, type: 'm52_ans', on: !curOn });
+            if (!curOn) api.done('m52_ans');
+            return;
+          }
           const nn = Number(b.id[2]);
           ev.push({ t: T, type: 'spacen', from: curSpaceN(T), to: nn });
           if (nn >= 1) api.done('space_n');
@@ -749,69 +795,95 @@ export function waveExtBoard({ part = 'all' } = {}) {
     for (const r of D_PILLS) drawPill(ctx, r, m === r.id);
   }
 
-  // ── 渲染幕 2：波的多解问题（黄夫人《机械波》P424 两道经典母题实战黑板） ──
-  function renderMultiSol(ctx, T) {
+  // ── 渲染全屏幕 2（例题 1）：先亮题目 → 出动态图交互讲 → 出规范答案（全屏无右侧板书） ──
+  function renderMultiSol1(ctx, T) {
+    const simK = m1SimK(T);
+    const ansK = m1AnsK(T);
+    const simOpen = has('m51_sim', T);
     const off = curMulOff(T);
     const dir = curMulDir(T);
     const nVal = curMulN(T);
     const lim = curLimit(T);
-    const sn = curSpaceN(T);
-    const snInt = curSpaceTarget(T);
 
-    // ════════════════════════════════════════════════════════════════════
-    // 上半区：例题 1（给双波形图 y-x → 平移图像找 Δx₀ + nλ）
-    // ════════════════════════════════════════════════════════════════════
+    // 1. 顶部全宽题干卡（x: 110 ~ 1800, w = 1690）
     ctx.save();
-    ctx.fillStyle = 'rgba(245,220,196,.48)';
+    ctx.fillStyle = 'rgba(255,255,255,.78)';
     ctx.strokeStyle = C.line; ctx.lineWidth = 2;
-    roundRect(ctx, 108, 72, 1280, 122, 16);
+    roundRect(ctx, 110, 76, 1690, 166, 18);
     ctx.fill(); ctx.stroke();
+    // 左侧深红强调条
+    ctx.fillStyle = C.accent;
+    roundRect(ctx, 110, 76, 10, 166, 5);
+    ctx.fill();
     ctx.restore();
 
-    api.tex(ctx, '例题 1（双波形图 $\\to$ 平移找 $\\Delta x$）：实线为 $t=0$ 波形，虚线为 $t=0.5\\,\\mathrm{s}$ 波形（固定值：$\\lambda=4\\,\\mathrm{m},\\ \\Delta t=0.5\\,\\mathrm{s}$）', 128, 108, { size: 22, weight: 700, color: C.ink });
-    api.tex(ctx, '(1) 沿 $+x$ 向右传求波速 $v$？   (2) 沿 $-x$ 向左传求波速 $v$？   (3) 若方向未知、已知 $v=14\\,\\mathrm{m/s}$，求传播方向？', 128, 144, { size: 20, weight: 600, color: C.ink2 });
+    // 徽章 + 题干
+    ctx.save();
+    ctx.fillStyle = C.accent;
+    roundRect(ctx, 138, 94, 240, 38, 19);
+    ctx.fill();
+    ctx.restore();
+    api.tex(ctx, '例题 1 · 双波形图多解', 258, 121, { size: 20, weight: 700, color: '#fff', align: 'center' });
+    api.tex(ctx, '如图，一列简谐横波，实线为 $t=0$ 时的波形图，虚线为 $t=0.5\\,\\mathrm{s}$ 时的波形图。', 396, 123, { size: 26, weight: 700, color: C.ink });
+    api.tex(ctx, '(1) 若沿 $x$ 轴正方向传播，求波速 $v$？　　(2) 若沿 $x$ 轴负方向传播，求波速 $v$？　　(3) 若传播方向未知，已知波速 $v=14\\,\\mathrm{m/s}$，求传播方向？', 138, 174, { size: 22, weight: 600, color: C.ink2 });
 
     // 判断是否精准重合（off ≡ 0.25 mod 1）
     const mod1 = ((off % 1) + 1) % 1;
     const matched = Math.min(Math.abs(mod1 - 0.25), Math.abs(mod1 - 1.25)) < 0.03;
-
-    // 实时解题演算（λ = 4m, Δt = 0.5s）
     const sol1 = multiSolTime(nVal, { lambda: 4, dt: 0.5, fracRight: 0.25, dir });
-    const isHit14 = matched && dir < 0 && nVal === 1; // 向左传 n=1 时 v = 8×1+6 = 14 m/s！
-    let statusStr;
-    if (matched) {
-      if (dir > 0) {
-        statusStr = `解 (1) 向右传：$\\Delta x=4n+1=${sol1.dx.toFixed(0)}\\,\\mathrm{m}\\Rightarrow v_{\\text{右}}=\\frac{4n+1}{0.5}=(8n+2)\\,\\mathrm{m/s}$；$n=${nVal}\\Rightarrow v=${sol1.v.toFixed(0)}\\,\\mathrm{m/s}$`;
-      } else {
-        const hit3 = isHit14 ? ' $\\longrightarrow$ 命中 (3) 沿 $-x$ 负方向！' : '';
-        statusStr = `解 (2) 向左传：$\\Delta x=4n+3=${sol1.dx.toFixed(0)}\\,\\mathrm{m}\\Rightarrow v_{\\text{左}}=\\frac{4n+3}{0.5}=(8n+6)\\,\\mathrm{m/s}$；$n=${nVal}\\Rightarrow v=${sol1.v.toFixed(0)}\\,\\mathrm{m/s}$${hit3}`;
-      }
-    } else {
-      statusStr = `动手平移：当前${off >= 0 ? '向右' : '向左'}拖了 $${(Math.abs(off) * 4).toFixed(1)}\\,\\mathrm{m}\\;(${Math.abs(off).toFixed(2)}\\lambda)$ —— 拖到与蓝虚线重合或点下方按钮求解`;
-    }
-    api.tex(ctx, statusStr, 128, 180, { size: 20, weight: 700, color: isHit14 ? C.accent : matched ? C.green : C.gold });
+    const isHit14 = matched && dir < 0 && nVal === 1;
 
-    // 坐标轴与 0 ~ 6 m 刻度（1m = 180px，λ = 4m = 720px）
-    drawArrow(ctx, M_X0 - 16, M_Y1, M_X1 + 36, M_Y1, C.ink3, 2);
-    drawArrow(ctx, M_X0, M_Y1 + M_A1 + 26, M_X0, M_Y1 - M_A1 - 28, C.ink3, 2);
-    api.tex(ctx, '$y/\\mathrm{cm}$', M_X0 + 12, M_Y1 - M_A1 - 14, { size: 18, weight: 600, color: C.ink3 });
-    api.tex(ctx, '$x/\\mathrm{m}$', M_X1 + 42, M_Y1 + 6, { size: 18, weight: 600, color: C.ink3 });
+    if (!simOpen) {
+      api.tex(ctx, '先读题思考：由波形图直接读出固定值 $\\lambda = ?$、$\\Delta t = ?$；实线到虚线可以怎么平移？', 138, 222, { size: 21, weight: 700, color: C.gold });
+    } else {
+      let statusStr;
+      if (matched) {
+        if (dir > 0) {
+          statusStr = `动态演算 · (1) 向右传：$\\Delta x=(4n+1)\\,\\mathrm{m}=${sol1.dx.toFixed(0)}\\,\\mathrm{m}\\Rightarrow v_{\\text{右}}=\\frac{4n+1}{0.5}=(8n+2)\\,\\mathrm{m/s}$；当前 $n=${nVal}\\Rightarrow v=${sol1.v.toFixed(0)}\\,\\mathrm{m/s}$`;
+        } else {
+          const hit3 = isHit14 ? ' $\\longrightarrow$ 命中第 (3) 问！沿 $x$ 轴负方向传播！' : '';
+          statusStr = `动态演算 · (2) 向左传：$\\Delta x=(4n+3)\\,\\mathrm{m}=${sol1.dx.toFixed(0)}\\,\\mathrm{m}\\Rightarrow v_{\\text{左}}=\\frac{4n+3}{0.5}=(8n+6)\\,\\mathrm{m/s}$；当前 $n=${nVal}\\Rightarrow v=${sol1.v.toFixed(0)}\\,\\mathrm{m/s}$${hit3}`;
+        }
+      } else {
+        statusStr = `动手平移波形：当前${off >= 0 ? '向右' : '向左'}拖了 $${(Math.abs(off) * 4).toFixed(1)}\\,\\mathrm{m}\\;(${Math.abs(off).toFixed(2)}\\lambda)$ —— 拖到与蓝虚线重合或点下方按钮求解`;
+      }
+      api.tex(ctx, statusStr, 138, 222, { size: 21, weight: 700, color: isHit14 ? C.accent : matched ? C.green : C.gold });
+    }
+
+    // 2. 全宽波形图区（未出答案时居大居中，出答案后平滑上移腾空间）
+    const cy = 486 - 68 * ansK;
+    const amp = 122 - 28 * ansK;
+    const yM1 = (x, o) => cy - amp * Math.sin(TWO_PI * ((x - M_X0) / M_LAM1 - o));
+
+    // 图例（右上）
+    ctx.save();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(1430, cy - amp - 42); ctx.lineTo(1478, cy - amp - 42); ctx.stroke();
+    ctx.strokeStyle = C.blue; ctx.lineWidth = 4; ctx.setLineDash([10, 6]);
+    ctx.beginPath(); ctx.moveTo(1590, cy - amp - 42); ctx.lineTo(1638, cy - amp - 42); ctx.stroke();
+    ctx.restore();
+    api.tex(ctx, '$t=0$', 1488, cy - amp - 34, { size: 20, weight: 600, color: C.ink });
+    api.tex(ctx, '$t=0.5\\,\\mathrm{s}$', 1648, cy - amp - 34, { size: 20, weight: 600, color: C.blue });
+
+    // 坐标轴与 0 ~ 6 m 刻度（1m = 250px，λ = 4m = 1000px）
+    drawArrow(ctx, M_X0 - 20, cy, M_X1 + 48, cy, C.ink3, 2.4);
+    drawArrow(ctx, M_X0, cy + amp + 34, M_X0, cy - amp - 40, C.ink3, 2.4);
+    api.tex(ctx, '$y/\\mathrm{cm}$', M_X0 + 16, cy - amp - 22, { size: 21, weight: 600, color: C.ink3 });
+    api.tex(ctx, '$x/\\mathrm{m}$', M_X1 + 56, cy + 8, { size: 21, weight: 600, color: C.ink3 });
     for (let xm = 0; xm <= 6; xm++) {
       const px = M_X0 + xm * (M_LAM1 / 4);
       ctx.save();
-      ctx.strokeStyle = C.ink3; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(px, M_Y1 - 6); ctx.lineTo(px, M_Y1 + 6); ctx.stroke();
+      ctx.strokeStyle = C.ink3; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(px, cy - 8); ctx.lineTo(px, cy + 8); ctx.stroke();
       ctx.restore();
-      api.tex(ctx, `$${xm}$`, px, M_Y1 + 26, { size: 18, weight: 600, color: C.ink2, align: 'center' });
+      api.tex(ctx, `$${xm}$`, px, cy + 32, { size: 21, weight: 600, color: C.ink2, align: 'center' });
     }
 
-    const yM1 = (x, o) => M_Y1 - M_A1 * Math.sin(TWO_PI * ((x - M_X0) / M_LAM1 - o));
-
-    // 蓝虚线（t = 0.5 s 目标波形，右偏 1m = 1/4λ）
+    // 蓝虚线（t = 0.5 s 目标波形）
     ctx.save();
-    ctx.strokeStyle = matched ? C.green : C.blue;
-    ctx.lineWidth = matched ? 5.5 : 3.8;
-    ctx.setLineDash([12, 8]);
+    ctx.strokeStyle = (simOpen && matched) ? C.green : C.blue;
+    ctx.lineWidth = (simOpen && matched) ? 6.5 : 4.5;
+    ctx.setLineDash([14, 9]);
     ctx.beginPath();
     for (let x = M_X0; x <= M_X1; x += 4) {
       const y = yM1(x, 0.25);
@@ -820,10 +892,10 @@ export function waveExtBoard({ part = 'all' } = {}) {
     ctx.stroke();
     ctx.restore();
 
-    // 原始 t = 0 淡影
-    if (Math.abs(off) > 0.03) {
+    // 原始 t = 0 淡影（拖动后出现）
+    if (simOpen && Math.abs(off) > 0.03) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(46,21,25,.18)'; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(46,21,25,.20)'; ctx.lineWidth = 3;
       ctx.beginPath();
       for (let x = M_X0; x <= M_X1; x += 4) {
         const y = yM1(x, 0);
@@ -833,138 +905,236 @@ export function waveExtBoard({ part = 'all' } = {}) {
       ctx.restore();
     }
 
-    // 实线（可拖）
+    // 实线波形（第 1 拍静止，第 2 拍起可拖）
+    const activeOff = simOpen ? off : 0;
     ctx.save();
-    ctx.strokeStyle = matched ? C.green : C.ink;
-    ctx.lineWidth = 4.2;
+    ctx.strokeStyle = (simOpen && matched) ? C.green : C.ink;
+    ctx.lineWidth = 5;
     ctx.beginPath();
     for (let x = M_X0; x <= M_X1; x += 4) {
-      const y = yM1(x, off);
+      const y = yM1(x, activeOff);
       if (x === M_X0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
     ctx.restore();
 
-    // 追踪波峰位移箭头（向右传看 x=1m 波峰右移 1m→2m；向左传看 x=5m 波峰左移 3m→2m，完全落在轴中央且不压 y/cm）
-    const useLeftPeak = off < -0.03;
-    const pk0 = M_X0 + (useLeftPeak ? 1.25 : 0.25) * M_LAM1;
-    const visOff = useLeftPeak ? Math.max(-0.75, ((off % 1) - 1) % 1) : Math.min(1.0, off);
-    const pkNow = Math.max(M_X0 + 36, Math.min(M_X1 - 16, pk0 + visOff * M_LAM1));
-    drawSphere(ctx, pkNow, M_Y1 - M_A1, 11, '#E0485A', '#7A0E1A');
-    if (Math.abs(pkNow - pk0) > 16) {
-      drawSphere(ctx, pk0, M_Y1 - M_A1, 7, 'rgba(184,29,44,.45)', 'rgba(122,14,26,.45)');
-      drawArrow(ctx, pk0, M_Y1 - M_A1 - 20, pkNow, M_Y1 - M_A1 - 20, C.accent, 3.2);
-      const lbl = nVal > 0
-        ? `$\\Delta x=${nVal}\\lambda+${useLeftPeak ? 3 : 1}=${sol1.dx.toFixed(0)}\\,\\mathrm{m}$`
-        : `$\\Delta x_0=${useLeftPeak ? 3 : 1}\\,\\mathrm{m}\\;(\\frac{${useLeftPeak ? 3 : 1}}{4}\\lambda)$`;
-      api.tex(ctx, lbl, (pk0 + pkNow) / 2, M_Y1 - M_A1 - 28, { size: 19, weight: 700, color: C.accent, align: 'center' });
+    // 3. 第 1 拍：亮「打开动态平移图讲解」大按钮；第 2 拍：动态波峰红球 + 交互控制栏
+    if (!simOpen) {
+      drawPill(ctx, M1_OPEN_BTN, true);
+    } else {
+      ctx.save();
+      ctx.globalAlpha *= simK;
+      const useLeftPeak = off < -0.03;
+      const pk0 = M_X0 + (useLeftPeak ? 1.25 : 0.25) * M_LAM1;
+      const visOff = useLeftPeak ? Math.max(-0.75, ((off % 1) - 1) % 1) : Math.min(1.0, off);
+      const pkNow = Math.max(M_X0 + 36, Math.min(M_X1 - 16, pk0 + visOff * M_LAM1));
+      drawSphere(ctx, pkNow, cy - amp, 14, '#E0485A', '#7A0E1A');
+      if (Math.abs(pkNow - pk0) > 18) {
+        drawSphere(ctx, pk0, cy - amp, 8, 'rgba(184,29,44,.45)', 'rgba(122,14,26,.45)');
+        drawArrow(ctx, pk0, cy - amp - 24, pkNow, cy - amp - 24, C.accent, 3.8);
+        const lbl = nVal > 0
+          ? `$\\Delta x=${nVal}\\lambda+${useLeftPeak ? 3 : 1}=${sol1.dx.toFixed(0)}\\,\\mathrm{m}$`
+          : `$\\Delta x_0=${useLeftPeak ? 3 : 1}\\,\\mathrm{m}\\;(\\frac{${useLeftPeak ? 3 : 1}}{4}\\lambda)$`;
+        api.tex(ctx, lbl, (pk0 + pkNow) / 2, cy - amp - 34, { size: 22, weight: 700, color: C.accent, align: 'center' });
+      }
+      const btns = m1Btns(ansK);
+      for (const b of btns) {
+        const active = (b.id === 'dir_r' && dir > 0 && matched)
+          || (b.id === 'dir_l' && dir < 0 && matched)
+          || (b.id === `n${nVal}` && matched)
+          || (b.id === 'limit' && lim)
+          || (b.id === 'ans1' && ansK > 0.5);
+        const disabled = lim && (b.id === 'n1' || b.id === 'n2');
+        drawPill(ctx, b, active, disabled);
+      }
+      ctx.restore();
     }
 
-    for (const b of M_BTNS) {
-      const active = (b.id === 'dir_r' && dir > 0 && matched)
-        || (b.id === 'dir_l' && dir < 0 && matched)
-        || (b.id === `n${nVal}` && matched)
-        || (b.id === 'limit' && lim);
-      const disabled = lim && (b.id === 'n1' || b.id === 'n2');
-      drawPill(ctx, b, active, disabled);
+    // 4. 第 3 拍：底部平滑展开全宽规范解答卡
+    if (ansK > 0.01) {
+      const ay = 686 + (1 - ansK) * 32;
+      ctx.save();
+      ctx.globalAlpha *= ansK;
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.strokeStyle = 'rgba(21,128,61,.38)'; ctx.lineWidth = 2.4;
+      roundRect(ctx, 110, ay, 1690, 296, 18);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = C.green;
+      roundRect(ctx, 110, ay, 10, 296, 5);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha *= ansK;
+      api.tex(ctx, '【规范解答】① 写公式代固定值：由图知 $\\lambda = 4\\,\\mathrm{m}$，$\\Delta t = 0.5\\,\\mathrm{s}$，核心关系 $v = \\frac{\\Delta x}{\\Delta t}$。', 142, ay + 48, { size: 24, weight: 700, color: C.green });
+      api.tex(ctx, '(1) 沿 $+x$ 轴向右传播：最小平移 $\\Delta x_0 = 1\\,\\mathrm{m} = \\frac{1}{4}\\lambda \\Rightarrow \\Delta x = (4n+1)\\,\\mathrm{m} \\Rightarrow v_{\\text{右}} = \\frac{4n+1}{0.5} = (8n+2)\\,\\mathrm{m/s}\\;(n=0,1,2\\dots)$', 142, ay + 106, { size: 23, weight: 600, color: C.ink });
+      api.tex(ctx, '(2) 沿 $-x$ 轴向左传播：最小平移 $\\Delta x_0 = 3\\,\\mathrm{m} = \\frac{3}{4}\\lambda \\Rightarrow \\Delta x = (4n+3)\\,\\mathrm{m} \\Rightarrow v_{\\text{左}} = \\frac{4n+3}{0.5} = (8n+6)\\,\\mathrm{m/s}\\;(n=0,1,2\\dots)$', 142, ay + 166, { size: 23, weight: 600, color: C.ink });
+      api.tex(ctx, '(3) 已知 $v = 14\\,\\mathrm{m/s}$：代入检验，$8n+2=14$ 无整数解；$8n+6=14 \\Rightarrow n=1$（合法），故此列波沿 $x$ 轴负方向（向左）传播！', 142, ay + 226, { size: 23, weight: 700, color: C.accent });
+      api.tex(ctx, '方法小结：给双波形图（$y\\text{-}x$）$\\longrightarrow$ 平移图像找最小距离 $\\Delta x_0$，加上周期性 $+n\\lambda$ 再代入 $v=\\frac{\\Delta x}{\\Delta t}$。', 142, ay + 274, { size: 21, weight: 700, color: C.gold });
+      ctx.restore();
     }
+  }
 
-    // 分隔线
-    ctx.save();
-    ctx.strokeStyle = C.line; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(108, 526); ctx.lineTo(1388, 526); ctx.stroke();
-    ctx.restore();
-
-    // ════════════════════════════════════════════════════════════════════
-    // 下半区：例题 2（给双振动图 y-t → 平移图像找 Δt₀ + nT ↔ 空间塞 n 个波长）
-    // ════════════════════════════════════════════════════════════════════
-    ctx.save();
-    ctx.fillStyle = 'rgba(245,220,196,.48)';
-    ctx.strokeStyle = C.line; ctx.lineWidth = 2;
-    roundRect(ctx, 108, 540, 1280, 114, 16);
-    ctx.fill(); ctx.stroke();
-    ctx.restore();
-
-    api.tex(ctx, '例题 2（双振动图 $\\to$ 平移找 $\\Delta t$）：$P、Q$ 相距 $\\Delta x=10\\,\\mathrm{m}$，波先传到 $P$，传到 $Q$ 时开始计时，振动图如下（固定值：$T=6\\,\\mathrm{s}$）', 128, 576, { size: 21, weight: 700, color: C.ink });
+  // ── 渲染全屏幕 3（例题 2）：全新全屏版面，先亮题目 → 出双振动图平移 + 空间波形联动 → 出答案与三步通法 ──
+  function renderMultiSol2(ctx, T) {
+    const simK = m2SimK(T);
+    const ansK = m2AnsK(T);
+    const simOpen = has('m52_sim', T);
+    const sn = curSpaceN(T);
+    const snInt = curSpaceTarget(T);
     const spSol = multiSolSpace(snInt, { dx: 10, T: 6, frac: 2 / 3 });
-    api.tex(ctx, `解：$\\Delta t_0=4\\,\\mathrm{s}\\;(\\frac{2}{3}T)\\Rightarrow \\Delta t=(6n+4)\\,\\mathrm{s}\\Rightarrow v=\\frac{\\Delta x}{\\Delta t}=\\frac{10}{6n+4}=\\frac{5}{3n+2}\\,\\mathrm{m/s}$；当前 $n=${snInt}\\Rightarrow \\Delta t=${spSol.dt.toFixed(0)}\\,\\mathrm{s},\\ v=${spSol.v.toFixed(2)}\\,\\mathrm{m/s},\\ \\lambda=${spSol.lambda.toFixed(2)}\\,\\mathrm{m}$`, 128, 616, { size: 20, weight: 700, color: C.accent });
 
-    // ── 左图：黄夫人原题 P（实线）、Q（虚线）双振动图像 y-t（0 ~ 9s，T = 6s） ──
-    const VX0 = 140, VX1 = 620, VY = 788, VA = 62;
-    const tToX = t => VX0 + (t / 9) * (VX1 - VX0);
-    drawArrow(ctx, VX0 - 12, VY, VX1 + 26, VY, C.ink3, 2);
-    drawArrow(ctx, VX0, VY + VA + 22, VX0, VY - VA - 32, C.ink3, 2);
-    api.tex(ctx, '① 振动图平移找 $\\Delta t_0=4\\,\\mathrm{s}$', VX0 + 14, VY - VA - 40, { size: 20, weight: 700, color: C.ink });
-    api.tex(ctx, '$t/\\mathrm{s}$', VX1 + 32, VY + 6, { size: 18, weight: 600, color: C.ink3 });
+    // 1. 顶部全宽题干卡
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,.78)';
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+    roundRect(ctx, 110, 76, 1690, 166, 18);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.accent;
+    roundRect(ctx, 110, 76, 10, 166, 5);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = C.accent;
+    roundRect(ctx, 138, 94, 240, 38, 19);
+    ctx.fill();
+    ctx.restore();
+    api.tex(ctx, '例题 2 · 双振动图多解', 258, 121, { size: 20, weight: 700, color: '#fff', align: 'center' });
+    api.tex(ctx, '简谐横波在均匀介质中沿直线传播，$P、Q$ 是传播方向上相距 $10\\,\\mathrm{m}$ 的两质点，', 396, 123, { size: 26, weight: 700, color: C.ink });
+    api.tex(ctx, '波先传到 $P$，当波传到 $Q$ 时开始计时，$P、Q$ 两质点的振动图像如图所示，求此列波的波速 $v$（及波长 $\\lambda$）？', 138, 174, { size: 24, weight: 700, color: C.ink });
+
+    if (!simOpen) {
+      api.tex(ctx, '先读题思考：横轴是时间 $t$（振动图）！固定值 $\\Delta x = ?$、$T = ?$；波先到 $P$ 再到 $Q$，哪条线往右移能重合另一条？', 138, 222, { size: 21, weight: 700, color: C.gold });
+    } else {
+      api.tex(ctx, `动态演算：把 $P$（虚线）向右平移 $\\Delta t_0=4\\,\\mathrm{s}\\;(\\frac{2}{3}T)$ 与 $Q$（实线）重合 $\\Rightarrow \\Delta t=(6n+4)\\,\\mathrm{s}$；当前 $n=${snInt}\\Rightarrow \\Delta t=${spSol.dt.toFixed(0)}\\,\\mathrm{s},\\ v=${spSol.v.toFixed(2)}\\,\\mathrm{m/s},\\ \\lambda=${spSol.lambda.toFixed(2)}\\,\\mathrm{m}$`, 138, 222, { size: 21, weight: 700, color: C.accent });
+    }
+
+    // 2. 双振动图像（第 1 拍居中大图呈现原题；第 2 拍平滑滑到左半屏，右半屏展开空间等价波形图）
+    const cy = 486 - 68 * ansK;
+    const amp = 114 - 24 * ansK;
+    const vx0 = 510 + (155 - 510) * simK;
+    const vx1 = 1390 + (855 - 1390) * simK;
+    const tToX = t => vx0 + (t / 9) * (vx1 - vx0);
+
+    drawArrow(ctx, vx0 - 18, cy, vx1 + 42, cy, C.ink3, 2.2);
+    drawArrow(ctx, vx0, cy + amp + 32, vx0, cy - amp - 38, C.ink3, 2.2);
+    api.tex(ctx, '$y/\\mathrm{m}$', vx0 + 14, cy - amp - 22, { size: 20, weight: 600, color: C.ink3 });
+    api.tex(ctx, '$t/\\mathrm{s}$', vx1 + 48, cy + 7, { size: 20, weight: 600, color: C.ink3 });
+    if (simOpen) {
+      api.tex(ctx, '① 振动图平移找 $\\Delta t_0=4\\,\\mathrm{s}$', vx0 + 78, cy - amp - 42, { size: 22, weight: 700, color: C.ink, alpha: simK });
+    }
     for (let ts = 0; ts <= 9; ts++) {
       const tx = tToX(ts);
       ctx.save();
-      ctx.strokeStyle = C.ink3; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(tx, VY - 5); ctx.lineTo(tx, VY + 5); ctx.stroke();
+      ctx.strokeStyle = C.ink3; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(tx, cy - 7); ctx.lineTo(tx, cy + 7); ctx.stroke();
       ctx.restore();
-      if (ts > 0) api.tex(ctx, `$${ts}$`, tx, VY + 24, { size: 16, weight: 600, color: C.ink2, align: 'center' });
+      if (ts > 0) api.tex(ctx, `$${ts}$`, tx, cy + 30, { size: 19, weight: 600, color: C.ink2, align: 'center' });
     }
-    // P 实线：y_P(t) = A sin(2π(t - 4)/6)（t=4s 时向上过平衡位置，与 Q 在 t=0 状态相同）
-    ctx.save();
-    ctx.strokeStyle = C.accent; ctx.lineWidth = 3.8;
-    ctx.beginPath();
-    for (let px = VX0; px <= VX1; px += 3) {
-      const t = ((px - VX0) / (VX1 - VX0)) * 9;
-      const y = VY - VA * Math.sin(TWO_PI * (t - 4) / 6);
-      if (px === VX0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
-    }
-    ctx.stroke();
-    ctx.restore();
-    // Q 虚线：y_Q(t) = A sin(2π t / 6)（t=0 刚向上起振）
-    ctx.save();
-    ctx.strokeStyle = C.blue; ctx.lineWidth = 3.5; ctx.setLineDash([9, 6]);
-    ctx.beginPath();
-    for (let px = VX0; px <= VX1; px += 3) {
-      const t = ((px - VX0) / (VX1 - VX0)) * 9;
-      const y = VY - VA * Math.sin(TWO_PI * t / 6);
-      if (px === VX0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
-    }
-    ctx.stroke();
-    ctx.restore();
-    // 标注 Q(t=0) 向右平移 Δt0 = 4s 到 P(t=4s)
-    const xQ0 = tToX(0), xP4 = tToX(4);
-    drawSphere(ctx, xQ0, VY, 8, '#60A5FA', '#1D4ED8');
-    drawSphere(ctx, xP4, VY, 8, '#E0485A', '#7A0E1A');
-    drawArrow(ctx, xQ0 + 6, VY - 22, xP4 - 6, VY - 22, C.gold, 3);
-    api.tex(ctx, '$\\Delta t_0=4\\,\\mathrm{s}=\\frac{2}{3}T$', (xQ0 + xP4) / 2 + 12, VY - 30, { size: 17, weight: 700, color: C.gold, align: 'center' });
-    api.tex(ctx, '$P$ (实线)', tToX(5.5), VY - VA - 8, { size: 17, weight: 700, color: C.accent, align: 'center' });
-    api.tex(ctx, '$Q$ (虚线)', tToX(1.5), VY - VA - 8, { size: 17, weight: 700, color: C.blue, align: 'center' });
 
-    // ── 右图：对应空间波形（锁死 PQ = 10 m，中间塞入 n + 2/3 个波长） ──
-    drawArrow(ctx, S_X0 - 35, S_Y, S_X1 + 45, S_Y, C.ink3, 2);
-    api.tex(ctx, `② 空间等价：$PQ=10\\,\\mathrm{m}=(${snInt}+\\frac{2}{3})\\lambda$`, S_X0 + 10, S_Y - S_A - 32, { size: 20, weight: 700, color: C.ink });
+    // 严格对齐原题（l6_1_1.png）：
+    // Q（实线）：y_Q(t) = A sin(2πt/6) → t=0 向上起振，t=1.5 波峰，t=6 向上过零点，t=7.5 波峰
+    ctx.save();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    for (let px = vx0; px <= vx1; px += 3) {
+      const t = ((px - vx0) / (vx1 - vx0)) * 9;
+      const y = cy - amp * Math.sin(TWO_PI * t / 6);
+      if (px === vx0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // P（虚线）：y_P(t) = A sin(2π(t - 2)/6) → t=2 向上过零点，t=3.5 波峰，向右平移 4s 与 Q（实线）完全重合！
+    ctx.save();
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 4.2; ctx.setLineDash([12, 8]);
+    ctx.beginPath();
+    for (let px = vx0; px <= vx1; px += 3) {
+      const t = ((px - vx0) / (vx1 - vx0)) * 9;
+      const y = cy - amp * Math.sin(TWO_PI * (t - 2) / 6);
+      if (px === vx0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    api.tex(ctx, '$P$ (虚线)', tToX(3.5), cy - amp - 12, { size: 20, weight: 700, color: C.accent, align: 'center' });
+    api.tex(ctx, '$Q$ (实线)', tToX(7.5), cy - amp - 12, { size: 20, weight: 700, color: C.ink, align: 'center' });
+
+    // 第 1 拍：亮「打开动态平移与空间联动图」大按钮
+    if (!simOpen) {
+      drawPill(ctx, M2_OPEN_BTN, true);
+      return;
+    }
+
+    // 第 2 拍：左侧标出 P(t=2s) → Q(t=6s) 平移 Δt₀ = 4s，右侧展开空间等价波形图 PQ = 10m
+    ctx.save();
+    ctx.globalAlpha *= simK;
+    const xP2 = tToX(2), xQ6 = tToX(6);
+    drawSphere(ctx, xP2, cy, 10, '#E0485A', '#7A0E1A');
+    drawSphere(ctx, xQ6, cy, 10, '#60A5FA', '#1D4ED8');
+    drawArrow(ctx, xP2 + 8, cy - 26, xQ6 - 8, cy - 26, C.gold, 3.6);
+    api.tex(ctx, '$P\\to Q$ 右移 $\\Delta t_0=4\\,\\mathrm{s}=\\frac{2}{3}T$', (xP2 + xQ6) / 2, cy - 38, { size: 19, weight: 700, color: C.gold, align: 'center' });
+
+    // 右半屏：空间等价波形图（锁死 PQ = 10 m，中间塞入 n + 2/3 个完整波长）
+    const sx0 = 1015, sx1 = 1715;
+    drawArrow(ctx, sx0 - 36, cy, sx1 + 48, cy, C.ink3, 2.2);
+    api.tex(ctx, `② 空间等价：$PQ=10\\,\\mathrm{m}=(${snInt}+\\frac{2}{3})\\lambda$`, sx0 + 14, cy - amp - 34, { size: 22, weight: 700, color: C.ink });
     const periods = sn + 2 / 3;
-    const lamPx = (S_X1 - S_X0) / periods;
-    // t=0 时 Q(x=S_X1) 刚向上起振（下坡），故 y(x) = -S_A * sin(2π(x - S_X1)/lamPx)
+    const lamPx = (sx1 - sx0) / periods;
     ctx.save();
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.beginPath();
-    for (let x = S_X0 - 20; x <= S_X1 + 20; x += 3) {
-      const y = S_Y - (-S_A * Math.sin(TWO_PI * (x - S_X1) / lamPx));
-      if (x === S_X0 - 20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    for (let x = sx0 - 24; x <= sx1 + 24; x += 3) {
+      const y = cy - (-amp * Math.sin(TWO_PI * (x - sx1) / lamPx));
+      if (x === sx0 - 24) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
     ctx.restore();
 
-    const pY = S_Y - (-S_A * Math.sin(TWO_PI * (S_X0 - S_X1) / lamPx)), qY = S_Y;
+    const pY = cy - (-amp * Math.sin(TWO_PI * (sx0 - sx1) / lamPx)), qY = cy;
     for (const [px, py, lbl, col, c0, c1] of [
-      [S_X0, pY, '$P\\;(x=0)$', C.accent, '#E0485A', '#7A0E1A'],
-      [S_X1, qY, '$Q\\;(10\\,\\mathrm{m},\\text{起振}\\uparrow)$', C.blue, '#60A5FA', '#1D4ED8'],
+      [sx0, pY, '$P\\;(x=0)$', C.accent, '#E0485A', '#7A0E1A'],
+      [sx1, qY, '$Q\\;(10\\,\\mathrm{m},\\text{起振}\\uparrow)$', C.blue, '#60A5FA', '#1D4ED8'],
     ]) {
       ctx.save();
-      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-      ctx.beginPath(); ctx.moveTo(px, S_Y - S_A - 14); ctx.lineTo(px, S_Y + S_A + 14); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(px, cy - amp - 14); ctx.lineTo(px, cy + amp + 18); ctx.stroke();
       ctx.restore();
-      drawSphere(ctx, px, py, 12, c0, c1);
-      api.tex(ctx, lbl, px, S_Y + S_A + 34, { size: 18, weight: 700, color: col, align: 'center' });
+      drawSphere(ctx, px, py, 13, c0, c1);
+      api.tex(ctx, lbl, px, cy + amp + 44, { size: 20, weight: 700, color: col, align: 'center' });
     }
-    drawArrow(ctx, S_X1, qY, S_X1, qY - 52, C.blue, 4);
+    drawArrow(ctx, sx1, qY, sx1, qY - 64, C.blue, 4.5);
 
-    for (const b of S_BTNS) drawPill(ctx, b, Number(b.id[2]) === snInt);
+    // 下方交互按钮栏
+    for (const b of m2Btns(ansK)) {
+      const active = (b.id === 'ans2' && ansK > 0.5) || (b.id.startsWith('sn') && Number(b.id[2]) === snInt);
+      drawPill(ctx, b, active);
+    }
+    ctx.restore();
+
+    // 4. 第 3 拍：底部平滑展开规范解答 + 波的多解统一三步法
+    if (ansK > 0.01) {
+      const ay = 686 + (1 - ansK) * 32;
+      ctx.save();
+      ctx.globalAlpha *= ansK;
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.strokeStyle = 'rgba(21,128,61,.38)'; ctx.lineWidth = 2.4;
+      roundRect(ctx, 110, ay, 1690, 296, 18);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = C.green;
+      roundRect(ctx, 110, ay, 10, 296, 5);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha *= ansK;
+      api.tex(ctx, '【规范解答】① 写公式代固定值：由题得 $\\Delta x = 10\\,\\mathrm{m}$，由振动图读出 $T = 6\\,\\mathrm{s}$，核心关系 $v = \\frac{\\Delta x}{\\Delta t}$。', 142, ay + 48, { size: 24, weight: 700, color: C.green });
+      api.tex(ctx, '② 平移找 $\\Delta t_0$：波先到 $P$ 后到 $Q$，将 $P$（虚线）向右平移 $\\Delta t_0 = 4\\,\\mathrm{s}\\;(\\frac{2}{3}T)$ 与 $Q$（实线）重合 $\\Rightarrow \\Delta t = (6n+4)\\,\\mathrm{s}\\;(n=0,1,2\\dots)$。', 142, ay + 108, { size: 23, weight: 600, color: C.ink });
+      api.tex(ctx, '③ 代入公式得答案：波速 $v = \\frac{\\Delta x}{\\Delta t} = \\frac{10}{6n+4} = \\frac{5}{3n+2}\\,\\mathrm{m/s}$，波长 $\\lambda = vT = \\frac{30}{3n+2}\\,\\mathrm{m}\\;(n=0,1,2\\dots)$。', 142, ay + 168, { size: 24, weight: 700, color: C.accent });
+      api.tex(ctx, '【波的多解统一三步法】① 不管问什么先写 $v = \\frac{\\Delta x}{\\Delta t} = \\frac{\\lambda}{T}$ 代入固定值；② 波形图平移找 $\\Delta x_0$，振动图平移找 $\\Delta t_0$；③ 加上周期性 $+n\\lambda$ 或 $+nT$ 代入公式！', 142, ay + 244, { size: 22, weight: 700, color: C.gold });
+      ctx.restore();
+    }
   }
 
   // ── 红虚线 / 脉动光环手势引导（和 wave.js 同款视觉语言） ──
@@ -1003,6 +1173,9 @@ export function waveExtBoard({ part = 'all' } = {}) {
       ctx.restore();
     };
 
+    const b1 = m1Btns(m1AnsK(T));
+    const b2 = m2Btns(m2AnsK(T));
+    const cy1 = 486 - 68 * m1AnsK(T);
     if (id === 'pull') {
       ring(BI_OX, BI_OY, 34);
       ghost([[BI_OX, BI_OY - 18], [BI_OX, BI_OY - 125]]);
@@ -1011,16 +1184,24 @@ export function waveExtBoard({ part = 'all' } = {}) {
       ghost([[D_X0 + 340, D_Y0 - 150], [D_X0 + 540, D_Y0 - 150]]);
     } else if (id === 'm_same') {
       box(D_PILLS[1]);
+    } else if (id === 'm51_open') {
+      box(M1_OPEN_BTN);
     } else if (id === 'drag_right') {
-      box(M_BTNS[0]);
-      ghost([[M_X0 + 240, M_Y1 - 108], [M_X0 + 400, M_Y1 - 108]]);
+      box(b1[0]);
+      ghost([[M_X0 + 260, cy1 - 148], [M_X0 + 500, cy1 - 148]]);
     } else if (id === 'drag_left') {
-      box(M_BTNS[1]);
-      ghost([[M_X0 + 420, M_Y1 - 108], [M_X0 + 230, M_Y1 - 108]]);
+      box(b1[1]);
+      ghost([[M_X0 + 1250, cy1 - 148], [M_X0 + 500, cy1 - 148]]);
     } else if (id === 'period_n') {
-      box(M_BTNS[3]);
+      box(b1[3]);
+    } else if (id === 'm51_ans') {
+      box(b1[6]);
+    } else if (id === 'm52_open') {
+      box(M2_OPEN_BTN);
     } else if (id === 'space_n') {
-      box(S_BTNS[1]);
+      box(b2[1]);
+    } else if (id === 'm52_ans') {
+      box(b2[3]);
     }
   }
 
@@ -1028,12 +1209,17 @@ export function waveExtBoard({ part = 'all' } = {}) {
     if (fromTruncate || a !== 0) return;
     const stId = acts[0]?.steps[s]?.id;
     if (stId === 'm_shift' && !has('ext_s1', T)) ev.push({ t: T, type: 'ext_s1' });
-    if (stId === 'drag_right' && part !== 'm5' && !has('ext_s2', T)) ev.push({ t: T, type: 'ext_s2' });
+    if (stId === 'm51_open' && part === 'all' && !has('ext_s2', T)) ev.push({ t: T, type: 'ext_s2' });
   }
 
   function render(ctx, T, { hint }) {
-    if (part === 'm5') {
-      renderMultiSol(ctx, T);
+    if (part === 'm5_1' || part === 'm5') {
+      renderMultiSol1(ctx, T);
+      if (hint > 0) drawHint(ctx, T, Math.min(1, hint));
+      return;
+    }
+    if (part === 'm5_2') {
+      renderMultiSol2(ctx, T);
       if (hint > 0) drawHint(ctx, T, Math.min(1, hint));
       return;
     }
@@ -1041,7 +1227,7 @@ export function waveExtBoard({ part = 'all' } = {}) {
     const a0 = 1 - k1, a1 = k1 * (1 - k2), a2 = k2;
     if (a0 > 0.01) { ctx.save(); ctx.globalAlpha *= a0; renderBiWave(ctx, T); ctx.restore(); }
     if (a1 > 0.01) { ctx.save(); ctx.globalAlpha *= a1; renderDirMethods(ctx, T); ctx.restore(); }
-    if (a2 > 0.01) { ctx.save(); ctx.globalAlpha *= a2; renderMultiSol(ctx, T); ctx.restore(); }
+    if (a2 > 0.01) { ctx.save(); ctx.globalAlpha *= a2; renderMultiSol1(ctx, T); ctx.restore(); }
     if (hint > 0) drawHint(ctx, T, Math.min(1, hint));
   }
 
@@ -1061,18 +1247,25 @@ export function waveExtBoard({ part = 'all' } = {}) {
     { id: 'm_same',  hint: '点「② 同侧法」', note: '做题速判：$v_{\\text{波}}$ 与 $v_{\\text{质点}}$ 在曲线同一侧', auto: () => tapAt(D_PILLS[1].x + 120, D_PILLS[1].y + 30) },
     Wr('w_dir', '判振动方向：①平移法（传播本质，顺移未来/倒移过去）；②同侧法（速判：$v_{\\text{波}}$ 与 $v_{\\text{质点}}$ 在曲线同侧）。'),
   ];
-  const stepsM5 = [
-    { id: 'drag_right', hint: '例题 1(1)：把实线向右拖 1m (+1/4λ) 重合虚线（或点「(1) 向右 +1/4λ」）', note: '例题1(1) 向右传：平移 $\\Delta x_0=1\\,\\mathrm{m}=\\frac{1}{4}\\lambda\\Rightarrow v_{\\text{右}}=(8n+2)\\,\\mathrm{m/s}$', auto: () => tapAt(M_BTNS[0].x + 80, M_BTNS[0].y + 26) },
-    { id: 'drag_left',  hint: '例题 1(2)：把实线向左拖 3m (−3/4λ) 重合虚线（或点「(2) 向左 −3/4λ」）', note: '例题1(2) 向左传：平移 $\\Delta x_0=3\\,\\mathrm{m}=\\frac{3}{4}\\lambda\\Rightarrow v_{\\text{左}}=(8n+6)\\,\\mathrm{m/s}$', auto: () => tapAt(M_BTNS[1].x + 80, M_BTNS[1].y + 26) },
-    { id: 'period_n',   hint: '例题 1(3)：点「n = 1」验证向左传 n=1 时 v = 14 m/s（或点「特例: T > Δt」）', note: '例题1(3) 当向左传且 $n=1$ 时 $v=8\\times1+6=14\\,\\mathrm{m/s}$，故波沿 $x$ 轴负方向传', auto: () => tapAt(M_BTNS[3].x + 50, M_BTNS[3].y + 26) },
-    { id: 'space_n',    hint: '例题 2：点下方「n = 1 (Δt = 10s)」看振动图时间多解与 PQ 间塞波长', note: '例题2 振动图平移 $\\Delta t_0=4\\,\\mathrm{s}=\\frac{2}{3}T\\Rightarrow \\Delta t=6n+4\\,\\mathrm{s},\\ v=\\frac{5}{3n+2}\\,\\mathrm{m/s}$', auto: () => tapAt(S_BTNS[1].x + 90, S_BTNS[1].y + 26) },
-    Wr('w_multi', '多解三步法：①先写 $v=\\frac{\\Delta x}{\\Delta t}=\\frac{\\lambda}{T}$ 代入固定值；②波形图平移找 $\\Delta x_0$，振动图平移找 $\\Delta t_0$；③加周期性 $+n\\lambda$ 或 $+nT$ 代入公式。'),
+  const stepsM5_1 = [
+    { id: 'm51_open',   hint: '先让学生读题思考，再点「打开动态平移图讲解」', note: '亮出例题 1 题干与静态波形图', auto: () => tapAt(M1_OPEN_BTN.x + 180, M1_OPEN_BTN.y + 34) },
+    { id: 'drag_right', hint: '例题 1(1)：向右拖实线 1m 重合虚线（或点「(1) 向右 +1/4λ」）', note: '向右传：$\\Delta x=4n+1\\Rightarrow v_{\\text{右}}=(8n+2)\\,\\mathrm{m/s}$', auto: () => { const b = m1Btns(m1AnsK(api.T))[0]; return tapAt(b.x + 100, b.y + 28); } },
+    { id: 'drag_left',  hint: '例题 1(2)：向左拖实线 3m 重合虚线（或点「(2) 向左 −3/4λ」）', note: '向左传：$\\Delta x=4n+3\\Rightarrow v_{\\text{左}}=(8n+6)\\,\\mathrm{m/s}$', auto: () => { const b = m1Btns(m1AnsK(api.T))[1]; return tapAt(b.x + 100, b.y + 28); } },
+    { id: 'period_n',   hint: '例题 1(3)：点「n = 1」验证向左传 n=1 时 v = 14 m/s', note: '向左传 $n=1$ 时 $v=14\\,\\mathrm{m/s}$，命中第 (3) 问！', auto: () => { const b = m1Btns(m1AnsK(api.T))[3]; return tapAt(b.x + 55, b.y + 28); } },
+    { id: 'm51_ans',    hint: '点「显示答案」亮出完整规范解答', note: '展示例题 1 三问完整解答与波形图平移法总结', auto: () => { const b = m1Btns(m1AnsK(api.T))[6]; return tapAt(b.x + 90, b.y + 28); } },
+  ];
+  const stepsM5_2 = [
+    { id: 'm52_open', hint: '先让学生读题看双振动图，再点「打开动态平移与空间联动图」', note: '亮出例题 2 题干与原题双振动图', auto: () => tapAt(M2_OPEN_BTN.x + 200, M2_OPEN_BTN.y + 34) },
+    { id: 'space_n',  hint: '点「n = 1 (Δt = 10 s)」对比时间多解与 PQ 间塞入完整波长', note: '振动图平移 $\\Delta t_0=4\\,\\mathrm{s}\\Rightarrow \\Delta t=6n+4\\,\\mathrm{s}$', auto: () => { const b = m2Btns(m2AnsK(api.T))[1]; return tapAt(b.x + 120, b.y + 28); } },
+    { id: 'm52_ans',  hint: '点「显示答案」亮出完整解答与波的多解统一三步法', note: '展示例题 2 规范解答与波的多解三步通法', auto: () => { const b = m2Btns(m2AnsK(api.T))[3]; return tapAt(b.x + 90, b.y + 28); } },
   ];
   const acts = part === 'm2'
     ? [{ name: '模块二 · 起振方向与判向（平移法·同侧法）', steps: stepsM2 }]
-    : part === 'm5'
-      ? [{ name: '模块五 · 波的多解问题', steps: stepsM5 }]
-      : [{ name: '起振方向、判向与波的多解', steps: [...stepsM2, ...stepsM5] }];
+    : (part === 'm5_1' || part === 'm5')
+      ? [{ name: '模块五（1）· 波的多解 · 例题 1', hideNotes: true, steps: stepsM5_1 }]
+      : part === 'm5_2'
+        ? [{ name: '模块五（2）· 波的多解 · 例题 2', hideNotes: true, steps: stepsM5_2 }]
+        : [{ name: '起振方向、判向与波的多解', steps: [...stepsM2, ...stepsM5_1] }];
 
   return {
     acts, sim, render, hit, grab, drag, release, tap, onStep, truncate, notesX: 1460,
