@@ -144,7 +144,8 @@ export function waveExtBoard() {
     if (h === 'bi_src') {
       biSrc.grab = false;
       const u = biSrc.uy;
-      const dir = u >= -10 ? 1 : -1;
+      const firstMove = biSrcS.find(p => Math.abs(p.uy) > 4);
+      const dir = firstMove ? (firstMove.uy >= 0 ? 1 : -1) : (u >= 0 ? 1 : -1);
       const A = Math.max(95, Math.abs(u));
       // 位置与速度连续接续简谐波，松手零顿挫
       const prev = biSrcS[Math.max(0, biSrcS.length - 4)];
@@ -489,7 +490,7 @@ export function waveExtBoard() {
         ctx.restore();
         drawSphere(ctx, px2, py2, 11, '#F2B84B', '#8A5A12');
         drawArrow(ctx, pt.x, pt.y, pt.x, pt.y + (up ? -72 : 72), col, 5);
-        api.tex(ctx, `${pt.label}'(先振)`, px2 - 16, py2 + (up ? -22 : 34), { size: 20, weight: 600, color: C.gold, align: 'right' });
+        api.tex(ctx, `${pt.label}'(先振)`, px2 + (up ? 8 : -16), py2 + (up ? -28 : 34), { size: 20, weight: 600, color: C.gold, align: up ? 'center' : 'right' });
       }
       api.tex(ctx, '振动本质：后振质点重复靠近波源一侧的先振邻点（谁在前，就跟着谁走）', 180, 745, { size: 23, weight: 600, color: C.ink });
     }
