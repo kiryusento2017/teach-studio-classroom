@@ -189,11 +189,38 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
 
   // ── 翻页笔「下一步」：黑板替老师做当前这一步 ──
   // ── 板书区（黑板右侧一栏）：动画演示完，老师点一下，结论才一字一字写出来 ──
-  const NX = content.notesX ?? 1450, NW = 1880 - NX, NFONT = '"Kaiti SC","STKaiti","KaiTi","楷体",serif';
+  const NX = content.notesX ?? 1450, NW = 1822 - NX, NFONT = '"Kaiti SC","STKaiti","KaiTi","楷体",serif';
   let notes = [];                                              // { T, text, n, el }
   let notePages = [];                                          // 板书翻页的时刻（进了标着 newNotes 的幕）
   const pageStart = t => { let r = -Infinity; for (const p of notePages) if (p <= t) r = p; return r; };
   const notesEl = document.createElement('div'); notesEl.className = 'bd-notes'; notesEl.style.width = NW + 'px'; notesEl.style.fontFamily = NFONT; mathLayer.appendChild(notesEl);
+  // 预计算每一页板书满载时的固定字号：同一页从第 ① 条写到最后一条字号全程恒定，不忽大忽小
+  const pageFontCache = new Map();
+  function notePageOfAct(actIdx) { let ps = 0; for (let i = 0; i <= actIdx && i < acts.length; i++) if (acts[i].newNotes) ps = i; return ps; }
+  function getPageFontSize(ps) {
+    if (pageFontCache.has(ps)) return pageFontCache.get(ps);
+    const allTexts = [];
+    for (let i = ps; i < acts.length; i++) {
+      if (i > ps && acts[i].newNotes) break;
+      for (const st of (acts[i].steps ?? [])) if (st.kind === 'write' && st.write) allTexts.push(st.write);
+    }
+    if (!allTexts.length) { pageFontCache.set(ps, 28); return 28; }
+    const avail = 1000 - 150 - 75;
+    const probe = document.createElement('div');
+    probe.className = 'bd-notes';
+    probe.style.cssText = `position:fixed;left:-9999px;top:0;visibility:hidden;width:${NW}px;font-family:${NFONT};`;
+    probe.innerHTML = allTexts.map((txt, idx) => `<div class="bd-note-line">${String.fromCharCode(0x2460 + idx)} ${texHTML(txt)}</div>`).join('');
+    document.body.appendChild(probe);
+    let sz = 28;
+    for (let s = 28; s >= 16; s -= 0.5) {
+      probe.style.fontSize = s + 'px';
+      if (probe.offsetHeight <= avail) { sz = s; break; }
+      sz = s;
+    }
+    probe.remove();
+    pageFontCache.set(ps, sz);
+    return sz;
+  }
   function writeNote() {
     const st = cur(); if (!st || st.kind !== 'write') return;
     // 板书翻页：这一幕属于标着 newNotes 的新一段，而上一条板书还是前一段写的 → 先翻页再写（编号从 ① 重来）
@@ -227,17 +254,14 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
       if (k !== nt.shown) { nt.spans.forEach((sp, i) => sp.style.visibility = i < k ? 'visible' : 'hidden'); nt.shown = k; }
     }
     for (const el of [...notesEl.children]) if (!notes.some(nt => nt.el === el)) el.remove();
-    const avail = 1000 - 150 - 60;
-    notesEl.style.fontSize = '28px';
-    const h1 = notesEl.offsetHeight;
-    if (h1 > avail) notesEl.style.fontSize = (28 * Math.max(0.62, avail / h1)).toFixed(2) + 'px';
-    let y = 122 + notesEl.offsetHeight + 40;
+    notesEl.style.fontSize = getPageFontSize(notePageOfAct(a)).toFixed(1) + 'px';
+    let y = 122 + notesEl.offsetHeight + 36;
     // 下一行要写的位置：一支淡淡的笔在等老师点
     const st = cur();
     if (st && st.kind === 'write') {
       const pulse = 0.5 + 0.5 * Math.sin(T * 3.5);
       ctx.strokeStyle = `rgba(184,29,44,${0.45 + 0.35 * pulse})`; ctx.setLineDash([8, 8]); ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(NX, y - 8); ctx.lineTo(NX + NW - 40, y - 8); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(NX, y - 8); ctx.lineTo(NX + NW - 16, y - 8); ctx.stroke(); ctx.setLineDash([]);
       ctx.font = `600 20px ${NFONT}`; ctx.fillStyle = `rgba(184,29,44,${0.55 + 0.35 * pulse})`; ctx.fillText('✎ 点这里写板书', NX, y + 22);
     } else if (manualActNav && ended() && a + 1 < acts.length) {
       const pulse = 0.5 + 0.5 * Math.sin(T * 3.5);
