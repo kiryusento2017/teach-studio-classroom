@@ -595,34 +595,31 @@ export function waveExtBoard({ part = 'all' } = {}) {
     for (const p of pts) {
       if (p.k === 0) continue;
       const ak = Math.abs(p.k);
-      const reached = pullE && ak <= frontIdx;
-      const isFront = pullE && frontIdx > 0 && ak === frontIdx;
+      const ageK = pullE ? frontFloat - ak : -1;
+      const isFront = pullE && frontIdx > 0 && ak === frontIdx && ageK < 1.85;
+      const flashAlpha = ageK >= 0 && ageK < 1.85 ? (isFront ? 1 : Math.max(0, (1.85 - ageK) / 1.1)) : 0;
       if (isFront) {
-        // 当前波前质点：金色脉冲光环 + 大号 3D 金球
+        // 当前刚起振的波前质点：金色脉冲光环 + 大号 3D 金球
         const pulse = 0.5 + 0.5 * Math.sin(T * 12);
         ctx.save();
-        ctx.strokeStyle = 'rgba(242,184,75,.75)'; ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(242,184,75,.78)'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(p.x, p.y, 24 + 6 * pulse, 0, TWO_PI); ctx.stroke();
         ctx.restore();
         drawSphere(ctx, p.x, p.y, 18, '#F2B84B', '#8A5A12');
-      } else if (reached) {
-        drawSphere(ctx, p.x, p.y, 14, '#7C93A6', '#2D4354');
       } else {
         drawSphere(ctx, p.x, p.y, 14, '#9FB2C2', '#3E5566');
       }
 
-      // 每一颗已经被波传到的质点，直接显示它的起振方向箭头 ↑（或 ↓）！
-      if (reached) {
-        const ageK = Math.max(0, frontFloat - ak);
-        const pop = isFront ? 1 : Math.min(1, 0.5 + ageK * 1.6);
+      // 起振方向箭头仅在质点「刚被带动起振的一瞬间」闪现，起振完立刻淡出消失
+      if (flashAlpha > 0.02) {
+        const pop = isFront ? 1 : Math.min(1, 0.6 + ageK * 0.5);
         const ay0 = dir > 0 ? p.y - 22 : p.y + 22;
-        const len = isFront ? 54 : 30;
+        const len = isFront ? 54 : 34;
         const ay1 = ay0 + (dir > 0 ? -len * pop : len * pop);
-        const alphaArr = isFront ? 1 : (0.55 + 0.35 * slowK);
-        ctx.save(); ctx.globalAlpha *= alphaArr;
-        drawArrow(ctx, p.x, ay0, p.x, ay1, isFront ? C.accent : '#D9384A', isFront ? 5 : 3.2);
+        ctx.save(); ctx.globalAlpha *= flashAlpha;
+        drawArrow(ctx, p.x, ay0, p.x, ay1, C.accent, isFront ? 5 : 3.5);
         if (isFront) {
-          api.tex(ctx, dir > 0 ? '起振 ↑' : '起振 ↓', p.x, ay1 + (dir > 0 ? -18 : 26), { size: 22, weight: 800, color: C.accent, align: 'center' });
+          api.tex(ctx, dir > 0 ? '起振 ↑' : '起振 ↓', p.x, ay1 + (dir > 0 ? -18 : 26), { size: 22, weight: 800, color: C.accent, align: 'center', alpha: flashAlpha });
         }
         ctx.restore();
       }
