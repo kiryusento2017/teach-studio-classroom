@@ -13,8 +13,8 @@ const C = {
 };
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
 
-// 幕 0：双向波参数（与 wave.js 同一套 3D 球体 + 小弹簧 + 实时延迟传播模型）
-const BI_OX = 740, BI_OY = 520, BI_N = 15, BI_GAP = 40, BI_V = 270, BI_DLY = BI_GAP / BI_V, BI_T = 1.65, BI_AMP = 110;
+// 幕 0：双向波参数（与 wave.js 同一黄金比例：每波长约 18 颗球，舒展顺滑无锯齿）
+const BI_OX = 740, BI_OY = 520, BI_N = 16, BI_GAP = 38, BI_V = 340, BI_DLY = BI_GAP / BI_V, BI_T = 2.0, BI_AMP = 110;
 
 // 幕 1：四法判向波形参数
 const D_X0 = 120, D_X1 = 1320, D_Y0 = 460, D_AMP = 130, D_LAM = 680;

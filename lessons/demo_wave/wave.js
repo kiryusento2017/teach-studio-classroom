@@ -15,7 +15,7 @@ const C = { accent: '#B81D2C', deep: '#8C2A2C', soft: '#D9635C', ink: '#2E1519',
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
 
 // 绳（动画区宽 40~1410，右侧是板书区）
-const RX0 = 100, NB = 34, GAP = 38, V = 290, DLY = GAP / V;          // 左端、质点数、间距、波速、相邻两点的延迟
+const RX0 = 100, NB = 34, GAP = 38, V = 360, DLY = GAP / V;          // 左端、质点数、间距、波速、相邻两点的延迟（每波长约 17~20 颗球，保证顺滑无锯齿）
 const RY = 560, RYE = 230;                                          // 前三幕绳的高度；第五幕起上移
 const LX = 34;                                                      // 纵波时质点前后偏移的上限（橡皮筋）
 const XR = RX0 + (NB - 1) * GAP;                                    // 绳的右端
@@ -117,7 +117,7 @@ export function waveBoard() {
     for (let k = 1; k < rec.length; k++) if ((rec[k - 1][key] > 0) !== (rec[k][key] > 0) && Math.abs(rec[k][key] - rec[k - 1][key]) > 0.3) zc.push(rec[k].t);
     if (zc.length < 3) return null;
     const ints = zc.slice(1).map((t, k) => t - zc[k]).slice(-4);
-    const P = Math.min(3, Math.max(0.35, 2 * ints.reduce((p, q) => p + q, 0) / ints.length));
+    const P = Math.min(2.8, Math.max(1.7, 2 * ints.reduce((p, q) => p + q, 0) / ints.length));
     const u = src[key];
     const peak = Math.max(...rec.filter(p => p.t > T - P).map(p => Math.abs(p[key])));
     const A = Math.min(axis === 'x' ? LX : 150, Math.max(axis === 'x' ? 14 : 30, peak, Math.abs(u)));
@@ -271,7 +271,7 @@ export function waveBoard() {
     if (s === 10 && !has('act4', T)) ev.push({ t: T, type: 'act4' });
     if (s === 14 && !has('act5', T)) {
       ev.push({ t: T, type: 'act5' });
-      if (!src.motor) { const m = { t0: T, A: 95, P: 1.3, ph: 0, axis: 'y' }; src.motor = m; ev.push({ t: T, type: 'motor', ...m }); }   // 绳子回来时波源接着振
+      if (!src.motor) { const m = { t0: T, A: 95, P: 1.9, ph: 0, axis: 'y' }; src.motor = m; ev.push({ t: T, type: 'motor', ...m }); }   // 绳子回来时波源接着振
     }
     if (s === 19 && !has('act6', T)) ev.push({ t: T, type: 'act6' });
   }
@@ -587,8 +587,8 @@ export function waveBoard() {
   const path = (pts, dur, t0 = 0) => { const n = Math.max(8, Math.round(dur * 60)), out = [{ at: t0, type: 'down', x: pts(0)[0], y: pts(0)[1] }];
     for (let k = 1; k <= n; k++) { const [x, y] = pts(k / n); out.push({ at: t0 + dur * k / n, type: 'move', x, y }); }
     const [xe, ye] = pts(1); out.push({ at: t0 + dur + 0.02, type: 'up', x: xe, y: ye }); return out; };
-  const shakeY = T => { const [sx, sy] = beadXY(0, T), ry = ropeY(T); return path(q => [sx, q === 0 ? sy : ry - 110 * Math.sin(q * 2 * PI * 2.5)], 2.5); };
-  const shakeX = T => { const [sx, sy] = beadXY(0, T); return path(q => [q === 0 ? sx : RX0 + 30 * Math.sin(q * 2 * PI * 3), sy], 2.6); };
+  const shakeY = T => { const [sx, sy] = beadXY(0, T), ry = ropeY(T); return path(q => [sx, q === 0 ? sy : ry - 110 * Math.sin(q * 2 * PI * 1.75)], 3.2); };
+  const shakeX = T => { const [sx, sy] = beadXY(0, T); return path(q => [q === 0 ? sx : RX0 + 30 * Math.sin(q * 2 * PI * 1.75), sy], 3.2); };
   const Wr = (id, write, note = '') => ({ id, kind: 'write', write, hint: '在右边板书区点一下，写下这一条', note });
   const acts = [
     { name: '机械波核心原理（一镜到底）', steps: [
@@ -620,7 +620,7 @@ export function waveBoard() {
           const q = ph.find(q => q.p > 3 && q.p < 4) ?? ph.find(q => q.p >= 1);
           if (!q) return [{ at: 0.25, call: () => {} }];
           let bi = 10, by = -1e9;
-          for (let f = 6; f < 20; f += 0.1) { const u = beadU(f, q.tn)[1]; if (u > by) { by = u; bi = f; } }
+          for (let f = 2; f < 28; f += 0.1) { const u = beadU(f, q.tn)[1]; if (u > by) { by = u; bi = f; } }
           return [{ at: 0, type: 'down', x: xOf(bi), y: q.y - by * RS }, { at: 0.08, type: 'up', x: xOf(bi), y: q.y - by * RS }]; } },
       Wr('w8', '$v=\\lambda/T$：$\\lambda$ 从波形图读，$T$ 从振动图读。'),
       { id: 'ask', hint: '在右下角的波形图上点一个点', note: '「这一点此刻往哪振？」——先让学生猜。', auto: () => tapAt(PW.x0 + (PW.x1 - PW.x0) * 0.42, PW.y) },
