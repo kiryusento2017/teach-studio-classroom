@@ -66,6 +66,24 @@ export function waveBoard() {
   };
   const beadXY = (i, T) => { const [ux, uy] = beadU(i, T); return [RX0 + i * GAP + gapShift(i, T) + ux, ropeY(T) - uy]; };
   const xOf = i => RX0 + i * GAP;
+  function freezeWave(tn) {
+    const arr = [];
+    let peak = 0;
+    for (let k = 0; k <= (NB - 1) * 4; k++) {
+      const u = beadU(k / 4, tn)[1];
+      arr.push(u);
+      if (Math.abs(u) > peak) peak = Math.abs(u);
+    }
+    if (peak < 8 && src.motor && src.motor.axis === 'y') {
+      for (let k = 0; k <= (NB - 1) * 4; k++) arr[k] = evalMotor(src.motor, tn - (k / 4) * DLY)[0];
+    }
+    return arr;
+  }
+  const frozenU = (arr, f) => {
+    const idx = Math.max(0, Math.min(arr.length - 1, f * 4));
+    const i0 = Math.floor(idx), i1 = Math.min(arr.length - 1, i0 + 1);
+    return arr[i0] + (arr[i1] - arr[i0]) * (idx - i0);
+  };
 
   // ── 声音：位置 x 处重复喇叭 τ(x) 秒前的振动；进水以后跑得快 ──
   const tauS = x => x <= SB ? (x - SX0) / VA : (SB - SX0) / VA + (x - SB) / VW;
@@ -173,8 +191,8 @@ export function waveBoard() {
   function hit(x, y, T) {
     const inSound = has('act4', T) && !has('act5', T);
     const inFilm = has('act6', T);
-    if (has('rope', T) && !inSound && !inFilm) { const [sx, sy] = beadXY(0, T);
-      // 要抖波源的那几步：小球振动经过的整条竖带都算抓到；别的步骤（圈绳子、剪绳子）只认小球本身，免得一笔从小球旁边起头就被当成抓波源
+    if (has('rope', T) && !has('act4', T)) { const [sx, sy] = beadXY(0, T);
+      // 要抖波源的那几步：小球振动经过的整条竖带都算抓到；剪/接绳只认小球本身；进入声音/双图/连拍段后不再允许抓波源，避免圈绳拍照误停波源
       const strip = ['shake', 'long', 'trans'].includes(api.stepId) && Math.abs(x - sx) < 90 && Math.abs(y - ropeY(T)) < 220;
       if (strip || Math.hypot(x - sx, y - sy) < 70) return 'src'; }
     if (inSound && has('spk', T) && Math.hypot(x - 300, y - 900) < 70) return 'knob';
@@ -238,7 +256,7 @@ export function waveBoard() {
     let best = null, bd = 1e9;
     for (const q of ph) { const d = Math.abs(q.y - y); if (d < bd) { bd = d; best = q; } }
     if (!best) return;
-    if (st === 'row') { ev.push({ t: T, type: 'row', tn: best.tn }); api.done('row'); }
+    if (st === 'row') { ev.push({ t: T, type: 'row', tn: best.tn, wave: freezeWave(best.tn) }); api.done('row'); }
     if (st === 'ridge') {
       // 这一张照片上，离手指最近的波峰
       let bi = -1, by = 0, bd2 = 1e9;
@@ -272,7 +290,7 @@ export function waveBoard() {
       return;
     }
     if (st === 'snap' && maxX - minX > (XR - RX0) * 0.7 && minY < ry - 60 && maxY > ry + 60 && Math.hypot(dx, dy) < 380) {
-      ev.push({ t: T, type: 'snap' }); api.flash(); api.done('snap'); return;
+      ev.push({ t: T, type: 'snap', wave: freezeWave(T) }); api.flash(); api.done('snap'); return;
     }
     if (st === 'vg' && dy > 120 && Math.abs(dx) < 120 && y0 > ry + 30) {
       const i = Math.round((x0 - RX0) / GAP);
@@ -295,7 +313,7 @@ export function waveBoard() {
     if (s === 10 && !has('act4', T)) ev.push({ t: T, type: 'act4' });
     if (s === 14 && !has('act5', T)) {
       ev.push({ t: T, type: 'act5' });
-      if (!src.motor) { const m = { t0: T, A: 95, P: 1.9, ph: 0, axis: 'y' }; src.motor = m; ev.push({ t: T, type: 'motor', ...m }); }   // 绳子回来时波源接着振
+      if (!src.motor || src.motor.axis !== 'y') { const m = { t0: T, A: 95, P: 1.9, ph: 0, axis: 'y' }; src.motor = m; ev.push({ t: T, type: 'motor', ...m }); }   // 绳子回来时确保横波在振
     }
     if (s === 19 && !has('act6', T)) ev.push({ t: T, type: 'act6' });
   }
@@ -480,10 +498,11 @@ export function waveBoard() {
       ctx.save(); ctx.globalAlpha *= g;
       text(ctx, '波形图', 96, GY1 - 74, { size: 30, color: C.ink, weight: 700 }); text(ctx, '同一时刻，所有点', 206, GY1 - 74, { size: 22, color: C.ink3 });
       arrow(ctx, 90, GY1, XR + 50, GY1, C.ink, 2.5, 14); text(ctx, '位置 $x$', XR + 50, GY1 + 36, { size: 24, color: C.ink, align: 'right' });
+      const snapU = f => (sn.wave ? frozenU(sn.wave, f) : beadU(f, sn.t)[1]);
       ctx.strokeStyle = C.accent; ctx.lineWidth = 5; ctx.beginPath();
-      for (let f = 0; f <= NB - 1; f += 0.25) { const [bx, by] = beadXY(f, sn.t), yg = GY1 - beadU(f, sn.t)[1] * GS, yy = by + (yg - by) * g; f ? ctx.lineTo(bx, yy) : ctx.moveTo(bx, yy); }
+      for (let f = 0; f <= NB - 1; f += 0.25) { const bx = xOf(f), by = ropeY(sn.t) - snapU(f), yg = GY1 - snapU(f) * GS, yy = by + (yg - by) * g; f ? ctx.lineTo(bx, yy) : ctx.moveTo(bx, yy); }
       ctx.stroke();
-      if (vE) { const yy = GY1 - beadU(vE.i, sn.t)[1] * GS; ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(xOf(vE.i), yy, 9, 0, 2 * PI); ctx.fill(); }
+      if (vE) { const yy = GY1 - snapU(vE.i) * GS; ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(xOf(vE.i), yy, 9, 0, 2 * PI); ctx.fill(); }
       ctx.restore();
     }
     if (vE) {
@@ -556,7 +575,8 @@ export function waveBoard() {
       ctx.restore();
     }
     if (rowE) {
-      const g = sp(T - rowE.t - 0.3, 0.7), wx = i => PW.x0 + (PW.x1 - PW.x0) * i / (NB - 1), wy = i => PW.y - beadU(i, rowE.tn)[1] * 0.4;
+      const rowU = i => (rowE.wave ? frozenU(rowE.wave, i) : beadU(i, rowE.tn)[1]);
+      const g = sp(T - rowE.t - 0.3, 0.7), wx = i => PW.x0 + (PW.x1 - PW.x0) * i / (NB - 1), wy = i => PW.y - rowU(i) * 0.4;
       card(ctx, PW.x0 - 30, PW.y - 80, PW.x1 - PW.x0 + 60, 160, g);
       ctx.save(); ctx.globalAlpha *= g;
       text(ctx, '波形图（红色那一行留了下来）', PW.x0, PW.y - 50, { size: 22, color: C.accent, weight: 700 });
@@ -571,7 +591,7 @@ export function waveBoard() {
         ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(x, y, 8, 0, 2 * PI); ctx.fill();
         if (!(shE && shE.ok && shE.t >= askE.t)) text(ctx, '?', x + 12, y - 12, { size: 32, color: C.blue, weight: 800 });
         else {                                                         // 往右推一点：这一点新的高度 = 左边邻居现在的高度
-          const up = beadU(i - 0.5, rowE.tn)[1] > beadU(i, rowE.tn)[1];
+          const up = rowU(i - 0.5) > rowU(i);
           arrow(ctx, x + 20, y, x + 20, y + (up ? -44 : 44), C.blue, 5, 14);
           text(ctx, up ? '向上振' : '向下振', x + 30, y + (up ? -30 : 46), { size: 22, color: C.blue, weight: 700 });
         }
