@@ -16,22 +16,21 @@
 
 ## 怎么打（四步）
 
-1. **升版本号**：`classroom/package.json` 的 `version` 和 `classroom/package-lock.json` 第 3、9 行一起改（两处不一致 `npm ci` 可能报错）。不升的话新旧包文件名一样，希沃上分不出来。
-2. **提交并推送** `feat/classroom`：
+1. **升版本号**：`package.json` 的 `version` 和 `package-lock.json` 第 3、9 行一起改（两处不一致 `npm ci` 可能报错）。不升的话新旧包文件名一样，希沃上分不出来。
+2. **提交并推送** `main`（需先绑定独立 GitHub 远端仓库；历史版本 `0.0.1–0.0.5` 原存 `kiryusento2017/edu_book_generator` 的 `feat/classroom` 分支）：
    ```
-   git push            # 分支已跟踪 origin/feat/classroom
+   git push            # 绑定独立远端后推送 main
    ```
-   只要这次推送改了 `classroom/**`（`docs/` 和 `README.md` 除外）或工作流文件，就自动开打；只改文档推上去不会打包。也可以在 GitHub 的 Actions 页面手动点「打包 teach-studio」。
+   只要这次推送改了代码或课件（`docs/`、`content/`、`README.md` 除外）或工作流文件，就自动开打；只改文档推上去不会打包。也可以在 GitHub 的 Actions 页面手动点「打包 teach-studio」。
 3. **等它打完**（三台约 5–10 分钟）：
    ```
-   gh run list --repo kiryusento2017/edu_book_generator --branch feat/classroom --limit 1
-   gh run watch <运行编号> --repo kiryusento2017/edu_book_generator --exit-status
+   gh run list --branch main --limit 1
+   gh run watch <运行编号> --exit-status
    ```
 4. **下载并覆盖 dist**：
    ```
-   cd classroom
    rm -f dist/*.dmg dist/*.exe
-   gh release download v0.0.5 --repo kiryusento2017/edu_book_generator --dir dist
+   gh release download v<版本> --dir dist
    ```
    Release 由工作流的 `release` job 自动建好，附件名就是上表那四个；同版本重跑会覆盖（`--clobber`）。
 
@@ -45,10 +44,10 @@
 
 | 文件 | 作用 |
 |---|---|
-| `classroom/electron-builder.yml` | 软件名、打进包的目录（只 `main/ player/ lessons/ answer_page/`）、四种包的文件名 |
-| `.github/workflows/build-classroom.yml`（仓库根） | 三台机器、触发条件、建 Release 并上传产物 |
-| `classroom/main/electron.mjs` | 打包后把学生作答记录指到系统数据目录（`CLASSROOM_RECORDS`） |
-| `classroom/main/server.mjs` | 读 `CLASSROOM_RECORDS`，没有就用开发时的 `userdata/records` |
+| `electron-builder.yml` | 软件名、打进包的目录（只 `main/ player/ lessons/ answer_page/`）、四种包的文件名 |
+| `.github/workflows/build-classroom.yml` | 三台机器、触发条件、建 Release 并上传产物 |
+| `main/electron.mjs` | 打包后把学生作答记录指到系统数据目录（`CLASSROOM_RECORDS`） |
+| `main/server.mjs` | 读 `CLASSROOM_RECORDS`，没有就用开发时的 `userdata/records` |
 
 ## 坑（都踩过或查实过）
 

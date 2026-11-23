@@ -1,0 +1,74 @@
+# 打包上课软件 teach-studio：三台机器同时打，出四个包
+#   Mac M 系列 dmg、Mac Intel dmg、Windows 安装版、Windows 便携版
+# 推到 main 且改了代码/资源（文档和 README 除外）就自动跑；也能在 Actions 页面手动点。
+# 产物直接传 GitHub Release（v<版本>），不再用 upload-artifact：
+#   2026-11-12 撞上 Free 账户 500MB artifact 配额（四个包约 513MB，本来也放不下）。
+# 🔴 macos-15-intel 是 GitHub 最后一个 Intel 镜像，2027-08 到期，到期后 Intel 这条腿没了。
+name: 打包 teach-studio
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'README.md', 'content/**']   # 只改文档和素材不打包
+
+permissions:
+  contents: write          # 建 Release、传附件要写权限
+
+jobs:
+  release:
+    name: 建 Release
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag 已存在，复用它"
+          else
+            gh release create "$tag" \
+              --title "teach-studio $version" \
+              --notes "teach-studio $version（$GITHUB_SHA 自动打包）" \
+              --target "$GITHUB_SHA"
+          fi
+
+  build:
+    name: ${{ matrix.label }}
+    needs: release
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false          # 一台挂了，另外两台照样出包
+      matrix:
+        include:
+          - { label: 'Mac M 系列', runner: macos-latest,   args: '--mac dmg --arm64',          name: mac-arm64 }
+          - { label: 'Mac Intel',  runner: macos-15-intel, args: '--mac dmg --x64',            name: mac-x64 }
+          - { label: 'Windows',    runner: windows-latest, args: '--win nsis portable --x64',  name: win-x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx --yes electron-builder@26 ${{ matrix.args }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'    # 没有证书，不签名
+      - name: 传到 GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          files=$(ls dist/*.dmg dist/*.exe 2>/dev/null || true)
+          if [ -z "$files" ]; then
+            echo "::error::dist 里没有 dmg/exe，打包没出东西"
+            exit 1
+          fi
+          gh release upload "$TAG" $files --clobber
