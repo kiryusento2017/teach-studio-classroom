@@ -13,7 +13,7 @@
 import { studyImageButton } from './study_screen.js';
 export const W = 1920, H = 1080;
 
-export function board({ root, content, title = '' }) {
+export function board({ root, content, title = '', hintDelay = 6, manualActNav = false }) {
   // ── 舞台：画布铺满整块屏幕（任何分辨率、任何长宽比都没有空条），黑板内容按 1920×1080 等比放在正中 ──
   const stage = document.createElement('div');
   stage.className = 'bd-stage'; root.appendChild(stage);
@@ -112,7 +112,9 @@ export function board({ root, content, title = '' }) {
   const cur = () => acts[a]?.steps[s];
   function done(id) {                                          // 内容报告：某一步完成
     if (!cur() || cur().id !== id) return;
-    if (s + 1 < acts[a].steps.length) s++; else if (a + 1 < acts.length) { a++; s = 0; } else { s = acts[a].steps.length; }
+    if (s + 1 < acts[a].steps.length) s++;
+    else if (!manualActNav && a + 1 < acts.length) { a++; s = 0; }
+    else { s = acts[a].steps.length; }
     stepT = T; lastAction = T;
     stepLog.push({ T, a, s });
     content.onStep?.(a, s, T);
@@ -136,6 +138,11 @@ export function board({ root, content, title = '' }) {
     let target = curStart;
     // 刚进这一步不到 1 秒、或者整段已经讲完：退到上一步开头
     if ((T - curStart.T < 1.0 || ended()) && stepLog.length > 1) target = stepLog[stepLog.length - 2];
+    if (manualActNav && target.a < a) {
+      const actStart = stepLog.find(e => e.a === a && e.s === 0);
+      if (actStart) target = actStart;
+      if (Math.abs(T - target.T) < 0.05) { say('已是本幕开头，切换请按「上一幕」'); return; }
+    }
     rew = { from: T, to: target.T, t: 0 };
     say('倒带');
   }
@@ -228,9 +235,9 @@ export function board({ root, content, title = '' }) {
     const st = cur();
     if (st && st.kind === 'write') {
       const pulse = 0.5 + 0.5 * Math.sin(T * 3.5);
-      ctx.strokeStyle = `rgba(184,29,44,${0.25 + 0.25 * pulse})`; ctx.setLineDash([6, 8]); ctx.lineWidth = 2;
+      ctx.strokeStyle = `rgba(184,29,44,${0.45 + 0.35 * pulse})`; ctx.setLineDash([8, 8]); ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(NX, y - 8); ctx.lineTo(NX + NW - 40, y - 8); ctx.stroke(); ctx.setLineDash([]);
-      ctx.font = `500 20px ${NFONT}`; ctx.fillStyle = `rgba(184,29,44,${0.4 + 0.4 * pulse})`; ctx.fillText('✎ 点这里写板书', NX, y + 22);
+      ctx.font = `600 20px ${NFONT}`; ctx.fillStyle = `rgba(184,29,44,${0.55 + 0.35 * pulse})`; ctx.fillText('✎ 点这里写板书', NX, y + 22);
     }
     ctx.restore();
   }
@@ -375,6 +382,10 @@ export function board({ root, content, title = '' }) {
     truncateTo(0);
     const dt = 1 / 60;
     for (let guard = 0; guard < 60 * 240 && (a < k); guard++) {
+      if (manualActNav && s >= acts[a].steps.length && !queue.length) {
+        a++; s = 0; stepLog.push({ T, a, s }); content.onStep?.(a, s, T);
+        continue;
+      }
       if (!queue.length) autoStep();
       T += dt; runQueue(); content.sim(dt, T);
     }
@@ -415,7 +426,10 @@ export function board({ root, content, title = '' }) {
     else { ctx.fillStyle = content.bg ?? '#FDF6F0'; ctx.fillRect(vx, vy, vW, vH); }
     ctx.fillStyle = content.dot ?? 'rgba(184,29,44,.07)';
     for (let x = 40 - Math.ceil((40 - vx) / 48) * 48; x < vx + vW; x += 48) for (let y = 40 - Math.ceil((40 - vy) / 48) * 48; y < vy + vH; y += 48) ctx.fillRect(x, y, 2, 2);
-    content.render(ctx, T, { hint: !rew && !wipe && cur() && T - lastAction > 6 ? (T - lastAction - 6) : 0, a, s, rewinding: !!rew });
+    const hintVal = !rew && !wipe && cur()
+      ? (hintDelay === 0 ? Math.max(0.35, T - lastAction) : (T - lastAction > hintDelay ? T - lastAction - hintDelay : 0))
+      : 0;
+    content.render(ctx, T, { hint: hintVal, a, s, rewinding: !!rew });
     if (content.notes !== false) drawNotes();
     texSweep(); drawFx(dt);
     inkCtx.setTransform(1, 0, 0, 1, 0, 0); inkCtx.clearRect(0, 0, inkCv.width, inkCv.height);

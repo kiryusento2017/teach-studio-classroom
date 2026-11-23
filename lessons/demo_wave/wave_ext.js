@@ -600,10 +600,77 @@ export function waveExtBoard() {
     for (const b of S_BTNS) drawPill(ctx, b, Number(b.id[2]) === snInt);
   }
 
-  function render(ctx, T, { a }) {
+  // ── 红虚线 / 脉动光环手势引导（和 wave.js 同款视觉语言） ──
+  function drawHint(ctx, T, k) {
+    const id = api?.stepId;
+    if (!id) return;
+    const pulse = 0.5 + 0.5 * Math.sin(T * 4);
+    const ring = (x, y, r) => {
+      ctx.save();
+      ctx.strokeStyle = `rgba(184,29,44,${(0.45 + 0.4 * pulse) * k})`;
+      ctx.lineWidth = 4;
+      ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = -T * 36;
+      ctx.beginPath(); ctx.arc(x, y, r + 8 * pulse, 0, TWO_PI); ctx.stroke();
+      ctx.restore();
+    };
+    const ghost = pts => {
+      ctx.save();
+      ctx.strokeStyle = `rgba(184,29,44,${(0.45 + 0.35 * pulse) * k})`;
+      ctx.lineWidth = 5;
+      ctx.setLineDash([10, 10]);
+      ctx.lineDashOffset = -T * 42;
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.stroke();
+      ctx.restore();
+    };
+    const box = r => {
+      ctx.save();
+      ctx.strokeStyle = `rgba(184,29,44,${(0.5 + 0.4 * pulse) * k})`;
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 8]);
+      ctx.lineDashOffset = -T * 38;
+      roundRect(ctx, r.x - 6, r.y - 6, r.w + 12, r.h + 12, (r.h + 12) / 2);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    if (id === 'pull') {
+      ring(BI_OX, BI_OY, 34);
+      ghost([[BI_OX, BI_OY - 18], [BI_OX, BI_OY - 125]]);
+    } else if (id === 'fronts') {
+      const pullE = last('bi_pull', T);
+      const fd = pullE ? Math.min(BI_N * BI_GAP, Math.max(120, (T - pullE.t) * BI_V)) : 260;
+      ring(BI_OX - fd, BI_OY, 32);
+      ring(BI_OX + fd, BI_OY, 32);
+    } else if (id === 'm_drive') {
+      box(D_PILLS[0]);
+    } else if (id === 'm_same') {
+      box(D_PILLS[1]);
+    } else if (id === 'm_slope') {
+      box(D_PILLS[2]);
+    } else if (id === 'm_shift') {
+      box(D_PILLS[3]);
+      ghost([[D_X0 + 340, D_Y0 - 150], [D_X0 + 540, D_Y0 - 150]]);
+    } else if (id === 'drag_right') {
+      box(M_BTNS[0]);
+      ghost([[M_X0 + 240, M_Y1 - 108], [M_X0 + 400, M_Y1 - 108]]);
+    } else if (id === 'drag_left') {
+      box(M_BTNS[1]);
+      ghost([[M_X0 + 420, M_Y1 - 108], [M_X0 + 230, M_Y1 - 108]]);
+    } else if (id === 'period_n') {
+      box(M_BTNS[3]);
+    } else if (id === 'space_n') {
+      box(S_BTNS[1]);
+    }
+  }
+
+  function render(ctx, T, { hint, a }) {
     if (a === 0) renderBiWave(ctx, T);
     else if (a === 1) renderDirMethods(ctx, T);
     else if (a === 2) renderMultiSol(ctx, T);
+    if (hint > 0) drawHint(ctx, T, Math.min(1, hint));
   }
 
   // ── 翻页笔自动代做 ──

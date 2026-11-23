@@ -33,6 +33,15 @@
 }
 .lec12-tab:active { transform: scale(.96); }
 .lec12-tab.sel { background: #B81D2C; border-color: #B81D2C; color: #fff; }
+.lec12-tab.next-hint {
+  border: 3px dashed #B81D2C;
+  box-shadow: 0 0 0 4px rgba(184,29,44,.14);
+  animation: lec12NextPulse 1.4s ease-in-out infinite;
+}
+@keyframes lec12NextPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(184,29,44,.12); }
+  50% { box-shadow: 0 0 0 8px rgba(184,29,44,.28); }
+}
 
 .lec12-card {
   position: absolute; left: 96px; top: 156px;

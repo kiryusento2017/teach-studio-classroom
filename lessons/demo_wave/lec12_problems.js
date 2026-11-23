@@ -76,13 +76,17 @@ export function lec12ProblemsBoard() {
     const q = BY_KEY[key];
     const hasSim = SIM_KEYS.has(key);
 
-    // 顶部题签
+    // 顶部题签（只要本幕还有下一道题，给下一题标签加脉冲红虚线框提醒）
+    const curIdx = g.keys.indexOf(key);
+    const nextKey = curIdx >= 0 && curIdx + 1 < g.keys.length ? g.keys[curIdx + 1] : null;
     tabsEl.innerHTML = `<span class="lec12-group">${g.title}</span>` +
-      g.keys.map(k => `<button type="button" class="lec12-tab ${k === key ? 'sel' : ''}" data-k="${k}">${BY_KEY[k].label}</button>`).join('');
+      g.keys.map(k => `<button type="button" class="lec12-tab ${k === key ? 'sel' : ''} ${k === nextKey ? 'next-hint' : ''}" data-k="${k}">${BY_KEY[k].label}</button>`).join('');
     tabsEl.querySelectorAll('button').forEach(b => {
       b.onclick = () => {
         if (layer) layer.dataset.manual = '1';
         renderQuestion(aIdx, b.dataset.k);
+        const idx = g.keys.indexOf(b.dataset.k);
+        while (api && api.act === aIdx && api.step < idx && api.stepId) api.done(api.stepId);
       };
     });
 
@@ -295,16 +299,17 @@ export function lec12ProblemsBoard() {
     }
   }
 
-  function render(ctx, T, { a }) {
+  function render(ctx, T, { a, s }) {
     if (!layer || !api) return;
     const { ox, oy, scale } = api.view();
     layer.style.transform = `translate(${ox}px,${oy}px) scale(${scale})`;
     const isMe = a >= 0 && a < GROUPS.length;
     layer.classList.toggle('on', isMe);
     if (!isMe) return;
-    const stepKey = api.stepId;
-    if (a !== activeAct || (stepKey && BY_KEY[stepKey] && lastRendered !== `${a}:${stepKey}` && curKey !== stepKey && !layer.dataset.manual)) {
-      renderQuestion(a, BY_KEY[stepKey] ? stepKey : GROUPS[a].keys[0]);
+    const g = GROUPS[a];
+    const targetKey = g.keys[Math.min(s ?? 0, g.keys.length - 1)];
+    if (a !== activeAct || (lastRendered !== `${a}:${targetKey}` && curKey !== targetKey && !layer.dataset.manual)) {
+      renderQuestion(a, targetKey);
     }
     if (SIM_KEYS.has(curKey)) drawSimCanvas();
   }
@@ -312,24 +317,25 @@ export function lec12ProblemsBoard() {
   function onStep(a, s) {
     if (layer) delete layer.dataset.manual;
     const g = GROUPS[a];
-    if (g && g.keys[s]) renderQuestion(a, g.keys[s]);
+    if (g) renderQuestion(a, g.keys[Math.min(s, g.keys.length - 1)]);
   }
 
   // 当 compose 切换到别的段落时，确保本 DOM 覆盖层隐藏
   function hideLayer() { if (layer) layer.classList.remove('on'); }
-  function tap(x, y, T, a) {
-    // 翻页笔自动代做触发 tap(0,0) 时切到下一道题
-    if (x < 60 && y < 60 && api?.stepId && BY_KEY[api.stepId]) {
+  function tap(x, y) {
+    // 翻页笔自动代做触发 tap(20,20) 时切到本幕下一道题
+    if (x < 60 && y < 60 && api?.stepId) {
       api.done(api.stepId);
     }
   }
   function truncate() {}
 
+  // 每幕 3 道题 → 2 个「切到下一题」步骤（到第 3 题本幕结束，红虚线消失，必须按「下一幕」才切到下一题型）
   const acts = GROUPS.map(g => ({
     name: g.title,
-    steps: g.keys.map(k => ({
-      id: k,
-      hint: `当前：${BY_KEY[k].label}（点上方标签自由切题，按翻页笔进下一题）`,
+    steps: g.keys.slice(0, -1).map((k, idx) => ({
+      id: `${k}_next`,
+      hint: `当前：${BY_KEY[k].label}（点红虚线标签「${BY_KEY[g.keys[idx + 1]].label}」切下一题）`,
       note: BY_KEY[k].label,
       auto: () => [{ at: 0, type: 'down', x: 20, y: 20 }, { at: 0.04, type: 'up', x: 20, y: 20 }],
     })),

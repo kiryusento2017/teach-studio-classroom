@@ -17,16 +17,18 @@ import { compose } from '../../player/compose.js';
 import { waveBoard } from './wave.js';
 import { waveExtBoard } from './wave_ext.js';
 import { lec12ProblemsBoard } from './lec12_problems.js';
-import { ex2Board } from './ex2.js';
 
 const wave = waveBoard();
 const waveExt = waveExtBoard();
 const lec12 = lec12ProblemsBoard();
-const content = compose(
-  [wave, waveExt, lec12, ex2Board()],
-  { prefixes: ['', '', '', '拓展例题 · '] },
-);
-const b = board({ root: document.getElementById('root'), content, title: '第 12 讲 波的形成与描述' });
+const content = compose([wave, waveExt, lec12]);
+const b = board({
+  root: document.getElementById('root'),
+  content,
+  title: '第 12 讲 波的形成与描述',
+  hintDelay: 0,
+  manualActNav: true,
+});
 window.__wave = wave;
 window.__waveExt = waveExt;
 window.__lec12 = lec12;
