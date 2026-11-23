@@ -33,6 +33,26 @@ export function lec12ProblemsBoard({ groups = null } = {}) {
   };
 
   function texHTML(str) { return api ? api.texHTML(str) : str; }
+  // 去掉 LaTeX 语法标签后估算可见字符数，避免带公式的短选项误触发单列竖排
+  function visibleLen(str) {
+    return String(str)
+      .replace(/\\mathrm\{([^}]*)\}/g, '$1')
+      .replace(/\\text\{([^}]*)\}/g, '$1')
+      .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
+      .replace(/\\[a-zA-Z]+/g, 'x')
+      .replace(/[$^{}_~]/g, '')
+      .trim().length;
+  }
+  // 自动缩放卡片内字号/间距/图高，确保整道题（含展开答案后）100% 装进一屏卡片内零裁切
+  function fitCard() {
+    if (!cardEl) return;
+    let s = 1.0;
+    cardEl.style.setProperty('--qs', '1');
+    while (s > 0.62 && cardEl.scrollHeight > cardEl.clientHeight + 2) {
+      s = +(s - 0.03).toFixed(2);
+      cardEl.style.setProperty('--qs', String(s));
+    }
+  }
 
   function mount({ stage }) {
     layer = document.createElement('div');
@@ -67,7 +87,7 @@ export function lec12ProblemsBoard({ groups = null } = {}) {
       const box = cardEl.querySelector('.lec12-ans');
       if (box) {
         box.classList.toggle('open', ansOpen);
-        if (ansOpen) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        fitCard();
       }
     };
   }
@@ -96,7 +116,7 @@ export function lec12ProblemsBoard({ groups = null } = {}) {
 
     // 题面卡片
     cardEl.classList.toggle('wide', !hasSim);
-    const longOpt = q.options.some(o => o.length > 26);
+    const longOpt = q.options.some(o => visibleLen(o) > (hasSim ? 22 : 42));
     const imgsHTML = q.images.length
       ? `<div class="lec12-imgs">${q.images.map(src => `<img src="${src}" alt="">`).join('')}</div>` : '';
     const optsHTML = q.options.length
@@ -106,6 +126,10 @@ export function lec12ProblemsBoard({ groups = null } = {}) {
       ${imgsHTML}
       ${optsHTML}
       <div class="lec12-ans"><b>答案：${texHTML(q.answer)}</b><div>${texHTML(q.explain)}</div></div>`;
+    fitCard();
+    cardEl.querySelectorAll('img').forEach(img => {
+      if (!img.complete) img.addEventListener('load', fitCard, { once: true });
+    });
 
     // 右侧重头题交互台
     simBox.classList.toggle('on', hasSim);
