@@ -140,13 +140,13 @@ export function lec12ProblemsBoard({ groups = null } = {}) {
   function buildSimControls(key) {
     simCtrl.innerHTML = '';
     if (key === 'li5') {
-      simTitle.textContent = '交互验证 · 波形与 M 点振动同步（λ=4m, T=2s）';
+      simTitle.innerHTML = texHTML('交互验证 · 波形与 $M$ 点振动同步（$\\lambda=4\\,\\mathrm{m},\\ T=2\\,\\mathrm{s}$）');
       const playBtn = document.createElement('button');
       playBtn.className = 'lec12-chip';
       playBtn.textContent = simState.li5.playing ? '暂停' : '播放 / 暂停';
       playBtn.onclick = () => { simState.li5.playing = !simState.li5.playing; playBtn.classList.toggle('sel', simState.li5.playing); };
       const resetBtn = document.createElement('button');
-      resetBtn.className = 'lec12-chip'; resetBtn.textContent = '回到 t = 0';
+      resetBtn.className = 'lec12-chip'; resetBtn.innerHTML = texHTML('回到 $t = 0$');
       resetBtn.onclick = () => { simState.li5.t = 0; simState.li5.playing = false; playBtn.classList.remove('sel'); sl.value = '0'; };
       const sl = document.createElement('input');
       sl.type = 'range'; sl.min = '0'; sl.max = '2'; sl.step = '0.02'; sl.value = String(simState.li5.t);
@@ -155,29 +155,29 @@ export function lec12ProblemsBoard({ groups = null } = {}) {
       simCtrl.append(playBtn, resetBtn, sl);
       simState.li5._slider = sl;
     } else if (key === 'li6') {
-      simTitle.textContent = '交互验证 · 例 6 双向 + 周期波速多解（λ=8m, Δt=1s）';
+      simTitle.innerHTML = texHTML('交互验证 · 例 6 双向 + 周期波速多解（$\\lambda=8\\,\\mathrm{m},\\ \\Delta t=1\\,\\mathrm{s}$）');
       const addBtn = (txt, fn, sel) => {
-        const b = document.createElement('button'); b.className = 'lec12-chip' + (sel ? ' sel' : ''); b.textContent = txt;
+        const b = document.createElement('button'); b.className = 'lec12-chip' + (sel ? ' sel' : ''); b.innerHTML = texHTML(txt);
         b.onclick = () => { fn(); buildSimControls('li6'); }; simCtrl.appendChild(b);
       };
-      addBtn('向右传 (4n+1)', () => { simState.li6.dir = 1; }, simState.li6.dir > 0);
-      addBtn('向左传 (4n+3)', () => { simState.li6.dir = -1; }, simState.li6.dir < 0);
-      for (let n = 0; n <= 5; n++) addBtn(`n=${n}`, () => { simState.li6.n = n; }, simState.li6.n === n);
+      addBtn('向右传 ($4n+1$)', () => { simState.li6.dir = 1; }, simState.li6.dir > 0);
+      addBtn('向左传 ($4n+3$)', () => { simState.li6.dir = -1; }, simState.li6.dir < 0);
+      for (let n = 0; n <= 5; n++) addBtn(`$n=${n}$`, () => { simState.li6.n = n; }, simState.li6.n === n);
     } else if (key === 'l6_1') {
-      simTitle.textContent = '交互验证 · 练 6-1 锁死 PQ=10m 塞进 n 个完整波';
+      simTitle.innerHTML = texHTML('交互验证 · 练 6-1 锁死 $PQ=10\\,\\mathrm{m}$ 塞进 $n$ 个完整波');
       for (let n = 0; n <= 3; n++) {
         const b = document.createElement('button');
         b.className = 'lec12-chip' + (simState.l6_1.n === n ? ' sel' : '');
-        b.textContent = `n = ${n}`;
+        b.innerHTML = texHTML(`$n = ${n}$`);
         b.onclick = () => { simState.l6_1.n = n; buildSimControls('l6_1'); };
         simCtrl.appendChild(b);
       }
     } else if (key === 'l6_2') {
-      simTitle.textContent = '交互验证 · 练 6-2 空间多解 + 0~4s 路程对比';
+      simTitle.innerHTML = texHTML('交互验证 · 练 6-2 空间多解 + $0\\sim 4\\,\\mathrm{s}$ 路程对比');
       for (let k = 0; k <= 2; k++) {
         const b = document.createElement('button');
         b.className = 'lec12-chip' + (simState.l6_2.k === k ? ' sel' : '');
-        b.textContent = `k = ${k}`;
+        b.innerHTML = texHTML(`$k = ${k}$`);
         b.onclick = () => { simState.l6_2.k = k; buildSimControls('l6_2'); };
         simCtrl.appendChild(b);
       }

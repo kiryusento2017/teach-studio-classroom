@@ -19,25 +19,25 @@ const BI_OX = 740, BI_OY = 520, BI_N = 16, BI_GAP = 38, BI_V = 340, BI_DLY = BI_
 // 幕 1：两法判向波形参数（先 ① 平移法，再 ② 同侧法）
 const D_X0 = 120, D_X1 = 1320, D_Y0 = 460, D_AMP = 130, D_LAM = 680;
 const D_PILLS = [
-  { id: 'shift', label: '① 平移法 (±T/4)', x: 380, y: 830, w: 320, h: 64 },
-  { id: 'same',  label: '② 同侧法',        x: 740, y: 830, w: 280, h: 64 },
+  { id: 'shift', label: '① 平移法 ($\\pm\\frac{T}{4}$)', x: 380, y: 830, w: 320, h: 64 },
+  { id: 'same',  label: '② 同侧法',                       x: 740, y: 830, w: 280, h: 64 },
 ];
 
 // 幕 2：多解参数（上半：时间+双向；下半：空间周期）
 const M_X0 = 120, M_X1 = 1320, M_Y1 = 305, M_A1 = 88, M_LAM1 = 440;
 const M_BTNS = [
-  { id: 'dir_r', label: '向右 +1/4λ', x: 120, y: 446, w: 195, h: 54 },
-  { id: 'dir_l', label: '向左 −3/4λ', x: 330, y: 446, w: 195, h: 54 },
-  { id: 'n0',    label: 'n = 0',      x: 555, y: 446, w: 112, h: 54 },
-  { id: 'n1',    label: 'n = 1',      x: 682, y: 446, w: 112, h: 54 },
-  { id: 'n2',    label: 'n = 2',      x: 809, y: 446, w: 112, h: 54 },
-  { id: 'limit', label: '条件: T > Δt', x: 955, y: 446, w: 230, h: 54 },
+  { id: 'dir_r', label: '向右 $+\\frac{1}{4}\\lambda$', x: 120, y: 446, w: 195, h: 58 },
+  { id: 'dir_l', label: '向左 $-\\frac{3}{4}\\lambda$', x: 330, y: 446, w: 195, h: 58 },
+  { id: 'n0',    label: '$n = 0$',                      x: 555, y: 446, w: 112, h: 58 },
+  { id: 'n1',    label: '$n = 1$',                      x: 682, y: 446, w: 112, h: 58 },
+  { id: 'n2',    label: '$n = 2$',                      x: 809, y: 446, w: 112, h: 58 },
+  { id: 'limit', label: '条件：$T > \\Delta t$',        x: 955, y: 446, w: 230, h: 58 },
 ];
 const S_X0 = 240, S_X1 = 1200, S_Y = 774, S_A = 74;
 const S_BTNS = [
-  { id: 'sn0', label: 'n = 0 (3/4λ)',  x: 240, y: 904, w: 220, h: 54 },
-  { id: 'sn1', label: 'n = 1 (7/4λ)',  x: 490, y: 904, w: 220, h: 54 },
-  { id: 'sn2', label: 'n = 2 (11/4λ)', x: 740, y: 904, w: 235, h: 54 },
+  { id: 'sn0', label: '$n = 0\\;(\\frac{3}{4}\\lambda)$',  x: 240, y: 902, w: 225, h: 58 },
+  { id: 'sn1', label: '$n = 1\\;(\\frac{7}{4}\\lambda)$',  x: 490, y: 902, w: 225, h: 58 },
+  { id: 'sn2', label: '$n = 2\\;(\\frac{11}{4}\\lambda)$', x: 740, y: 902, w: 240, h: 58 },
 ];
 
 export function waveExtBoard({ part = 'all' } = {}) {
@@ -476,10 +476,8 @@ export function waveExtBoard({ part = 'all' } = {}) {
     ctx.lineWidth = 2;
     ctx.strokeStyle = disabled ? 'rgba(151,129,124,.25)' : (active ? C.accent : C.line);
     ctx.stroke();
-    ctx.fillStyle = disabled ? C.ink3 : (active ? '#fff' : C.ink);
-    ctx.font = `600 22px ${FONT}`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(r.label, r.x + r.w / 2, r.y + r.h / 2 + 1);
+    const col = disabled ? C.ink3 : (active ? '#fff' : C.ink);
+    api.tex(ctx, r.label, r.x + r.w / 2, r.y + r.h / 2 + 7, { size: 22, weight: 600, color: col, align: 'center' });
     if (disabled) {
       ctx.strokeStyle = C.ink3; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(r.x + 18, r.y + r.h / 2); ctx.lineTo(r.x + r.w - 18, r.y + r.h / 2); ctx.stroke();
@@ -866,8 +864,8 @@ export function waveExtBoard({ part = 'all' } = {}) {
     // P、Q 两锁定点（统一 3D 高光球体）
     const pY = S_Y + S_A, qY = S_Y;
     for (const [px, py, lbl, col, c0, c1] of [
-      [S_X0, pY, 'P (波谷)', C.accent, '#E0485A', '#7A0E1A'],
-      [S_X1, qY, 'Q (平衡位置 ↑)', C.blue, '#60A5FA', '#1D4ED8'],
+      [S_X0, pY, '$P$ (波谷)', C.accent, '#E0485A', '#7A0E1A'],
+      [S_X1, qY, '$Q$ (平衡位置 $\\uparrow$)', C.blue, '#60A5FA', '#1D4ED8'],
     ]) {
       ctx.save();
       ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);

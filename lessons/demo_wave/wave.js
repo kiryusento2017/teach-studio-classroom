@@ -661,12 +661,12 @@ export function waveBoard({ part = 'all' } = {}) {
       text(ctx, '振动图（4 个金点放平到时间轴）', 106, 786, { size: 23, color: C.gold, weight: 700 });
       arrow(ctx, PVB.x0 - 10, PVB.y, PVB.x1 + 14, PVB.y, 'rgba(46,21,25,.45)', 2, 11);
       text(ctx, '$t$', PVB.x1 + 20, PVB.y + 8, { size: 22, color: C.ink });
-      const tickLabs = ['0', 'T/4', 'T/2', '3T/4', 'T'];
+      const tickLabs = ['0', '\\frac{T}{4}', '\\frac{T}{2}', '\\frac{3T}{4}', 'T'];
       for (let k = 0; k <= 4; k++) {
         const tx = PVB.x0 + (PVB.x1 - PVB.x0) * (k / 4);
         ctx.strokeStyle = 'rgba(46,21,25,.2)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(tx, PVB.y - 6); ctx.lineTo(tx, PVB.y + 6); ctx.stroke();
-        text(ctx, `$${tickLabs[k]}$`, tx, PVB.y + 84, { size: 17, color: C.ink3, align: 'center' });
+        text(ctx, `$${tickLabs[k]}$`, tx, PVB.y + 88, { size: 19, color: C.ink3, align: 'center' });
       }
       ctx.strokeStyle = C.gold; ctx.lineWidth = 4; ctx.beginPath();
       for (let q = 0; q <= 160; q++) {
