@@ -2,7 +2,7 @@
 //   幕 0：起振方向与双向波（中间红球波源向上一拉 → 向左右对称传开 → 标出波前起振方向）
 //   幕 1：四种方法判方向 · ±T/4 波形（带动法 / 同侧法 / 上下坡法 / 拖动平移画 ±T/4 虚线波）
 //   幕 2：波的多解问题（上半：实线拖向右 1/4λ、向左 3/4λ、切 n=0,1,2 与 T>Δt 开关；下半：P、Q 锁死挤压空间波数 n）
-import { TWO_PI, biWaveY, waveState, multiSolTime, multiSolSpace } from './wave_math.js';
+import { TWO_PI, waveState, multiSolTime, multiSolSpace } from './wave_math.js';
 
 const PI = Math.PI;
 const C = {
@@ -13,8 +13,8 @@ const C = {
 };
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
 
-// 幕 0：双向波参数
-const BI_OX = 740, BI_OY = 520, BI_N = 15, BI_GAP = 40, BI_V = 260, BI_T = 1.8, BI_AMP = 115;
+// 幕 0：双向波参数（与 wave.js 同一套 3D 球体 + 小弹簧 + 实时延迟传播模型）
+const BI_OX = 740, BI_OY = 520, BI_N = 15, BI_GAP = 40, BI_V = 270, BI_DLY = BI_GAP / BI_V, BI_T = 1.65, BI_AMP = 110;
 
 // 幕 1：四法判向波形参数
 const D_X0 = 120, D_X1 = 1320, D_Y0 = 460, D_AMP = 130, D_LAM = 680;
@@ -45,13 +45,24 @@ const S_BTNS = [
 export function waveExtBoard() {
   let api = null;
   let ev = [];
+  // 双向波实时延迟队列（和 wave.js 同款物理引擎，手拉即传波、松手无缝衔接简谐，零顿挫）
+  let biSrcS = [];
+  let biSrc = { uy: 0, fy: 0, grab: false, motor: null };
   // 交互拖拽瞬态
-  let biGrab = { on: false, y0: 0, fy: 0 };
   let dirDrag = { on: false, x0: 0, baseShift: 0, liveShift: 0 };
   let mulDrag = { on: false, x0: 0, baseOff: 0, liveOff: 0 };
 
   const last = (type, T) => { let r = null; for (const e of ev) if (e.type === type && e.t <= T) r = e; return r; };
   const has = (type, T) => !!last(type, T);
+  const sampleAt = (arr, t) => {
+    if (!arr.length || t < arr[0].t) return 0;
+    if (t >= arr[arr.length - 1].t) return arr[arr.length - 1].uy;
+    let lo = 0, hi = arr.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; arr[m].t <= t ? lo = m : hi = m; }
+    const A = arr[lo], B = arr[hi], p = (t - A.t) / (B.t - A.t || 1);
+    return A.uy + (B.uy - A.uy) * p;
+  };
+  const biU = (k, T) => sampleAt(biSrcS, T - Math.abs(k) * BI_DLY);
   const sp = (t, resp = 0.45) => { if (t <= 0) return 0; const w = TWO_PI / resp; return 1 - (1 + w * t) * Math.exp(-w * t); };
   const fade = (T, type, resp = 0.55) => { const e = last(type, T); return e ? sp(T - e.t, resp) : 0; };
   const stageOf = T => (has('ext_s2', T) ? 2 : has('ext_s1', T) ? 1 : 0);
@@ -85,16 +96,29 @@ export function waveExtBoard() {
   }
   const curSpaceTarget = T => last('spacen', T)?.to ?? 0;
 
-  function sim() {}
+  function sim(dt, T) {
+    if (biSrc.grab) {
+      const follow = 1 - Math.exp(-dt / 0.025);
+      biSrc.uy += (biSrc.fy - biSrc.uy) * follow;
+    } else if (biSrc.motor) {
+      const m = biSrc.motor;
+      biSrc.uy = m.A * Math.sin(TWO_PI * (T - m.t0) / m.P + m.ph);
+    } else {
+      biSrc.uy *= Math.exp(-dt / 0.14);
+    }
+    if (biSrc.grab || biSrc.motor || Math.abs(biSrc.uy) > 0.05 || biSrcS.length) {
+      biSrcS.push({ t: T, uy: biSrc.uy });
+      while (biSrcS.length > 2 && biSrcS[1].t < T - 90) biSrcS.shift();
+    }
+  }
 
   // ── 命中检测 ──
   const inRect = (x, y, r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
   function hit(x, y, T) {
     const stg = stageOf(T);
     if (stg === 0) {
-      const pullE = last('bi_pull', T);
-      const oy = pullE ? BI_OY - biWaveY(0, T - pullE.t, { A: BI_AMP, T: BI_T, v: BI_V, dir: pullE.dir }) : BI_OY;
-      if (Math.hypot(x - BI_OX, y - oy) < 75) return 'bi_src';
+      const oy = BI_OY - biU(0, T);
+      if (Math.hypot(x - BI_OX, y - oy) < 80) return 'bi_src';
     }
     if (stg === 1 && y > D_Y0 - D_AMP - 70 && y < D_Y0 + D_AMP + 70 && x > D_X0 - 20 && x < D_X1 + 20) return 'dir_wave';
     if (stg === 2 && y > M_Y1 - M_A1 - 55 && y < M_Y1 + M_A1 + 55 && x > M_X0 - 20 && x < M_X1 + 20) return 'mul_wave';
@@ -102,22 +126,34 @@ export function waveExtBoard() {
   }
 
   function grab(h, x, y, T) {
-    if (h === 'bi_src') biGrab = { on: true, y0: y, fy: 0 };
+    if (h === 'bi_src') {
+      biSrc.grab = true; biSrc.motor = null; biSrc.fy = biSrc.uy;
+      if (!has('bi_start', T)) ev.push({ t: T, type: 'bi_start' });
+    }
     if (h === 'dir_wave') dirDrag = { on: true, x0: x, baseShift: curDirShift(T), liveShift: curDirShift(T) };
     if (h === 'mul_wave') mulDrag = { on: true, x0: x, baseOff: curMulOff(T), liveOff: curMulOff(T) };
   }
 
   function drag(h, x, y) {
-    if (h === 'bi_src') biGrab.fy = Math.max(-BI_AMP, Math.min(BI_AMP, BI_OY - y));
+    if (h === 'bi_src') biSrc.fy = Math.max(-BI_AMP, Math.min(BI_AMP, BI_OY - y));
     if (h === 'dir_wave') dirDrag.liveShift = Math.max(-0.5, Math.min(0.5, dirDrag.baseShift + (x - dirDrag.x0) / D_LAM));
     if (h === 'mul_wave') mulDrag.liveOff = Math.max(-1.75, Math.min(2.25, mulDrag.baseOff + (x - mulDrag.x0) / M_LAM1));
   }
 
   function release(h, T) {
     if (h === 'bi_src') {
-      const dir = biGrab.fy >= -15 ? 1 : -1;
-      biGrab.on = false;
-      ev.push({ t: T, type: 'bi_pull', dir });
+      biSrc.grab = false;
+      const u = biSrc.uy;
+      const dir = u >= -10 ? 1 : -1;
+      const A = Math.max(95, Math.abs(u));
+      // 位置与速度连续接续简谐波，松手零顿挫
+      const prev = biSrcS[Math.max(0, biSrcS.length - 4)];
+      const du = prev ? u - prev.uy : dir;
+      let ph = Math.asin(Math.max(-1, Math.min(1, u / A)));
+      if (du < 0) ph = PI - ph;
+      const m = { t0: T, A, P: BI_T, ph };
+      biSrc.motor = m;
+      ev.push({ t: T, type: 'bi_pull', dir, ...m });
       api.done('pull');
     }
     if (h === 'dir_wave') {
@@ -159,7 +195,10 @@ export function waveExtBoard() {
         ev.push({ t: T, type: 'bi_fronts' });
         api.done('fronts');
       } else if (!has('bi_pull', T) && Math.hypot(x - BI_OX, y - BI_OY) < 110) {
-        ev.push({ t: T, type: 'bi_pull', dir: 1 });
+        const m = { t0: T, A: BI_AMP, P: BI_T, ph: 0 };
+        biSrc.motor = m;
+        if (!has('bi_start', T)) ev.push({ t: T, type: 'bi_start' });
+        ev.push({ t: T, type: 'bi_pull', dir: 1, ...m });
         api.done('pull');
       }
       return;
@@ -226,9 +265,50 @@ export function waveExtBoard() {
     }
   }
 
-  function truncate(t) { ev = ev.filter(e => e.t <= t); }
+  function truncate(t) {
+    ev = ev.filter(e => e.t <= t);
+    biSrcS = biSrcS.filter(p => p.t <= t);
+    const ls = biSrcS[biSrcS.length - 1];
+    const lm = last('bi_pull', t);
+    biSrc = {
+      uy: ls?.uy ?? 0,
+      fy: ls?.uy ?? 0,
+      grab: false,
+      motor: lm ? { t0: lm.t0, A: lm.A, P: lm.P, ph: lm.ph } : null,
+    };
+  }
 
-  // ── 通用绘图辅助 ──
+  // ── 通用绘图辅助（与 wave.js 完全统一的 3D 球体高光贴图 + 投影 + 锯齿弹簧） ──
+  const sprites = {};
+  function sphere(r, c0, c1) {
+    const k = `${r}|${c0}|${c1}`;
+    if (sprites[k]) return sprites[k];
+    const cv = document.createElement('canvas'); cv.width = cv.height = r * 4;
+    const g = cv.getContext('2d');
+    const grd = g.createRadialGradient(r * 2 - r * 0.35, r * 2 - r * 0.4, r * 0.1, r * 2, r * 2, r);
+    grd.addColorStop(0, '#fff'); grd.addColorStop(0.22, c0); grd.addColorStop(1, c1);
+    g.fillStyle = grd; g.beginPath(); g.arc(r * 2, r * 2, r, 0, TWO_PI); g.fill();
+    return sprites[k] = cv;
+  }
+  function drawSphere(ctx, x, y, r, c0, c1, alpha = 1, scale = 1) {
+    if (alpha <= 0.01) return;
+    ctx.save(); ctx.globalAlpha *= alpha;
+    ctx.fillStyle = 'rgba(94,27,34,.18)';
+    ctx.beginPath(); ctx.ellipse(x + 5, y + r * 0.95 * scale + 7, r * 0.8 * scale, r * 0.22 * scale, 0, 0, TWO_PI); ctx.fill();
+    const s = sphere(r, c0, c1);
+    ctx.drawImage(s, x - r * 2 * scale, y - r * 2 * scale, r * 4 * scale, r * 4 * scale);
+    ctx.restore();
+  }
+  function zig(ctx, x0, y0, x1, y1) {
+    const L = Math.hypot(x1 - x0, y1 - y0); if (L < 2) return;
+    const ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = -uy, ny = ux, n = 5, lead = Math.min(14, L * 0.3);
+    ctx.beginPath(); ctx.moveTo(x0 + ux * lead, y0 + uy * lead);
+    for (let k = 1; k <= n; k++) {
+      const q = lead + (L - 2 * lead) * (k - 0.5) / n, s = k % 2 ? 5 : -5;
+      ctx.lineTo(x0 + ux * q + nx * s, y0 + uy * q + ny * s);
+    }
+    ctx.lineTo(x1 - ux * lead, y1 - uy * lead); ctx.stroke();
+  }
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -267,11 +347,12 @@ export function waveExtBoard() {
     ctx.restore();
   }
 
-  // ── 渲染幕 0：起振方向与双向波 ──
+  // ── 渲染幕 0：起振方向与双向波（与第 1 幕完全一体的 3D 高光球体 + 锯齿小弹簧 + 实时延迟传波） ──
   function renderBiWave(ctx, T) {
+    const startE = last('bi_start', T) ?? last('bi_pull', T);
     const pullE = last('bi_pull', T);
     const showFronts = has('bi_fronts', T);
-    const dt = pullE ? Math.max(0, T - pullE.t) : 0;
+    const dt = startE ? Math.max(0, T - startE.t) : 0;
     const dir = pullE ? pullE.dir : 1;
 
     api.tex(ctx, '波源 $O$ 在中央：同时向左右两侧传播', 120, 128, { size: 30, weight: 700, color: C.ink });
@@ -279,7 +360,7 @@ export function waveExtBoard() {
 
     // 平衡位置参考线
     ctx.save();
-    ctx.strokeStyle = 'rgba(151,129,124,.35)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+    ctx.strokeStyle = 'rgba(151,129,124,.28)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
     ctx.beginPath(); ctx.moveTo(BI_OX - BI_N * BI_GAP - 30, BI_OY); ctx.lineTo(BI_OX + BI_N * BI_GAP + 30, BI_OY); ctx.stroke();
     ctx.restore();
 
@@ -287,61 +368,54 @@ export function waveExtBoard() {
     if (showFronts) {
       ctx.save();
       ctx.strokeStyle = 'rgba(184,29,44,.22)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
-      ctx.beginPath(); ctx.moveTo(BI_OX, 250); ctx.lineTo(BI_OX, 780); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(BI_OX, 250); ctx.lineTo(BI_OX, 760); ctx.stroke();
       ctx.restore();
     }
 
-    // 连续波曲线
-    ctx.save();
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.beginPath();
-    for (let dx = -BI_N * BI_GAP; dx <= BI_N * BI_GAP; dx += 4) {
-      let uy = 0;
-      if (biGrab.on && Math.abs(dx) < 60) uy = biGrab.fy * Math.cos((dx / 60) * (PI / 2));
-      else if (pullE) uy = biWaveY(dx, dt, { A: BI_AMP, T: BI_T, v: BI_V, dir });
-      const x = BI_OX + dx, y = BI_OY - uy;
-      if (dx === -BI_N * BI_GAP) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    // 计算全部 2*BI_N + 1 颗质点位置（严格由延迟队列 biU(k, T) 驱动，零顿挫）
+    const pts = [];
+    for (let k = -BI_N; k <= BI_N; k++) {
+      pts.push({ k, x: BI_OX + k * BI_GAP, y: BI_OY - biU(k, T) });
     }
-    ctx.stroke();
+
+    // 锯齿小弹簧（与第 1 幕完全同款）
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(107,107,115,.75)'; ctx.lineWidth = 2;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      zig(ctx, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
+    }
     ctx.restore();
 
-    // 离散质点
-    for (let k = -BI_N; k <= BI_N; k++) {
-      const dx = k * BI_GAP;
-      let uy = 0;
-      if (biGrab.on && k === 0) uy = biGrab.fy;
-      else if (pullE) uy = biWaveY(dx, dt, { A: BI_AMP, T: BI_T, v: BI_V, dir });
-      const x = BI_OX + dx, y = BI_OY - uy;
-      ctx.save();
-      ctx.beginPath(); ctx.arc(x, y, k === 0 ? 15 : 8, 0, TWO_PI);
-      ctx.fillStyle = k === 0 ? C.accent : (Math.abs(uy) > 2 ? C.ink : C.ink3);
-      ctx.fill();
-      if (k === 0) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
-      ctx.restore();
-    }
+    // 波前索引（若已启动）
+    const frontIdx = startE ? Math.min(BI_N, Math.round((dt * BI_V) / BI_GAP)) : -1;
 
-    api.tex(ctx, '波源 $O$', BI_OX, BI_OY + 165, { size: 22, weight: 700, color: C.accent, align: 'center' });
+    // 3D 立体金属质点球（由外向内绘制，最后画中央大红波源）
+    for (const p of pts) {
+      if (p.k === 0) continue;
+      const isFront = showFronts && frontIdx > 0 && Math.abs(p.k) === frontIdx;
+      if (isFront) drawSphere(ctx, p.x, p.y, 17, '#F2B84B', '#8A5A12');
+      else drawSphere(ctx, p.x, p.y, 14, '#9FB2C2', '#3E5566');
+    }
+    const oPt = pts[BI_N];
+    drawSphere(ctx, oPt.x, oPt.y, 22, '#E0485A', '#7A0E1A');
+
+    api.tex(ctx, '波源 $O$', BI_OX, Math.max(oPt.y, BI_OY) + 66, { size: 24, weight: 700, color: C.accent, align: 'center' });
 
     // 波前标注与起振箭头
-    if (pullE) {
+    if (startE) {
       const frontDist = Math.min(BI_N * BI_GAP, dt * BI_V);
       const lx = BI_OX - frontDist, rx = BI_OX + frontDist;
-      const arrDy = dir > 0 ? -68 : 68;
-      // 左右传播方向小标
+      const arrDy = dir > 0 ? -72 : 72;
       drawArrow(ctx, BI_OX - 50, 275, BI_OX - 170, 275, C.blue, 4);
       drawArrow(ctx, BI_OX + 50, 275, BI_OX + 170, 275, C.blue, 4);
       api.tex(ctx, '向左传', BI_OX - 110, 250, { size: 21, weight: 600, color: C.blue, align: 'center' });
       api.tex(ctx, '向右传', BI_OX + 110, 250, { size: 21, weight: 600, color: C.blue, align: 'center' });
 
-      if (frontDist > 30) {
+      if (showFronts && frontDist > 30) {
         for (const fx of [lx, rx]) {
-          ctx.save();
-          ctx.strokeStyle = C.accent; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(fx, BI_OY, 16, 0, TWO_PI); ctx.stroke();
-          ctx.restore();
-          if (showFronts) {
-            drawArrow(ctx, fx, BI_OY, fx, BI_OY + arrDy, C.accent, 5);
-            api.tex(ctx, dir > 0 ? '起振 ↑' : '起振 ↓', fx, BI_OY + arrDy + (dir > 0 ? -24 : 34), { size: 22, weight: 700, color: C.accent, align: 'center' });
-          }
+          drawArrow(ctx, fx, BI_OY, fx, BI_OY + arrDy, C.accent, 5);
+          api.tex(ctx, dir > 0 ? '起振 ↑' : '起振 ↓', fx, BI_OY + arrDy + (dir > 0 ? -24 : 34), { size: 22, weight: 700, color: C.accent, align: 'center' });
         }
       }
     }
@@ -412,10 +486,10 @@ export function waveExtBoard() {
         ctx.save();
         ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]);
         ctx.beginPath(); ctx.moveTo(px2, py2); ctx.lineTo(pt.x, py2); ctx.stroke();
-        ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(px2, py2, 9, 0, TWO_PI); ctx.fill();
         ctx.restore();
+        drawSphere(ctx, px2, py2, 11, '#F2B84B', '#8A5A12');
         drawArrow(ctx, pt.x, pt.y, pt.x, pt.y + (up ? -72 : 72), col, 5);
-        api.tex(ctx, `${pt.label}'(先振)`, px2 - 14, py2 + (up ? -22 : 34), { size: 20, weight: 600, color: C.gold, align: 'right' });
+        api.tex(ctx, `${pt.label}'(先振)`, px2 - 16, py2 + (up ? -22 : 34), { size: 20, weight: 600, color: C.gold, align: 'right' });
       }
       api.tex(ctx, '振动本质：后振质点重复靠近波源一侧的先振邻点（谁在前，就跟着谁走）', 180, 745, { size: 23, weight: 600, color: C.ink });
     }
@@ -461,13 +535,14 @@ export function waveExtBoard() {
       api.tex(ctx, shift === 0 ? fracTxt : `传播本质：$${fracTxt}$`, 180, 745, { size: 23, weight: 600, color: C.gold });
     }
 
-    // 绘制 A、B、C 三质点
-    for (const [pt, col] of [[ptA, C.accent], [ptB, C.blue], [ptC, C.gold]]) {
-      ctx.save();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pt.x, pt.y, 10, 0, TWO_PI); ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.restore();
-      api.tex(ctx, `$${pt.label}$`, pt.x - 24, pt.y - 10, { size: 24, weight: 700, color: col });
+    // 绘制 A、B、C 三质点（统一使用 3D 高光球体）
+    for (const [pt, col, c0, c1] of [
+      [ptA, C.accent, '#E0485A', '#7A0E1A'],
+      [ptB, C.blue,   '#60A5FA', '#1D4ED8'],
+      [ptC, C.gold,   '#F2B84B', '#8A5A12'],
+    ]) {
+      drawSphere(ctx, pt.x, pt.y, 13, c0, c1);
+      api.tex(ctx, `$${pt.label}$`, pt.x - 28, pt.y - 12, { size: 24, weight: 700, color: col });
     }
 
     for (const r of D_PILLS) drawPill(ctx, r, m === r.id);
@@ -531,13 +606,11 @@ export function waveExtBoard() {
     ctx.stroke();
     ctx.restore();
 
-    // 追踪波峰位移箭头
+    // 追踪波峰位移箭头（3D 高光红球）
     const pk0 = M_X0 + 0.25 * M_LAM1;
     const pkNow = Math.max(M_X0 + 20, Math.min(M_X1 - 20, pk0 + off * M_LAM1));
-    ctx.save();
-    ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(pkNow, M_Y1 - M_A1, 9, 0, TWO_PI); ctx.fill();
-    ctx.restore();
-    if (Math.abs(pkNow - pk0) > 18) drawArrow(ctx, pk0, M_Y1 - M_A1 - 24, pkNow, M_Y1 - M_A1 - 24, C.accent, 3.5);
+    drawSphere(ctx, pkNow, M_Y1 - M_A1, 12, '#E0485A', '#7A0E1A');
+    if (Math.abs(pkNow - pk0) > 18) drawArrow(ctx, pk0, M_Y1 - M_A1 - 26, pkNow, M_Y1 - M_A1 - 26, C.accent, 3.5);
 
     // 实时通解显示
     const sol = multiSolTime(nVal, { lambda: 8, dt: 0.2, fracRight: 0.25, dir });
@@ -587,16 +660,17 @@ export function waveExtBoard() {
     ctx.stroke();
     ctx.restore();
 
-    // P、Q 两锁定点
+    // P、Q 两锁定点（统一 3D 高光球体）
     const pY = S_Y + S_A, qY = S_Y;
-    for (const [px, py, lbl, col] of [[S_X0, pY, 'P (波谷)', C.accent], [S_X1, qY, 'Q (平衡位置 ↑)', C.blue]]) {
+    for (const [px, py, lbl, col, c0, c1] of [
+      [S_X0, pY, 'P (波谷)', C.accent, '#E0485A', '#7A0E1A'],
+      [S_X1, qY, 'Q (平衡位置 ↑)', C.blue, '#60A5FA', '#1D4ED8'],
+    ]) {
       ctx.save();
       ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
       ctx.beginPath(); ctx.moveTo(px, S_Y - S_A - 18); ctx.lineTo(px, S_Y + S_A + 18); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, 11, 0, TWO_PI); ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
       ctx.restore();
+      drawSphere(ctx, px, py, 14, c0, c1);
       api.tex(ctx, lbl, px, S_Y - S_A - 28, { size: 21, weight: 700, color: col, align: 'center' });
     }
     drawArrow(ctx, S_X1, qY, S_X1, qY - 62, C.blue, 4.5);
@@ -644,8 +718,8 @@ export function waveExtBoard() {
       ring(BI_OX, BI_OY, 34);
       ghost([[BI_OX, BI_OY - 18], [BI_OX, BI_OY - 125]]);
     } else if (id === 'fronts') {
-      const pullE = last('bi_pull', T);
-      const fd = pullE ? Math.min(BI_N * BI_GAP, Math.max(120, (T - pullE.t) * BI_V)) : 260;
+      const startE = last('bi_start', T) ?? last('bi_pull', T);
+      const fd = startE ? Math.min(BI_N * BI_GAP, Math.max(120, (T - startE.t) * BI_V)) : 260;
       ring(BI_OX - fd, BI_OY, 32);
       ring(BI_OX + fd, BI_OY, 32);
     } else if (id === 'm_drive') {
@@ -698,7 +772,7 @@ export function waveExtBoard() {
     {
       name: '起振方向、四法判向与波的多解',
       steps: [
-        { id: 'pull', hint: '抓住中间红球往上拉一下再松手', note: '波源在中央，振动同时向左右对称传开', auto: () => path(q => [BI_OX, BI_OY - 95 * Math.sin(q * PI)], 0.5) },
+        { id: 'pull', hint: '抓住中间红球往上拉一下再松手', note: '波源在中央，振动同时向左右对称传开', auto: () => path(q => [BI_OX, BI_OY - BI_AMP * Math.sin(q * TWO_PI * 0.75)], 1.2) },
         { id: 'fronts', hint: '在波形区点一下，标出左右波前起振方向', note: '所有质点起振方向与波源一致；双向波关于波源对称', auto: () => tapAt(BI_OX + 200, BI_OY) },
         Wr('w_init', '起振方向：介质中所有质点的起振方向都与波源相同；同介质双向波关于波源对称。'),
         { id: 'm_drive', hint: '点「① 带动法」', note: '受迫振动本质：后振质点重复先振邻点', auto: () => tapAt(D_PILLS[0].x + 90, D_PILLS[0].y + 30) },

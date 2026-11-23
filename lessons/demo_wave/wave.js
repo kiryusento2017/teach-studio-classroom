@@ -93,9 +93,19 @@ export function waveBoard() {
   function sim(dt, T) {
     sound(has('spk', T) && api?.act === 0 && has('act4', T) && !has('act5', T) && dt < 0.1, snd.f);
     if (has('rope', T)) {
-      if (src.grab) { src.ux = src.fx; src.uy = src.fy; }
-      else if (src.motor) { const m = src.motor, u = m.A * Math.sin(2 * PI * (T - m.t0) / m.P + m.ph); src.ux = m.axis === 'x' ? u : 0; src.uy = m.axis === 'y' ? u : 0; }
-      else { const k = Math.exp(-dt / 0.15); src.ux *= k; src.uy *= k; }
+      const decay = Math.exp(-dt / 0.14);
+      if (src.grab) {
+        const follow = 1 - Math.exp(-dt / 0.025);
+        if (src.axis === 'y') { src.uy += (src.fy - src.uy) * follow; src.ux *= decay; }
+        else if (src.axis === 'x') { src.ux += (src.fx - src.ux) * follow; src.uy *= decay; }
+        else { src.ux += (src.fx - src.ux) * follow; src.uy += (src.fy - src.uy) * follow; }
+      } else if (src.motor) {
+        const m = src.motor, u = m.A * Math.sin(2 * PI * (T - m.t0) / m.P + m.ph);
+        if (m.axis === 'x') { src.ux = u; src.uy *= decay; }
+        else { src.uy = u; src.ux *= decay; }
+      } else {
+        src.ux *= decay; src.uy *= decay;
+      }
       srcS.push({ t: T, ux: src.ux, uy: src.uy });
     }
     if (has('spk', T)) { snd.ph += 2 * PI * snd.f * dt; phS.push({ t: T, ph: snd.ph, f: snd.f }); }
@@ -108,9 +118,13 @@ export function waveBoard() {
     if (zc.length < 3) return null;
     const ints = zc.slice(1).map((t, k) => t - zc[k]).slice(-4);
     const P = Math.min(3, Math.max(0.35, 2 * ints.reduce((p, q) => p + q, 0) / ints.length));
-    const A = Math.min(axis === 'x' ? LX : 150, Math.max(axis === 'x' ? 14 : 30, Math.max(...rec.filter(p => p.t > T - P).map(p => Math.abs(p[key])))));
-    const u = src[key], du = rec.length > 1 ? rec[rec.length - 1][key] - rec[rec.length - 2][key] : 0;
-    let ph = Math.asin(Math.max(-1, Math.min(1, u / A))); if (du < 0) ph = PI - ph;
+    const u = src[key];
+    const peak = Math.max(...rec.filter(p => p.t > T - P).map(p => Math.abs(p[key])));
+    const A = Math.min(axis === 'x' ? LX : 150, Math.max(axis === 'x' ? 14 : 30, peak, Math.abs(u)));
+    const prev = rec[Math.max(0, rec.length - 4)];
+    const du = prev ? u - prev[key] : 0;
+    let ph = Math.asin(Math.max(-1, Math.min(1, u / A)));
+    if (du < 0) ph = PI - ph;
     return { t0: T, A, P, ph, axis };
   }
 
@@ -153,8 +167,8 @@ export function waveBoard() {
     if (h === 'src') {
       const dx = x - src.gx, dy = y - src.gy;
       if (!src.axis && Math.hypot(dx, dy) > 22) src.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      if (src.axis === 'y') { src.fy = Math.max(-150, Math.min(150, ropeY(T) - y)); src.fx = 0; }
-      if (src.axis === 'x') { src.fx = rubber(x - RX0, LX); src.fy = 0; }
+      if (src.axis === 'y') src.fy = Math.max(-150, Math.min(150, ropeY(T) - y));
+      if (src.axis === 'x') src.fx = rubber(x - RX0, LX);
     }
     if (h === 'knob') snd.f = Math.max(0.5, Math.min(1.8, snd.f0 - (y - snd.ky) / 220));
     if (h === 'wf' && Math.hypot(x - wf.x, y - wf.y) > 30) wf.down = 0;      // 手指划开了，就不算按住
