@@ -289,8 +289,11 @@ export function waveBoard() {
       if (cE) { const gx = RX0 + (cE.c - 0.5) * GAP + 20; if (minX < gx - 15 && maxX > gx + 15 && Math.abs(dx) > 50 && Math.abs((minY + maxY) / 2 - ry) < 120) { ev.push({ t: T, type: 'join' }); api.done('join'); } }
       return;
     }
-    if (st === 'snap' && maxX - minX > (XR - RX0) * 0.7 && minY < ry - 60 && maxY > ry + 60 && Math.hypot(dx, dy) < 380) {
-      ev.push({ t: T, type: 'snap', wave: freezeWave(T) }); api.flash(); api.done('snap'); return;
+    if (st === 'snap' && maxX - minX > (XR - RX0) * 0.7 && Math.hypot(dx, dy) < 380) {
+      const ry0 = ropeY(Math.max(0, T - 1.0));
+      if ((minY < ry - 45 && maxY > ry + 45) || (minY < ry0 - 45 && maxY > ry0 + 45)) {
+        ev.push({ t: T, type: 'snap', wave: freezeWave(T) }); api.flash(); api.done('snap'); return;
+      }
     }
     if (st === 'vg' && dy > 120 && Math.abs(dx) < 120 && y0 > ry + 30) {
       const i = Math.round((x0 - RX0) / GAP);
@@ -592,8 +595,8 @@ export function waveBoard() {
         if (!(shE && shE.ok && shE.t >= askE.t)) text(ctx, '?', x + 12, y - 12, { size: 32, color: C.blue, weight: 800 });
         else {                                                         // 往右推一点：这一点新的高度 = 左边邻居现在的高度
           const up = rowU(i - 0.5) > rowU(i);
-          arrow(ctx, x + 20, y, x + 20, y + (up ? -44 : 44), C.blue, 5, 14);
-          text(ctx, up ? '向上振' : '向下振', x + 30, y + (up ? -30 : 46), { size: 22, color: C.blue, weight: 700 });
+          arrow(ctx, x + 20, y, x + 20, y + (up ? -34 : 34), C.blue, 5, 13);
+          text(ctx, up ? '向上振' : '向下振', x + 32, y + (up ? -12 : 34), { size: 22, color: C.blue, weight: 700 });
         }
         if (shE && !shE.ok && shE.t >= askE.t) text(ctx, '要沿传播方向（往右）推', PW.x0 + 10, PW.y + 64, { size: 22, color: C.accent, weight: 600, alpha: Math.max(0, 1 - (T - shE.t) / 2.5) });
       }
@@ -640,24 +643,24 @@ export function waveBoard() {
       { id: 'rope', hint: '从左到右划一条长横线', note: '「一排小球，用小弹簧连着——这就是介质。」', auto: () => path(q => [RX0 + (XR - RX0) * q, RY + 10 * Math.sin(q * 6)], 0.8) },
       { id: 'shake', hint: '抓住最左边的红球，上下抖几下再松手', note: '一个带一个，振动传了出去。松手后它按你的节奏继续振。', auto: (c, T) => shakeY(T) },
       { id: 'pick', hint: '点绳上随便一个球', note: '「它跟着波往前跑了吗？」——没有，只在原地上下振。', auto: (c, T) => { const [x, y] = beadXY(14, T + 0.05); return tapAt(x, y); } },
-      Wr('w1', '机械波：振动在介质中的传播。各质点只在平衡位置附近振动，不随波迁移。'),
+      Wr('w1', '机械波：振动在介质中的传播，传递能量与信息。各质点只在平衡位置附近振动，不随波迁移。'),
       { id: 'cut', hint: '竖着一刀，把它从中间切断', note: '「没有介质会怎样？」', auto: (c, T) => { const x = xOf(18), ry = ropeY(T); return path(q => [x + 20 * q, ry - 160 + 320 * q], 0.35); } },
       { id: 'join', hint: '横着一笔跨过断口，把它接上', note: '接上以后，振动又传过去了。', auto: (c, T) => { const cc = last('cut', T)?.c ?? 18, gx = RX0 + (cc - 0.5) * GAP + 20, ry = ropeY(T); return path(q => [gx - 70 + 140 * q, ry + 4], 0.35); } },
-      Wr('w2', '形成条件：波源 + 介质。机械波不能在真空中传播。'),
+      Wr('w2', '形成条件：波源 + 介质（真空不传声）；波源停振时，已发出的波不会立即停止传播。'),
       { id: 'long', hint: '抓住红球，左右抖', note: '振动方向和传播方向在一条线上：纵波。', auto: (c, T) => shakeX(T) },
       { id: 'trans', hint: '再抓住红球，上下抖', note: '振动方向和传播方向垂直：横波。', auto: (c, T) => shakeY(T) },
-      Wr('w3', '横波：振动方向 $\\perp$ 传播方向；纵波：振动方向 $\\parallel$ 传播方向（声波是纵波）。'),
+      Wr('w3', '横波（峰/谷）：振向 $\\perp$ 传向；纵波（密/疏，如声波）：振向 $\\parallel$ 传向；相邻波峰或密部间距 $=\\lambda$。'),
       { id: 'speaker', hint: '点左边的喇叭，让它发声', note: '「声音从空气传进水里，会发生什么？」红线是图像，不是声音的样子。', auto: () => tapAt(95, SYC) },
       { id: 'probes', hint: '在空气里点一处，再在水里点一处', note: '两处各显示「每秒振几次」——一样多。', auto: () => [...tapAt(420, SYC), ...tapAt(1050, SYC).map(q => ({ ...q, at: q.at + 0.6 }))] },
       { id: 'knob', hint: '按住下面的旋钮往上拖，换个音调', note: '空气里的数先变，等新的声音传到水里，水里的数也变成一样——频率由喇叭决定。两边速度不变，$\\lambda$ 跟着变。', auto: () => path(q => [300, 900 - 120 * q], 0.8) },
       Wr('w4', '$v=\\lambda f$。波速由介质决定；频率由波源决定，进入新介质频率不变，波长随之改变。'),
       { id: 'conflict', hint: '在黑板上点一下', note: '「这两张图，是一回事吗？」——先让学生说。', auto: () => tapAt(740, 640) },
-      { id: 'snap', hint: '一笔圈住整根绳子（拍照）', note: '「咔」——这一瞬间所有点的位置。', auto: (c, T) => { const ry = ropeY(T); return path(q => [730 + 700 * Math.cos(2 * PI * q + PI), ry + 200 * Math.sin(2 * PI * q + PI)], 1.0); } },
-      Wr('w5', '波形图：同一时刻、所有质点；横轴是位置 $x$，读 $\\lambda$、$A$。'),
+      { id: 'snap', hint: '一笔圈住整根绳子（拍照）', note: '「咔」——这一瞬间所有点的位置。', auto: () => path(q => [730 + 700 * Math.cos(2 * PI * q + PI), RYE + 190 * Math.sin(2 * PI * q + PI)], 1.0) },
+      Wr('w5', '波形图：同一时刻、所有质点（简谐波各点振幅相同）；横轴位置 $x$，读 $\\lambda$、$A$。'),
       { id: 'vg', hint: '在绳上某一点正下方，往下竖着划一笔', note: '跟住这一个点，记下它每一刻的位置。', auto: (c, T) => { const x = xOf(24), ry = ropeY(T); return path(q => [x, ry + 190 + 140 * q], 0.4); } },
       Wr('w6', '振动图：一个质点、所有时刻；横轴是时间 $t$，读 $T$、$A$。'),
       { id: 'film', hint: '再圈一次绳子：开始连拍', note: '每隔一小会儿拍一张，照片从绳上落下来，一直往下流。按住画面不放可以定格。', auto: (c, T) => { const ry = ropeY(T); return path(q => [730 + 700 * Math.cos(2 * PI * q + PI), ry + 150 * Math.sin(2 * PI * q + PI)], 1.0); } },
-      { id: 'row', hint: '点下面任意一张照片（一行）', note: '横着看一行：这一刻所有点的位置——就是波形图。它被留在了右下角。', auto: () => tapAt(740, WY0 + 4 * RH) },
+      { id: 'row', hint: '点下面任意一张照片（一行）', note: '横着看一行：这一刻所有点的位置——就是波形图。它被留在了右下角。', auto: (c, T) => { const f = filmE(T), wait = f ? Math.max(0, 0.75 - (T - f.t)) : 0; return tapAt(740, WY0 + 4 * RH).map(q => ({ ...q, at: q.at + wait })); } },
       { id: 'col', hint: '点绳子上的某一点', note: '每张照片上同一个点连成一竖列；把这一列放平——就是这个点的振动图。', auto: (c, T) => { const [x, y] = beadXY(20, T); return tapAt(x, y); } },
       Wr('w7', '两张图是同一列波「读」出来的：横着读（同一时刻）→ 波形图；竖着读（同一个点）→ 振动图。'),
       { id: 'ridge', hint: '在照片上点一个波峰', note: '同一个波峰在越晚拍的照片里越往右——这道斜纹越斜，波跑得越快。', auto: (c, T) => {

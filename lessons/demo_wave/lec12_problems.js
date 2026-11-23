@@ -47,7 +47,7 @@ export function lec12ProblemsBoard() {
       </div>
       <div class="lec12-actions">
         <button class="lec12-ans-btn" type="button">显示答案与解析</button>
-        <span class="lec12-hint-tip">右侧留白可直接开左下「粉笔」演算；点上方标签或按翻页笔切换题目</span>
+        <span class="lec12-hint-tip">开左下「粉笔」可直接在题图与空白处圈画演算；点上方标签或按翻页笔切换题目</span>
       </div>`;
     stage.insertBefore(layer, stage.querySelector('.bd-ink'));
     tabsEl = layer.querySelector('.lec12-tabs');
@@ -64,7 +64,10 @@ export function lec12ProblemsBoard() {
       ansBtn.classList.toggle('open', ansOpen);
       ansBtn.textContent = ansOpen ? '隐藏答案与解析' : '显示答案与解析';
       const box = cardEl.querySelector('.lec12-ans');
-      if (box) box.classList.toggle('open', ansOpen);
+      if (box) {
+        box.classList.toggle('open', ansOpen);
+        if (ansOpen) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     };
   }
 
