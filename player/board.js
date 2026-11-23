@@ -126,6 +126,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     const st = cur();
     note.innerHTML = st ? `<small>第 ${a + 1} 幕 · 第 ${s + 1} 步</small><b>${texHTML(st.hint)}</b>${st.note ? `<p>${texHTML(st.note)}</p>` : ''}<i>忘了就按翻页笔「下一步」，黑板替你做</i>` : '<b>这一段讲完了</b>';
     note.classList.toggle('on', practice);
+    nextActBtn.classList.toggle('bd-next-hint', manualActNav && ended() && a + 1 < acts.length);
   }
   refreshUI();
 
@@ -238,6 +239,10 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
       ctx.strokeStyle = `rgba(184,29,44,${0.45 + 0.35 * pulse})`; ctx.setLineDash([8, 8]); ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(NX, y - 8); ctx.lineTo(NX + NW - 40, y - 8); ctx.stroke(); ctx.setLineDash([]);
       ctx.font = `600 20px ${NFONT}`; ctx.fillStyle = `rgba(184,29,44,${0.55 + 0.35 * pulse})`; ctx.fillText('✎ 点这里写板书', NX, y + 22);
+    } else if (manualActNav && ended() && a + 1 < acts.length) {
+      const pulse = 0.5 + 0.5 * Math.sin(T * 3.5);
+      ctx.font = `600 20px ${NFONT}`; ctx.fillStyle = `rgba(184,29,44,${0.55 + 0.35 * pulse})`;
+      ctx.fillText('✓ 本幕已讲完 → 点左下「下一幕」', NX, y + 18);
     }
     ctx.restore();
   }

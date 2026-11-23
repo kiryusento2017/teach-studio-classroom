@@ -28,9 +28,9 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
 .bd-menu .bd-home { color:var(--ink3); font-size:20px; }
 
 /* 左下角：倒带、板擦，竖着贴住屏幕左边缘（像一个拉手） */
-.bd-dock { position:absolute; left:0; bottom:calc(28px * var(--s)); display:flex; flex-direction:column; gap:4px; padding:6px 6px 6px 0;
-  border-radius:0 18px 18px 0; background:rgba(255,255,255,.6); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
-  box-shadow:0 8px 28px rgba(46,21,25,.10); transform:scale(var(--s)); transform-origin:0 100%; opacity:.75; transition:opacity .2s; }
+.bd-dock { position:absolute; left:0; bottom:calc(14px * var(--s)); display:flex; flex-direction:column; gap:3px; padding:5px 6px 5px 0;
+  border-radius:0 18px 18px 0; background:rgba(255,255,255,.72); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  box-shadow:0 8px 28px rgba(46,21,25,.10); transform:scale(var(--s)); transform-origin:0 100%; opacity:.88; transition:opacity .2s; }
 .bd-dock:hover { opacity:1; }
 /* 粉笔层：盖在公式上面，不接手指 */
 .bd-ink { position:absolute; left:0; top:0; pointer-events:none; }
@@ -41,7 +41,15 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
 .bd-colors.on { opacity:1; pointer-events:auto !important; }
 .bd-colors button { width:34px; height:34px; border-radius:50%; border:3px solid #fff; background:var(--c); box-shadow:0 0 0 1px rgba(46,21,25,.15); cursor:pointer; padding:0; }
 .bd-colors button.sel { box-shadow:0 0 0 3px var(--c); }
-.bd-dock .bd-btn { flex-direction:column; gap:2px; width:64px; height:64px; padding:0; border-radius:0 14px 14px 0; font-size:15px; }
+.bd-dock .bd-btn { flex-direction:column; gap:2px; width:62px; height:54px; padding:0; border-radius:0 14px 14px 0; font-size:14px; }
+.bd-dock .bd-btn.bd-next-hint {
+  border:2.5px dashed var(--accent); color:var(--accent); background:rgba(184,29,44,.10);
+  animation:bdNextPulse 1.3s ease-in-out infinite;
+}
+@keyframes bdNextPulse {
+  0%, 100% { box-shadow:0 0 0 0 rgba(184,29,44,.15); }
+  50% { box-shadow:0 0 0 6px rgba(184,29,44,.28); }
+}
 
 .bd-btn { min-width:52px; height:52px; padding:0 14px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px; font:600 20px var(--sans);
   color:var(--ink2); cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none; transition:transform .16s, background .2s, color .2s; }

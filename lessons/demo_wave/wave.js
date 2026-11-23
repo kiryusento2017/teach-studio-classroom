@@ -91,7 +91,7 @@ export function waveBoard() {
 
   // ── 物理推进 ──
   function sim(dt, T) {
-    sound(has('spk', T) && api?.act === 3 && dt < 0.1, snd.f);
+    sound(has('spk', T) && api?.act === 1 && dt < 0.1, snd.f);
     if (has('rope', T)) {
       if (src.grab) { src.ux = src.fx; src.uy = src.fy; }
       else if (src.motor) { const m = src.motor, u = m.A * Math.sin(2 * PI * (T - m.t0) / m.P + m.ph); src.ux = m.axis === 'x' ? u : 0; src.uy = m.axis === 'y' ? u : 0; }
@@ -133,12 +133,12 @@ export function waveBoard() {
 
   // ── 手势 ──
   function hit(x, y, T, a) {
-    if (has('rope', T) && a !== 3 && a < 5) { const [sx, sy] = beadXY(0, T);
+    if (has('rope', T) && a !== 1 && !(a === 2 && has('act6', T))) { const [sx, sy] = beadXY(0, T);
       // 要抖波源的那几步：小球振动经过的整条竖带都算抓到；别的步骤（圈绳子、剪绳子）只认小球本身，免得一笔从小球旁边起头就被当成抓波源
       const strip = ['shake', 'long', 'trans'].includes(api.stepId) && Math.abs(x - sx) < 90 && Math.abs(y - ropeY(T)) < 220;
       if (strip || Math.hypot(x - sx, y - sy) < 70) return 'src'; }
-    if (a === 3 && has('spk', T) && Math.hypot(x - 300, y - 900) < 70) return 'knob';
-    if (a >= 5 && filmE(T) && inWF(x, y)) return 'wf';
+    if (a === 1 && has('spk', T) && Math.hypot(x - 300, y - 900) < 70) return 'knob';
+    if (a === 2 && has('act6', T) && filmE(T) && inWF(x, y)) return 'wf';
     return null;
   }
   const rubber = (d, lim) => lim * Math.tanh(d / lim);
@@ -251,12 +251,13 @@ export function waveBoard() {
   }
   function onStep(a, s, T, fromTruncate) {
     if (fromTruncate) return;
-    if (a === 3 && s === 0 && !has('act4', T)) ev.push({ t: T, type: 'act4' });
-    if (a === 5 && s === 0 && !has('act6', T)) ev.push({ t: T, type: 'act6' });
-    if (a === 4 && s === 0 && !has('act5', T)) {
+    if (a === 0 && s === 7 && !has('stage_type', T)) ev.push({ t: T, type: 'stage_type' });
+    if (a === 1 && s === 0 && !has('act4', T)) ev.push({ t: T, type: 'act4' });
+    if (a === 2 && s === 0 && !has('act5', T)) {
       ev.push({ t: T, type: 'act5' });
       if (!src.motor) { const m = { t0: T, A: 95, P: 1.3, ph: 0, axis: 'y' }; src.motor = m; ev.push({ t: T, type: 'motor', ...m }); }   // 绳子回来时波源接着振
     }
+    if (a === 2 && s === 5 && !has('act6', T)) ev.push({ t: T, type: 'act6' });
   }
   function truncate(t) {
     ev = ev.filter(e => e.t <= t);
@@ -307,21 +308,21 @@ export function waveBoard() {
 
   function render(ctx, T, { hint, a }) {
     const k4 = fade(T, 'act4', 0.6), k5 = fade(T, 'act5', 0.7), k6 = fade(T, 'act6', 0.6);
-    const ropeAlpha = 1 - k4 * (1 - k5);                              // 第四幕（声音）时绳子让开，第五幕回来
+    const ropeAlpha = 1 - k4 * (1 - k5);                              // 第二幕（声音）时绳子让开，第三幕回来
     if (has('rope', T) && ropeAlpha > 0.01) { ctx.save(); ctx.globalAlpha = ropeAlpha; drawRope(ctx, T, a, k5); ctx.restore(); }
     if (k4 > 0.01 && k5 < 0.99) { ctx.save(); ctx.globalAlpha = k4 * (1 - k5); drawSound(ctx, T); ctx.restore(); }
-    if (a >= 4 && k6 < 0.99) { ctx.save(); ctx.globalAlpha = 1 - k6; drawGraphs(ctx, T); ctx.restore(); }
+    if (a === 2 && k6 < 0.99) { ctx.save(); ctx.globalAlpha = 1 - k6; drawGraphs(ctx, T); ctx.restore(); }
     if (api.held) text(ctx, '⏸ 定格中（松手继续）', 740, 120, { size: 26, color: C.accent, weight: 700, align: 'center' });
     if (k6 > 0.01) drawFilm(ctx, T, a, k6);
     if (wf.down && !api.held && performance.now() - wf.down > 280) api.setHold(true);   // 按住不放 → 定格
     if (hint > 0) drawHint(ctx, T, Math.min(1, hint));
   }
 
-  // 绳：前三幕是一排小球连着细弹簧；第五幕起换成光滑的绳子
+  // 绳：第一幕是一排小球连着细弹簧；第三幕起换成光滑的绳子
   function drawRope(ctx, T, a, k5) {
     const rE = last('rope', T), age = T - rE.t, settle = sp(age - 0.5, 0.6);
-    const pE = last('pick', T), vE = last('vg', T), cE = last('cut', T), jE = last('join', T);
-    const sel = a >= 4 && vE ? vE.i : pE && a === 0 ? pE.i : -1;
+    const pE = last('pick', T), vE = last('vg', T), cE = last('cut', T), jE = last('join', T), stE = last('stage_type', T);
+    const sel = a === 2 && vE ? vE.i : pE && a === 0 && !cE && !stE ? pE.i : -1;
     const place = f => { const [bx, by] = beadXY(f, T), xd = rE.xa + (rE.xb - rE.xa) * f / (NB - 1); return [xd + (bx - xd) * settle, rE.y0 + (by - rE.y0) * settle]; };
     const pts = []; for (let i = 0; i < NB; i++) pts.push([...place(i), sp(age - i * 0.012, 0.35)]);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -361,21 +362,21 @@ export function waveBoard() {
     }
     drawSphere(ctx, pts[0][0], pts[0][1], 22, '#E0485A', '#7A0E1A', Math.min(1, age * 4));
     text(ctx, '波源', pts[0][0] - 18, Math.max(pts[0][1], ropeY(T)) + 66, { size: 24, color: C.accent, weight: 700, alpha: settle * (1 - k5) });
-    // 当幕的小标注（结论都写在板书区）
-    if (pE && a === 0) {
+    // 当幕的小标注（同幕内进入下一阶段自动撤掉旧标注，绝不压线重叠）
+    if (pE && a === 0 && !cE && !stE) {
       const px = xOf(pE.i), g = sp(T - pE.t, 0.5), y0 = ropeY(T) - 200;
       text(ctx, '这一点只在原地上下振，不跟着波往前走', Math.min(Math.max(px, 380), 1080), y0, { size: 28, color: C.gold, weight: 700, align: 'center', alpha: g });
       arrow(ctx, px - 120, y0 + 38, px + 150, y0 + 38, C.ink3, 4, 16); text(ctx, '波往前跑', px + 160, y0 + 46, { size: 24, color: C.ink3, alpha: g });
     }
-    if (cE && a === 1) {
+    if (cE && a === 0 && !stE) {
       const gx = RX0 + (cE.c - 0.5) * GAP + 20, ry = ropeY(T), age2 = T - cE.t;
       if (age2 < 0.6) { ctx.strokeStyle = `rgba(184,29,44,${1 - age2 / 0.6})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(gx - 20, ry - 140); ctx.lineTo(gx + 20, ry + 140); ctx.stroke(); }
       const joined = jE && jE.t > cE.t;
       text(ctx, joined ? '接上：振动又传过去了' : '断开：后面收不到振动', gx, ry - 190, { size: 28, color: joined ? C.ink : C.accent, weight: 700, align: 'center', alpha: sp(T - (joined ? jE.t : cE.t) - 0.4, 0.5) });
     }
-    if (a === 2) {
+    if (a === 0 && stE) {
       const mE = last('motor', T);
-      if (mE && mE.t > (last('w2', T)?.t ?? 0)) text(ctx, mE.axis === 'x' ? '纵波：质点左右振，一段密、一段疏' : '横波：质点上下振，有凸有凹', 740, ropeY(T) - 200, { size: 28, color: C.ink, weight: 700, align: 'center', alpha: sp(T - mE.t - 0.3, 0.5) });
+      if (mE && mE.t > stE.t) text(ctx, mE.axis === 'x' ? '纵波：质点左右振，一段密、一段疏' : '横波：质点上下振，有凸有凹', 740, ropeY(T) - 200, { size: 28, color: C.ink, weight: 700, align: 'center', alpha: sp(T - mE.t - 0.3, 0.5) });
     }
   }
 
@@ -573,18 +574,14 @@ export function waveBoard() {
   const shakeX = T => { const [sx, sy] = beadXY(0, T); return path(q => [q === 0 ? sx : RX0 + 30 * Math.sin(q * 2 * PI * 3), sy], 2.6); };
   const Wr = (id, write, note = '') => ({ id, kind: 'write', write, hint: '在右边板书区点一下，写下这一条', note });
   const acts = [
-    { name: '波是怎么形成的', steps: [
+    { name: '机械波的形成与横纵波', steps: [
       { id: 'rope', hint: '从左到右划一条长横线', note: '「一排小球，用小弹簧连着——这就是介质。」', auto: () => path(q => [RX0 + (XR - RX0) * q, RY + 10 * Math.sin(q * 6)], 0.8) },
       { id: 'shake', hint: '抓住最左边的红球，上下抖几下再松手', note: '一个带一个，振动传了出去。松手后它按你的节奏继续振。', auto: (c, T) => shakeY(T) },
       { id: 'pick', hint: '点绳上随便一个球', note: '「它跟着波往前跑了吗？」——没有，只在原地上下振。', auto: (c, T) => { const [x, y] = beadXY(14, T + 0.05); return tapAt(x, y); } },
       Wr('w1', '机械波：振动在介质中的传播。各质点只在平衡位置附近振动，不随波迁移。'),
-    ] },
-    { name: '形成条件', steps: [
       { id: 'cut', hint: '竖着一刀，把它从中间切断', note: '「没有介质会怎样？」', auto: (c, T) => { const x = xOf(18), ry = ropeY(T); return path(q => [x + 20 * q, ry - 160 + 320 * q], 0.35); } },
       { id: 'join', hint: '横着一笔跨过断口，把它接上', note: '接上以后，振动又传过去了。', auto: (c, T) => { const cc = last('cut', T)?.c ?? 18, gx = RX0 + (cc - 0.5) * GAP + 20, ry = ropeY(T); return path(q => [gx - 70 + 140 * q, ry + 4], 0.35); } },
       Wr('w2', '形成条件：波源 + 介质。机械波不能在真空中传播。'),
-    ] },
-    { name: '横波与纵波', steps: [
       { id: 'long', hint: '抓住红球，左右抖', note: '振动方向和传播方向在一条线上：纵波。', auto: (c, T) => shakeX(T) },
       { id: 'trans', hint: '再抓住红球，上下抖', note: '振动方向和传播方向垂直：横波。', auto: (c, T) => shakeY(T) },
       Wr('w3', '横波：振动方向 $\\perp$ 传播方向；纵波：振动方向 $\\parallel$ 传播方向（声波是纵波）。'),
@@ -595,14 +592,12 @@ export function waveBoard() {
       { id: 'knob', hint: '按住下面的旋钮往上拖，换个音调', note: '空气里的数先变，等新的声音传到水里，水里的数也变成一样——频率由喇叭决定。两边速度不变，$\\lambda$ 跟着变。', auto: () => path(q => [300, 900 - 120 * q], 0.8) },
       Wr('w4', '$v=\\lambda f$。波速由介质决定；频率由波源决定，进入新介质频率不变，波长随之改变。'),
     ] },
-    { name: '波形图与振动图', steps: [
+    { name: '波形图、振动图与微平移', steps: [
       { id: 'conflict', hint: '在黑板上点一下', note: '「这两张图，是一回事吗？」——先让学生说。', auto: () => tapAt(740, 640) },
       { id: 'snap', hint: '一笔圈住整根绳子（拍照）', note: '「咔」——这一瞬间所有点的位置。', auto: (c, T) => { const ry = ropeY(T); return path(q => [730 + 700 * Math.cos(2 * PI * q + PI), ry + 200 * Math.sin(2 * PI * q + PI)], 1.0); } },
       Wr('w5', '波形图：同一时刻、所有质点；横轴是位置 $x$，读 $\\lambda$、$A$。'),
       { id: 'vg', hint: '在绳上某一点正下方，往下竖着划一笔', note: '跟住这一个点，记下它每一刻的位置。', auto: (c, T) => { const x = xOf(24), ry = ropeY(T); return path(q => [x, ry + 190 + 140 * q], 0.4); } },
       Wr('w6', '振动图：一个质点、所有时刻；横轴是时间 $t$，读 $T$、$A$。'),
-    ] },
-    { name: '两张图是同一个东西', steps: [
       { id: 'film', hint: '再圈一次绳子：开始连拍', note: '每隔一小会儿拍一张，照片从绳上落下来，一直往下流。按住画面不放可以定格。', auto: (c, T) => { const ry = ropeY(T); return path(q => [730 + 700 * Math.cos(2 * PI * q + PI), ry + 150 * Math.sin(2 * PI * q + PI)], 1.0); } },
       { id: 'row', hint: '点下面任意一张照片（一行）', note: '横着看一行：这一刻所有点的位置——就是波形图。它被留在了右下角。', auto: () => tapAt(740, WY0 + 4 * RH) },
       { id: 'col', hint: '点绳子上的某一点', note: '每张照片上同一个点连成一竖列；把这一列放平——就是这个点的振动图。', auto: (c, T) => { const [x, y] = beadXY(20, T); return tapAt(x, y); } },
@@ -615,8 +610,6 @@ export function waveBoard() {
           for (let f = 6; f < 20; f += 0.1) { const u = beadU(f, q.tn)[1]; if (u > by) { by = u; bi = f; } }
           return [{ at: 0, type: 'down', x: xOf(bi), y: q.y - by * RS }, { at: 0.08, type: 'up', x: xOf(bi), y: q.y - by * RS }]; } },
       Wr('w8', '$v=\\lambda/T$：$\\lambda$ 从波形图读，$T$ 从振动图读。'),
-    ] },
-    { name: '判断振动方向', steps: [
       { id: 'ask', hint: '在右下角的波形图上点一个点', note: '「这一点此刻往哪振？」——先让学生猜。', auto: () => tapAt(PW.x0 + (PW.x1 - PW.x0) * 0.42, PW.y) },
       { id: 'shift', hint: '把波形图往右（沿传播方向）推一下', note: '微平移法：推一点，看这一点新的高度比原来高还是低。', auto: () => path(q => [PW.x0 + 200 + 120 * q, PW.y + 40], 0.4) },
       Wr('w9', '判断振动方向：带动法（学靠近波源的邻居）；微平移法（把波形沿传播方向推一点）。'),
