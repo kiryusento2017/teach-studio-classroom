@@ -45,27 +45,115 @@ const S_BTNS = [
 export function waveExtBoard({ part = 'all' } = {}) {
   let api = null;
   let ev = [];
-  // 双向波实时延迟队列（和 wave.js 同款物理引擎，手拉即传波、松手无缝衔接简谐，零顿挫）
+  // 双向波实时延迟队列（带 JOJO「砸瓦鲁多」慢动作时间轴 biTau：慢放时波长不变，逐颗亮起起振箭头）
   let biSrcS = [];
   let biSrc = { uy: 0, vy: 0, fy: 0, grab: false, motor: null };
+  let biTau = 0, lastTickIdx = 0;
+
+  // ── JOJO「砸瓦鲁多 (The World)」音效引擎：优先播放 media/za_warudo.mp3，同时内置合成重低音时停 + 慢速钟表滴答 + 时间恢复音效 ──
+  const zwAudio = { el: null, ok: false, ctx: null };
+  try {
+    const a = new Audio('media/za_warudo.mp3');
+    a.preload = 'auto';
+    a.addEventListener('canplaythrough', () => { zwAudio.ok = true; });
+    a.addEventListener('error', () => { zwAudio.ok = false; });
+    zwAudio.el = a;
+  } catch {}
+  function ensureAudioCtx() {
+    if (!zwAudio.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) zwAudio.ctx = new AC();
+    }
+    if (zwAudio.ctx && zwAudio.ctx.state === 'suspended') zwAudio.ctx.resume().catch(() => {});
+    return zwAudio.ctx;
+  }
+  function playZaWarudo(kind, idx = 1) {
+    try {
+      if (kind === 'stop' && zwAudio.ok && zwAudio.el) {
+        zwAudio.el.currentTime = 0;
+        zwAudio.el.volume = 0.85;
+        zwAudio.el.play().catch(() => {});
+      }
+      const ac = ensureAudioCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+      if (kind === 'stop') {
+        // 1) 标志性重低音骤降（Dubstep Sub-Bass Drop 150Hz -> 24Hz）
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(155, now);
+        osc.frequency.exponentialRampToValueAtTime(24, now + 0.82);
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(520, now);
+        lp.frequency.exponentialRampToValueAtTime(65, now + 0.85);
+        g.gain.setValueAtTime(0.28, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
+        osc.connect(lp); lp.connect(g); g.connect(ac.destination);
+        osc.start(now); osc.stop(now + 0.95);
+        // 2) 金属齿轮减速颤音（FM metallic clock warp）
+        for (let k = 0; k < 5; k++) {
+          const t0 = now + k * 0.11;
+          const o2 = ac.createOscillator(), g2 = ac.createGain();
+          o2.type = 'triangle';
+          o2.frequency.setValueAtTime(680 - k * 105, t0);
+          o2.frequency.exponentialRampToValueAtTime(140 - k * 18, t0 + 0.10);
+          g2.gain.setValueAtTime(0.14 * (1 - k * 0.15), t0);
+          g2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.11);
+          o2.connect(g2); g2.connect(ac.destination);
+          o2.start(t0); o2.stop(t0 + 0.12);
+        }
+      } else if (kind === 'tick') {
+        // 慢动作每传到下一对质点：低沉怀表滴答声
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine';
+        const f0 = idx % 2 === 0 ? 520 : 440;
+        o.frequency.setValueAtTime(f0, now);
+        o.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+        g.gain.setValueAtTime(0.09, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        o.connect(g); g.connect(ac.destination);
+        o.start(now); o.stop(now + 0.06);
+      } else if (kind === 'resume') {
+        // 波传到两端：「时间开始流动」上扬恢复音效
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(160, now);
+        o.frequency.exponentialRampToValueAtTime(660, now + 0.38);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+        o.connect(g); g.connect(ac.destination);
+        o.start(now); o.stop(now + 0.45);
+      }
+    } catch {}
+  }
   // 交互拖拽瞬态
   let dirDrag = { on: false, x0: 0, baseShift: 0, liveShift: 0 };
   let mulDrag = { on: false, x0: 0, baseOff: 0, liveOff: 0 };
 
   const last = (type, T) => { let r = null; for (const e of ev) if (e.type === type && e.t <= T) r = e; return r; };
   const has = (type, T) => !!last(type, T);
-  const sampleAt = (arr, t) => {
-    if (!arr.length || t < arr[0].t) return 0;
-    if (t >= arr[arr.length - 1].t) return arr[arr.length - 1].uy;
+  const sampleTau = (arr, tau) => {
+    if (!arr.length || tau < arr[0].tau) return 0;
+    if (tau >= arr[arr.length - 1].tau) return arr[arr.length - 1].uy;
     let lo = 0, hi = arr.length - 1;
-    while (hi - lo > 1) { const m = (lo + hi) >> 1; arr[m].t <= t ? lo = m : hi = m; }
-    const A = arr[lo], B = arr[hi], p = (t - A.t) / (B.t - A.t || 1);
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; arr[m].tau <= tau ? lo = m : hi = m; }
+    const A = arr[lo], B = arr[hi], p = (tau - A.tau) / (B.tau - A.tau || 1);
     return A.uy + (B.uy - A.uy) * p;
   };
-  const biU = (k, T) => sampleAt(biSrcS, T - Math.abs(k) * BI_DLY);
+  const biU = k => sampleTau(biSrcS, biTau - Math.abs(k) * BI_DLY);
   const sp = (t, resp = 0.45) => { if (t <= 0) return 0; const w = TWO_PI / resp; return 1 - (1 + w * t) * Math.exp(-w * t); };
   const fade = (T, type, resp = 0.55) => { const e = last(type, T); return e ? sp(T - e.t, resp) : 0; };
   const stageOf = T => (part === 'm5' ? 2 : has('ext_s2', T) ? 2 : has('ext_s1', T) ? 1 : 0);
+  // 慢动作时间流速：拉起波源后降为 0.35× 慢动作，波传到左右两端（k = ±16）后平滑恢复 1.0×
+  function curTimeScale(T) {
+    const pullE = last('bi_pull', T);
+    if (!pullE || stageOf(T) !== 0) return 1.0;
+    const resE = last('bi_resume', T);
+    if (resE) return 0.35 + 0.65 * sp(T - resE.t, 0.55);
+    const enterK = sp(T - pullE.t, 0.18);
+    return 1.0 - 0.65 * enterK;
+  }
 
   // ── 幕 1 状态：当前方法 + 平移量（单位：波长） ──
   const curMethod = T => last('method', T)?.m ?? null;
@@ -116,17 +204,49 @@ export function waveExtBoard({ part = 'all' } = {}) {
     return [A * s, dA * s + A * w * c];
   }
 
+  function triggerBiWave(T, dir, playSfx = true) {
+    biSrc.grab = false;
+    const u0 = biSrc.uy;
+    const A = BI_AMP;
+    const A0 = Math.max(20, Math.min(BI_AMP, Math.abs(u0)));
+    const ph = dir > 0 ? Math.asin(Math.max(0, Math.min(0.95, u0 / A))) : PI - Math.asin(Math.max(-0.95, Math.min(0, u0 / A)));
+    const m = { t0: biTau, A, P: BI_T, ph, A0, w0: TWO_PI / BI_T };
+    biSrc.motor = m;
+    lastTickIdx = 0;
+    if (!has('bi_start', T)) ev.push({ t: T, tau: biTau, type: 'bi_start' });
+    ev.push({ t: T, tau: biTau, type: 'bi_pull', dir, ...m });
+    ev.push({ t: T, tau: biTau, type: 'bi_fronts' });
+    if (playSfx) playZaWarudo('stop');
+    api.done('pull');
+  }
+
   function sim(dt, T) {
+    const ts = curTimeScale(T);
+    const dTau = dt * ts;
+    biTau += dTau;
     if (biSrc.grab) {
-      [biSrc.uy, biSrc.vy] = followSmooth(biSrc.uy, biSrc.vy, biSrc.fy, dt, 10, 480);
+      [biSrc.uy, biSrc.vy] = followSmooth(biSrc.uy, biSrc.vy, biSrc.fy, dTau, 12, 520);
     } else if (biSrc.motor) {
-      [biSrc.uy, biSrc.vy] = evalBiMotor(biSrc.motor, T);
+      [biSrc.uy, biSrc.vy] = evalBiMotor(biSrc.motor, biTau);
     } else {
-      [biSrc.uy, biSrc.vy] = followSmooth(biSrc.uy, biSrc.vy, 0, dt, 6, 480);
+      [biSrc.uy, biSrc.vy] = followSmooth(biSrc.uy, biSrc.vy, 0, dTau, 6, 480);
     }
     if (biSrc.grab || biSrc.motor || Math.abs(biSrc.uy) > 0.05 || Math.abs(biSrc.vy) > 0.5 || biSrcS.length) {
-      biSrcS.push({ t: T, uy: biSrc.uy });
-      while (biSrcS.length > 2 && biSrcS[1].t < T - 90) biSrcS.shift();
+      biSrcS.push({ t: T, tau: biTau, uy: biSrc.uy });
+      while (biSrcS.length > 2 && biSrcS[1].t < T - 120) biSrcS.shift();
+    }
+    // 慢动作逐颗推进与到端恢复检测
+    const pullE = last('bi_pull', T);
+    if (pullE && stageOf(T) === 0) {
+      const fIdx = Math.min(BI_N, Math.floor(((biTau - pullE.tau) * BI_V) / BI_GAP));
+      if (fIdx > lastTickIdx && fIdx <= BI_N) {
+        lastTickIdx = fIdx;
+        if (dt < 0.08 && !has('bi_resume', T)) playZaWarudo('tick', fIdx);
+      }
+      if ((biTau - pullE.tau) * BI_V >= BI_N * BI_GAP && !has('bi_resume', T)) {
+        ev.push({ t: T, tau: biTau, type: 'bi_resume' });
+        if (dt < 0.08) playZaWarudo('resume');
+      }
     }
   }
 
@@ -135,8 +255,8 @@ export function waveExtBoard({ part = 'all' } = {}) {
   function hit(x, y, T) {
     const stg = stageOf(T);
     if (stg === 0) {
-      const oy = BI_OY - biU(0, T);
-      if (Math.hypot(x - BI_OX, y - oy) < 80) return 'bi_src';
+      const oy = BI_OY - biU(0);
+      if (Math.hypot(x - BI_OX, y - oy) < 85) return 'bi_src';
     }
     if (stg === 1 && y > D_Y0 - D_AMP - 70 && y < D_Y0 + D_AMP + 70 && x > D_X0 - 20 && x < D_X1 + 20) return 'dir_wave';
     if (stg === 2 && y > M_Y1 - M_A1 - 55 && y < M_Y1 + M_A1 + 55 && x > M_X0 - 20 && x < M_X1 + 20) return 'mul_wave';
@@ -146,39 +266,31 @@ export function waveExtBoard({ part = 'all' } = {}) {
   function grab(h, x, y, T) {
     if (h === 'bi_src') {
       biSrc.grab = true; biSrc.motor = null; biSrc.fy = biSrc.uy;
-      if (!has('bi_start', T)) ev.push({ t: T, type: 'bi_start' });
     }
     if (h === 'dir_wave') dirDrag = { on: true, x0: x, baseShift: curDirShift(T), liveShift: curDirShift(T) };
     if (h === 'mul_wave') mulDrag = { on: true, x0: x, baseOff: curMulOff(T), liveOff: curMulOff(T) };
   }
 
-  function drag(h, x, y) {
-    if (h === 'bi_src') biSrc.fy = Math.max(-BI_AMP, Math.min(BI_AMP, BI_OY - y));
+  function drag(h, x, y, T) {
+    if (h === 'bi_src') {
+      biSrc.fy = Math.max(-BI_AMP, Math.min(BI_AMP, BI_OY - y));
+      // 向上一拉超过阈值立刻触发「砸瓦鲁多」慢动作传波，无需等松手再点第二次
+      if (!has('bi_pull', T) && Math.abs(biSrc.fy) > 32) {
+        triggerBiWave(T, biSrc.fy >= 0 ? 1 : -1, true);
+      }
+    }
     if (h === 'dir_wave') dirDrag.liveShift = Math.max(-0.5, Math.min(0.5, dirDrag.baseShift + (x - dirDrag.x0) / D_LAM));
     if (h === 'mul_wave') mulDrag.liveOff = Math.max(-1.75, Math.min(2.25, mulDrag.baseOff + (x - mulDrag.x0) / M_LAM1));
   }
 
   function release(h, T) {
     if (h === 'bi_src') {
-      biSrc.grab = false;
-      const u0 = biSrc.uy, v0 = biSrc.vy;
-      const firstMove = biSrcS.find(p => Math.abs(p.uy) > 4);
-      const dir = firstMove ? (firstMove.uy >= 0 ? 1 : -1) : (u0 >= 0 ? 1 : -1);
-      const A = Math.min(BI_AMP, Math.max(95, Math.abs(u0)));
-      // 位置与速度 C¹ 双连续接棒 + 频率平滑滑行到 BI_T，快摇松手零顿挫
-      const rec = biSrcS.filter(p => p.t > T - 4), zc = [];
-      for (let k = 1; k < rec.length; k++) if ((rec[k - 1].uy > 0) !== (rec[k].uy > 0) && Math.abs(rec[k].uy - rec[k - 1].uy) > 0.3) zc.push(rec[k].t);
-      const Praw = zc.length >= 2 ? 2 * (zc[zc.length - 1] - zc[0]) / (zc.length - 1) : BI_T;
-      const P0 = Math.min(2.6, Math.max(0.95, Praw));
-      let w0 = TWO_PI / P0;
-      const room = Math.sqrt(Math.max(400, BI_AMP * BI_AMP - u0 * u0));
-      if (Math.abs(v0) / w0 > room) w0 = Math.min(TWO_PI / 0.72, Math.abs(v0) / room);
-      const A0 = Math.hypot(u0, v0 / w0);
-      const ph = A0 > 0.5 ? Math.atan2(u0, v0 / w0) : (dir > 0 ? 0 : PI);
-      const m = { t0: T, A, P: BI_T, ph, A0: A0 > 0.5 ? A0 : 0, w0 };
-      biSrc.motor = m;
-      ev.push({ t: T, type: 'bi_pull', dir, ...m });
-      api.done('pull');
+      if (!has('bi_pull', T)) {
+        const dir = biSrc.fy !== 0 ? (biSrc.fy >= 0 ? 1 : -1) : (biSrc.uy >= 0 ? 1 : -1);
+        triggerBiWave(T, dir, true);
+      } else {
+        biSrc.grab = false;
+      }
     }
     if (h === 'dir_wave') {
       let target = dirDrag.liveShift;
@@ -215,15 +327,14 @@ export function waveExtBoard({ part = 'all' } = {}) {
   function tap(x, y, T) {
     const stg = stageOf(T);
     if (stg === 0) {
-      if (has('bi_pull', T) && x < 1420) {
-        ev.push({ t: T, type: 'bi_fronts' });
-        api.done('fronts');
-      } else if (!has('bi_pull', T) && Math.hypot(x - BI_OX, y - BI_OY) < 110) {
-        const m = { t0: T, A: BI_AMP, P: BI_T, ph: 0, A0: 0, w0: TWO_PI / BI_T };
-        biSrc.motor = m;
-        if (!has('bi_start', T)) ev.push({ t: T, type: 'bi_start' });
-        ev.push({ t: T, type: 'bi_pull', dir: 1, ...m });
-        api.done('pull');
+      if (!has('bi_pull', T) && Math.hypot(x - BI_OX, y - BI_OY) < 110) {
+        triggerBiWave(T, 1, true);
+      } else if (has('bi_resume', T) && inRect(x, y, { x: 1120, y: 115, w: 240, h: 48 })) {
+        // 支持老师点击右上「重放慢动作」按钮再演一次砸瓦鲁多
+        biSrcS = []; biTau = 0; lastTickIdx = 0;
+        ev = ev.filter(e => !['bi_start', 'bi_pull', 'bi_fronts', 'bi_resume'].includes(e.type));
+        biSrc = { uy: 0, vy: 0, fy: 0, grab: false, motor: null };
+        triggerBiWave(T, 1, true);
       }
       return;
     }
@@ -293,8 +404,10 @@ export function waveExtBoard({ part = 'all' } = {}) {
     ev = ev.filter(e => e.t <= t);
     biSrcS = biSrcS.filter(p => p.t <= t);
     const ls = biSrcS[biSrcS.length - 1], ls0 = biSrcS[biSrcS.length - 2];
-    const dts = ls && ls0 && ls.t > ls0.t ? ls.t - ls0.t : 0;
+    const dts = ls && ls0 && ls.tau > ls0.tau ? ls.tau - ls0.tau : 0;
     const lm = last('bi_pull', t);
+    biTau = ls ? ls.tau : (lm ? lm.tau : 0);
+    lastTickIdx = lm ? Math.min(BI_N, Math.floor(((biTau - lm.tau) * BI_V) / BI_GAP)) : 0;
     biSrc = {
       uy: ls?.uy ?? 0,
       vy: dts ? (ls.uy - ls0.uy) / dts : 0,
@@ -373,38 +486,99 @@ export function waveExtBoard({ part = 'all' } = {}) {
     ctx.restore();
   }
 
-  // ── 渲染幕 0：起振方向与双向波（与第 1 幕完全一体的 3D 高光球体 + 锯齿小弹簧 + 实时延迟传波） ──
+  // ── 渲染幕 0：起振方向与双向波（JOJO「砸瓦鲁多」慢动作特效 + 逐颗质点弹出起振 ↑ + 传到两端恢复正常） ──
   function renderBiWave(ctx, T) {
-    const startE = last('bi_start', T) ?? last('bi_pull', T);
     const pullE = last('bi_pull', T);
-    const showFronts = has('bi_fronts', T);
-    const dt = startE ? Math.max(0, T - startE.t) : 0;
+    const resE = last('bi_resume', T);
+    const dTau = pullE ? Math.max(0, biTau - pullE.tau) : 0;
     const dir = pullE ? pullE.dir : 1;
+    const slowAge = pullE ? Math.max(0, T - pullE.t) : -1;
+    const resAge = resE ? Math.max(0, T - resE.t) : -1;
+    const slowK = pullE ? (resE ? Math.max(0, 1 - sp(resAge, 0.55)) : sp(slowAge, 0.18)) : 0;
 
-    api.tex(ctx, '波源 $O$ 在中央：同时向左右两侧传播', 120, 128, { size: 30, weight: 700, color: C.ink });
-    api.tex(ctx, pullE ? '所有质点刚被带动时的方向，都重复波源的起振方向' : '抓住中间红球往上拉一下再松手', 120, 174, { size: 22, color: C.ink3 });
-
-    // 平衡位置参考线
-    ctx.save();
-    ctx.strokeStyle = 'rgba(151,129,124,.28)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
-    ctx.beginPath(); ctx.moveTo(BI_OX - BI_N * BI_GAP - 30, BI_OY); ctx.lineTo(BI_OX + BI_N * BI_GAP + 30, BI_OY); ctx.stroke();
-    ctx.restore();
-
-    // 中央对称轴
-    if (showFronts) {
+    // 1. JOJO「The World」时间减速暗角冷紫滤镜 + 背后的金色时停齿轮刻度盘 + 漫画拟声字「ゴゴゴゴ」
+    if (slowK > 0.01) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(184,29,44,.22)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
-      ctx.beginPath(); ctx.moveTo(BI_OX, 250); ctx.lineTo(BI_OX, 760); ctx.stroke();
+      const grd = ctx.createRadialGradient(BI_OX, BI_OY, 120, BI_OX, BI_OY, 980);
+      grd.addColorStop(0, `rgba(253,246,240,0)`);
+      grd.addColorStop(0.55, `rgba(68,28,110,${0.09 * slowK})`);
+      grd.addColorStop(1, `rgba(24,10,48,${0.26 * slowK})`);
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, 1440, 1080);
+
+      // 中央波源背后的金色时停表盘圆环
+      ctx.translate(BI_OX, BI_OY);
+      ctx.strokeStyle = `rgba(194,124,14,${0.22 * slowK})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 210, 0, TWO_PI); ctx.stroke();
+      ctx.setLineDash([4, 10]);
+      ctx.beginPath(); ctx.arc(0, 0, 236, 0, TWO_PI); ctx.stroke();
+      ctx.setLineDash([]);
+      for (let h = 0; h < 12; h++) {
+        const ang = (h / 12) * TWO_PI - PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ang) * 196, Math.sin(ang) * 196);
+        ctx.lineTo(Math.cos(ang) * 214, Math.sin(ang) * 214);
+        ctx.stroke();
+      }
+      // 缓慢转动的时停秒针
+      const handAng = -PI / 2 + dTau * TWO_PI * 0.5;
+      ctx.strokeStyle = `rgba(184,29,44,${0.32 * slowK})`;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(handAng) * 185, Math.sin(handAng) * 185); ctx.stroke();
+      ctx.restore();
+
+      // 漫画拟声字「ゴゴゴゴ」
+      ctx.save();
+      ctx.font = `900 42px ${FONT}`;
+      ctx.fillStyle = `rgba(88,28,135,${0.20 * slowK})`;
+      const floatY = Math.sin(T * 5) * 6;
+      ctx.fillText('ゴ ゴ ゴ', 110, 275 + floatY);
+      ctx.fillText('ゴ ゴ ゴ', 1150, 275 - floatY);
       ctx.restore();
     }
 
-    // 计算全部 2*BI_N + 1 颗质点位置（严格由延迟队列 biU(k, T) 驱动，零顿挫）
-    const pts = [];
-    for (let k = -BI_N; k <= BI_N; k++) {
-      pts.push({ k, x: BI_OX + k * BI_GAP, y: BI_OY - biU(k, T) });
+    api.tex(ctx, '波源 $O$ 在中央：同时向左右两侧传播', 120, 128, { size: 30, weight: 700, color: C.ink });
+    api.tex(
+      ctx,
+      !pullE
+        ? '抓住中间红球向上一拉 → 触发「砸瓦鲁多」慢动作，看后面每一颗质点怎么起振'
+        : slowK > 0.2
+          ? '⏱ 慢动作 0.35×：仔细看波前每传到一颗新质点，它被带动的第一下全都向上（↑）！'
+          : '✓ 波已传到两端，时间恢复正常：所有质点的起振方向都等于波源起振方向',
+      120, 174, { size: 22, color: slowK > 0.2 ? '#6B21A8' : C.ink3, weight: slowK > 0.2 ? 700 : 500 }
+    );
+
+    // 顶部时停状态徽章 / 重放慢动作按钮
+    if (pullE && slowK > 0.05) {
+      ctx.save();
+      roundRect(ctx, 450, 200, 580, 48, 24);
+      ctx.fillStyle = `rgba(59,7,100,${0.88 * slowK})`; ctx.fill();
+      ctx.strokeStyle = `rgba(242,184,75,${0.9 * slowK})`; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#FEF08A'; ctx.font = `800 21px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`⏱ THE WORLD · 时间减速 0.35×（已传到第 ±${Math.min(BI_N, Math.floor((dTau * BI_V) / BI_GAP))} 号质点）`, 740, 224);
+      ctx.restore();
+    } else if (resE) {
+      drawPill(ctx, { x: 1120, y: 115, w: 240, h: 48, label: '↺ 重放慢动作' }, false);
     }
 
-    // 锯齿小弹簧（与第 1 幕完全同款）
+    // 平衡位置参考线与中央对称轴
+    ctx.save();
+    ctx.strokeStyle = 'rgba(151,129,124,.28)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+    ctx.beginPath(); ctx.moveTo(BI_OX - BI_N * BI_GAP - 30, BI_OY); ctx.lineTo(BI_OX + BI_N * BI_GAP + 30, BI_OY); ctx.stroke();
+    if (pullE) {
+      ctx.strokeStyle = 'rgba(184,29,44,.22)'; ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.moveTo(BI_OX, 255); ctx.lineTo(BI_OX, 735); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 计算全部 2*BI_N + 1 颗质点位置（由慢动作时钟 biTau 驱动，波长恒定 18 颗球零锯齿）
+    const pts = [];
+    for (let k = -BI_N; k <= BI_N; k++) {
+      pts.push({ k, x: BI_OX + k * BI_GAP, y: BI_OY - biU(k) });
+    }
+
+    // 锯齿小弹簧
     ctx.save();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.strokeStyle = 'rgba(107,107,115,.75)'; ctx.lineWidth = 2;
@@ -413,49 +587,88 @@ export function waveExtBoard({ part = 'all' } = {}) {
     }
     ctx.restore();
 
-    // 波前索引（若已启动）
-    const frontIdx = startE ? Math.min(BI_N, Math.round((dt * BI_V) / BI_GAP)) : -1;
+    // 波前推进到的质点编号
+    const frontFloat = pullE ? (dTau * BI_V) / BI_GAP : -1;
+    const frontIdx = pullE ? Math.min(BI_N, Math.floor(frontFloat)) : -1;
 
-    // 3D 立体金属质点球（由外向内绘制，最后画中央大红波源）
+    // 3D 立体金属质点球 + 后面每一颗被带动的质点直接显示向上（或向下）起振箭头！
     for (const p of pts) {
       if (p.k === 0) continue;
-      const isFront = showFronts && frontIdx > 0 && Math.abs(p.k) === frontIdx;
-      if (isFront) drawSphere(ctx, p.x, p.y, 17, '#F2B84B', '#8A5A12');
-      else drawSphere(ctx, p.x, p.y, 14, '#9FB2C2', '#3E5566');
-    }
-    const oPt = pts[BI_N];
-    drawSphere(ctx, oPt.x, oPt.y, 22, '#E0485A', '#7A0E1A');
+      const ak = Math.abs(p.k);
+      const reached = pullE && ak <= frontIdx;
+      const isFront = pullE && frontIdx > 0 && ak === frontIdx;
+      if (isFront) {
+        // 当前波前质点：金色脉冲光环 + 大号 3D 金球
+        const pulse = 0.5 + 0.5 * Math.sin(T * 12);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(242,184,75,.75)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 24 + 6 * pulse, 0, TWO_PI); ctx.stroke();
+        ctx.restore();
+        drawSphere(ctx, p.x, p.y, 18, '#F2B84B', '#8A5A12');
+      } else if (reached) {
+        drawSphere(ctx, p.x, p.y, 14, '#7C93A6', '#2D4354');
+      } else {
+        drawSphere(ctx, p.x, p.y, 14, '#9FB2C2', '#3E5566');
+      }
 
-    api.tex(ctx, '波源 $O$', BI_OX, Math.max(oPt.y, BI_OY) + 66, { size: 24, weight: 700, color: C.accent, align: 'center' });
-
-    // 波前标注与起振箭头
-    if (startE) {
-      const frontDist = Math.min(BI_N * BI_GAP, dt * BI_V);
-      const lx = BI_OX - frontDist, rx = BI_OX + frontDist;
-      drawArrow(ctx, BI_OX - 50, 275, BI_OX - 170, 275, C.blue, 4);
-      drawArrow(ctx, BI_OX + 50, 275, BI_OX + 170, 275, C.blue, 4);
-      api.tex(ctx, '向左传', BI_OX - 110, 250, { size: 21, weight: 600, color: C.blue, align: 'center' });
-      api.tex(ctx, '向右传', BI_OX + 110, 250, { size: 21, weight: 600, color: C.blue, align: 'center' });
-
-      if (showFronts && frontDist > 30) {
-        const fy = BI_OY - biU(frontIdx, T);
-        const ay0 = dir > 0 ? Math.min(BI_OY, fy) - 24 : Math.max(BI_OY, fy) + 24;
-        const ay1 = ay0 + (dir > 0 ? -52 : 52);
-        for (const fx of [lx, rx]) {
-          drawArrow(ctx, fx, ay0, fx, ay1, C.accent, 5);
-          api.tex(ctx, dir > 0 ? '起振 ↑' : '起振 ↓', fx, ay1 + (dir > 0 ? -18 : 28), { size: 22, weight: 700, color: C.accent, align: 'center' });
+      // 每一颗已经被波传到的质点，直接显示它的起振方向箭头 ↑（或 ↓）！
+      if (reached) {
+        const ageK = Math.max(0, frontFloat - ak);
+        const pop = isFront ? 1 : Math.min(1, 0.5 + ageK * 1.6);
+        const ay0 = dir > 0 ? p.y - 22 : p.y + 22;
+        const len = isFront ? 54 : 30;
+        const ay1 = ay0 + (dir > 0 ? -len * pop : len * pop);
+        const alphaArr = isFront ? 1 : (0.55 + 0.35 * slowK);
+        ctx.save(); ctx.globalAlpha *= alphaArr;
+        drawArrow(ctx, p.x, ay0, p.x, ay1, isFront ? C.accent : '#D9384A', isFront ? 5 : 3.2);
+        if (isFront) {
+          api.tex(ctx, dir > 0 ? '起振 ↑' : '起振 ↓', p.x, ay1 + (dir > 0 ? -18 : 26), { size: 22, weight: 800, color: C.accent, align: 'center' });
         }
+        ctx.restore();
       }
     }
 
-    if (showFronts) {
+    const oPt = pts[BI_N];
+    drawSphere(ctx, oPt.x, oPt.y, 22, '#E0485A', '#7A0E1A');
+    api.tex(ctx, '波源 $O$', BI_OX, Math.max(oPt.y, BI_OY) + 66, { size: 24, weight: 700, color: C.accent, align: 'center' });
+
+    // 左右传播方向总箭头（与上方 THE WORLD 徽章拉开 22px 间距，零重叠）
+    if (pullE) {
+      drawArrow(ctx, BI_OX - 50, 292, BI_OX - 170, 292, C.blue, 4);
+      drawArrow(ctx, BI_OX + 50, 292, BI_OX + 170, 292, C.blue, 4);
+      api.tex(ctx, slowK > 0.2 ? '向左慢放传波' : '向左传', BI_OX - 110, 268, { size: 20, weight: 600, color: C.blue, align: 'center' });
+      api.tex(ctx, slowK > 0.2 ? '向右慢放传波' : '向右传', BI_OX + 110, 268, { size: 20, weight: 600, color: C.blue, align: 'center' });
+    }
+
+    // 2. JOJO 标志性反色球形冲击波（触发瞬间爆开 + 传到两端瞬间回缩）
+    if (slowAge >= 0 && slowAge < 0.85) {
+      const p = slowAge / 0.85, r = sp(slowAge, 0.75) * 950;
       ctx.save();
+      ctx.globalCompositeOperation = 'difference';
+      ctx.strokeStyle = `rgba(220,240,120,${(1 - p) * 0.85})`;
+      ctx.lineWidth = 56 * (1 - p * 0.7);
+      ctx.beginPath(); ctx.arc(BI_OX, oPt.y, r, 0, TWO_PI); ctx.stroke();
+      ctx.restore();
+    }
+    if (resAge >= 0 && resAge < 0.65) {
+      const p = resAge / 0.65, r = (1 - p) * 680;
+      ctx.save();
+      ctx.strokeStyle = `rgba(21,128,61,${(1 - p) * 0.65})`;
+      ctx.lineWidth = 18 * (1 - p);
+      ctx.beginPath(); ctx.arc(BI_OX, BI_OY, r, 0, TWO_PI); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 底部核心规律总结卡（拉起后即刻伴随浮现）
+    if (pullE) {
+      const cardAlpha = sp(slowAge - 0.25, 0.6);
+      ctx.save(); ctx.globalAlpha *= cardAlpha;
       roundRect(ctx, 180, 745, 1120, 124, 18);
-      ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.90)'; ctx.fill();
       ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke();
       ctx.restore();
-      api.tex(ctx, '① 所有质点的起振方向 = 波源起振方向（看波的最前沿即可秒判波源怎么起振）', 216, 788, { size: 23, weight: 600, color: C.ink });
-      api.tex(ctx, '② 双向波必关于波源对称：同一个波源 $O$ 不可能既向上振又同时向下振', 216, 834, { size: 23, weight: 600, color: C.accent });
+      api.tex(ctx, '① 所有质点的起振方向 = 波源起振方向（慢动作下每一颗刚动的第一下全都标着 ↑）', 216, 788, { size: 23, weight: 600, color: C.ink, alpha: cardAlpha });
+      api.tex(ctx, '② 双向波必关于波源对称：同一个波源 $O$ 不可能既向上振又同时向下振', 216, 834, { size: 23, weight: 600, color: C.accent, alpha: cardAlpha });
     }
   }
 
@@ -803,8 +1016,7 @@ export function waveExtBoard({ part = 'all' } = {}) {
   const Wr = (id, write, note = '') => ({ id, kind: 'write', write, hint: '点右侧板书区写下结论', note });
 
   const stepsM2 = [
-    { id: 'pull', hint: '抓住中间红球往上拉一下再松手', note: '波源在中央，振动同时向左右对称传开', auto: () => path(q => [BI_OX, BI_OY - BI_AMP * Math.sin(q * TWO_PI * 0.75)], 1.2) },
-    { id: 'fronts', hint: '在波形区点一下，标出左右波前起振方向', note: '所有质点起振方向与波源一致；双向波关于波源对称', auto: () => tapAt(BI_OX + 200, BI_OY) },
+    { id: 'pull', hint: '抓住中间红球向上一拉（触发「砸瓦鲁多」慢动作逐颗看起振 ↑）', note: '波源在中央，慢动作下每一颗质点刚被带动的第一下都向上（与波源一致）', auto: () => path(q => [BI_OX, BI_OY - 90 * q], 0.35) },
     Wr('w_init', '起振方向：介质中所有质点的起振方向都与波源相同；同介质双向波关于波源对称。'),
     { id: 'm_drive', hint: '点「① 带动法」', note: '受迫振动本质：后振质点重复先振邻点', auto: () => tapAt(D_PILLS[0].x + 90, D_PILLS[0].y + 30) },
     { id: 'm_same',  hint: '点「② 同侧法」', note: '最常用：$v_{\\text{波}}$ 与 $v_{\\text{质点}}$ 在曲线同一侧', auto: () => tapAt(D_PILLS[1].x + 90, D_PILLS[1].y + 30) },
