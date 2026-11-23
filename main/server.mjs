@@ -10,6 +10,25 @@ import QRCode from 'qrcode';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RECORDS = process.env.CLASSROOM_RECORDS || join(ROOT, 'userdata', 'records');   // 打包后程序目录只读，由外壳指到系统的数据目录
 const PORT = Number(process.env.CLASSROOM_PORT || 8765);
+let activePort = PORT;
+
+// Windows 下 path.normalize 会生成反斜杠（lessons\demo_wave\index.html），统一转正斜杠后再判定注入，
+// 避免 Windows 便携版/安装版漏注随堂黑板（scratchboard.js）和退出按钮（desktop_controls.js）。
+export function toPosixRel(rel) {
+  return String(rel).replaceAll('\\', '/').replace(/^\/+/, '');
+}
+
+export function injectLessonHtml(rel, html) {
+  const relPosix = toPosixRel(rel);
+  let out = html;
+  if (relPosix.startsWith('lessons/')) {
+    out = out.replace(/<\/body>/i, '<script type="module" src="/player/scratchboard.js"></script></body>');
+  }
+  if (relPosix.startsWith('lessons/') || relPosix === 'player/index.html') {
+    out = out.replace(/<\/body>/i, '<script type="module" src="/player/desktop_controls.js"></script></body>');
+  }
+  return out;
+}
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -57,10 +76,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
-    if (p === '/api/info') return json(res, 200, { lan: `http://${lanAddress()}:${PORT}` });
+    if (p === '/api/info') return json(res, 200, { lan: `http://${lanAddress()}:${activePort}` });
 
     if (p === '/api/qr') {
-      const target = `http://${lanAddress()}:${PORT}${url.searchParams.get('path') || '/'}`;
+      const target = `http://${lanAddress()}:${activePort}${url.searchParams.get('path') || '/'}`;
       const svg = await QRCode.toString(target, { type: 'svg', margin: 1, color: { dark: '#111111', light: '#ffffff' } });
       res.writeHead(200, { 'content-type': TYPES['.svg'], 'cache-control': 'no-store' });
       return res.end(svg);
@@ -85,17 +104,15 @@ const server = http.createServer(async (req, res) => {
     // 静态文件：只发播放器、课件包、作答页三个目录
     let rel = normalize(decodeURIComponent(p)).replace(/^[/\\]+/, '');
     if (rel === '' || rel === '.') rel = 'player/index.html';
-    if (!/^(player|lessons|answer_page)[/\\]/.test(rel)) return json(res, 403, { error: 'forbidden' });
-    const file = join(ROOT, rel);
+    const relPosix = toPosixRel(rel);
+    if (!/^(player|lessons|answer_page)\//.test(relPosix)) return json(res, 403, { error: 'forbidden' });
+    const file = join(ROOT, relPosix);
     let data = await readFile(file);
     // 所有课件共用随堂黑板，包括独立 HTML；嵌套场景由顶层课件提供入口。
-    if (rel.startsWith('lessons/') && extname(file) === '.html') {
-      data = data.toString('utf8').replace(/<\/body>/i, '<script type="module" src="/player/scratchboard.js"></script></body>');
+    if (extname(file).toLowerCase() === '.html') {
+      data = injectLessonHtml(relPosix, data.toString('utf8'));
     }
-    if ((rel.startsWith('lessons/') || rel === 'player/index.html') && extname(file) === '.html') {
-      data = data.toString('utf8').replace(/<\/body>/i, '<script type="module" src="/player/desktop_controls.js"></script></body>');
-    }
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    res.writeHead(200, { 'content-type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(data);
   } catch (e) {
     if (e.code === 'ENOENT') return json(res, 404, { error: 'not found' });
@@ -104,6 +121,22 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`课堂服务已启动：大屏 http://localhost:${PORT}/  学生端 http://${lanAddress()}:${PORT}/`);
-});
+// 优先监听 8765；若电脑上已有旧版进程占用 8765，自动回落到空闲端口避免串连到旧版。
+export const ready = process.env.CLASSROOM_NO_LISTEN === '1'
+  ? Promise.resolve(0)
+  : new Promise((resolve, reject) => {
+      const onListen = () => {
+        const addr = server.address();
+        activePort = typeof addr === 'object' && addr ? addr.port : PORT;
+        console.log(`课堂服务已启动：大屏 http://localhost:${activePort}/  学生端 http://${lanAddress()}:${activePort}/`);
+        resolve(activePort);
+      };
+      server.once('error', err => {
+        if (err.code === 'EADDRINUSE' && PORT !== 0) {
+          server.listen(0, '0.0.0.0', onListen);
+        } else {
+          reject(err);
+        }
+      });
+      server.listen(PORT, '0.0.0.0', onListen);
+    });

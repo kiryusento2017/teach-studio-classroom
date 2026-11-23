@@ -1,6 +1,6 @@
 {
   "name": "classroom",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "教师工作台 · 上课子应用",
   "private": true,
   "type": "module",
