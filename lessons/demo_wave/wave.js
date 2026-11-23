@@ -201,6 +201,19 @@ export function waveBoard({ part = 'all' } = {}) {
     }
     return best;
   }
+  // 在右下角留存波形图上找一个靠近平衡位置（半山腰斜坡最陡处）的点，避免落到波谷/波峰底部
+  function findAskIdx(T, nearI = 14) {
+    const fe = filmE(T), rowE = last('row', T);
+    if (!fe || !rowE) return nearI;
+    const u = i => filmU(fe, i, rowE.k * 0.25);
+    let best = nearI, bestScore = -1e9;
+    for (let i = 5; i <= NB - 6; i++) {
+      const val = Math.abs(u(i)), slope = Math.abs(u(i - 0.5) - u(i + 0.5));
+      const score = slope * 3 - Math.abs(val - 0.22 * fe.A) * 1.5 - Math.abs(i - nearI) * 2.2;
+      if (score > bestScore) { bestScore = score; best = i; }
+    }
+    return best;
+  }
 
   // ── 手势 ──
   function hit(x, y, T) {
@@ -262,7 +275,10 @@ export function waveBoard({ part = 'all' } = {}) {
       ev.push({ t: T, type: 'ridge', i: bi }); api.done('ridge'); return;
     }
     if (st === 'ask' && x > PW.x0 - 20 && x < PW.x1 + 20 && Math.abs(y - PW.y) < 110 && last('row', T)) {
-      const i = Math.max(2, Math.min(NB - 3, Math.round((x - PW.x0) / (PW.x1 - PW.x0) * (NB - 1))));
+      const rawI = Math.max(4, Math.min(NB - 5, Math.round((x - PW.x0) / (PW.x1 - PW.x0) * (NB - 1))));
+      const fe = filmE(T), rowE = last('row', T);
+      const tooFlat = fe && rowE && Math.abs(filmU(fe, rawI, rowE.k * 0.25)) > 0.58 * fe.A;
+      const i = tooFlat ? findAskIdx(T, rawI) : rawI;
       ev.push({ t: T, type: 'ask', i }); api.done('ask');
     }
   }
@@ -713,7 +729,12 @@ export function waveBoard({ part = 'all' } = {}) {
     if (id === 'row') ring(740, frameY(0), 32);
     if (id === 'col') ring(xOf(18), frameY(1), 28);
     if (id === 'ridge') { const fe = filmE(T), bx = fe ? xOf(findFilmCrest(fe, 7)) : xOf(7); ring(bx, frameY(0) - 24, 28); }
-    if (id === 'ask') ring(PW.x0 + (PW.x1 - PW.x0) * 0.42, PW.y, 26);
+    if (id === 'ask') {
+      const ai = findAskIdx(T, 14), fe = filmE(T), rowE = last('row', T);
+      const wx = PW.x0 + (PW.x1 - PW.x0) * ai / (NB - 1);
+      const wy = fe && rowE ? PW.y - filmU(fe, ai, rowE.k * 0.25) * 0.56 : PW.y;
+      ring(wx, wy, 26);
+    }
     if (id === 'shift') ghost([[PW.x0 + 200, PW.y + 66], [PW.x0 + 340, PW.y + 66]]);
   }
 
@@ -757,7 +778,7 @@ export function waveBoard({ part = 'all' } = {}) {
         const fe = filmE(T), bx = fe ? xOf(findFilmCrest(fe, 7)) : xOf(7);
         return tapAt(bx, frameY(0)); } },
     Wr('w8', '$v=\\lambda/T$：$\\lambda$ 从波形图读，$T$ 从振动图读。'),
-    { id: 'ask', hint: '在右下角的波形图上点一个点', note: '「这一点此刻往哪振？」——先让学生猜。', auto: () => tapAt(PW.x0 + (PW.x1 - PW.x0) * 0.42, PW.y) },
+    { id: 'ask', hint: '在右下角的波形图斜坡上点一个点', note: '「这一点此刻往哪振？」——先让学生猜。', auto: (c, T) => { const ai = findAskIdx(T, 14); return tapAt(PW.x0 + (PW.x1 - PW.x0) * ai / (NB - 1), PW.y); } },
     { id: 'shift', hint: '把波形图往右（沿传播方向）推一下', note: '微平移法：推一点，看这一点新的高度比原来高还是低。', auto: () => path(q => [PW.x0 + 200 + 120 * q, PW.y + 40], 0.4) },
     Wr('w9', '判断振动方向：①平移法（把波形沿传播方向推一点）；②同侧法（$v_{\\text{波}}$ 与 $v_{\\text{质点}}$ 在曲线同侧）。'),
   ];
