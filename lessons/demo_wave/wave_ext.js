@@ -53,6 +53,8 @@ export function waveExtBoard() {
   const last = (type, T) => { let r = null; for (const e of ev) if (e.type === type && e.t <= T) r = e; return r; };
   const has = (type, T) => !!last(type, T);
   const sp = (t, resp = 0.45) => { if (t <= 0) return 0; const w = TWO_PI / resp; return 1 - (1 + w * t) * Math.exp(-w * t); };
+  const fade = (T, type, resp = 0.55) => { const e = last(type, T); return e ? sp(T - e.t, resp) : 0; };
+  const stageOf = T => (has('ext_s2', T) ? 2 : has('ext_s1', T) ? 1 : 0);
 
   // ── 幕 1 状态：当前方法 + 平移量（单位：波长） ──
   const curMethod = T => last('method', T)?.m ?? null;
@@ -87,14 +89,15 @@ export function waveExtBoard() {
 
   // ── 命中检测 ──
   const inRect = (x, y, r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
-  function hit(x, y, T, a) {
-    if (a === 0) {
+  function hit(x, y, T) {
+    const stg = stageOf(T);
+    if (stg === 0) {
       const pullE = last('bi_pull', T);
       const oy = pullE ? BI_OY - biWaveY(0, T - pullE.t, { A: BI_AMP, T: BI_T, v: BI_V, dir: pullE.dir }) : BI_OY;
       if (Math.hypot(x - BI_OX, y - oy) < 75) return 'bi_src';
     }
-    if (a === 1 && y > D_Y0 - D_AMP - 70 && y < D_Y0 + D_AMP + 70 && x > D_X0 - 20 && x < D_X1 + 20) return 'dir_wave';
-    if (a === 2 && y > M_Y1 - M_A1 - 55 && y < M_Y1 + M_A1 + 55 && x > M_X0 - 20 && x < M_X1 + 20) return 'mul_wave';
+    if (stg === 1 && y > D_Y0 - D_AMP - 70 && y < D_Y0 + D_AMP + 70 && x > D_X0 - 20 && x < D_X1 + 20) return 'dir_wave';
+    if (stg === 2 && y > M_Y1 - M_A1 - 55 && y < M_Y1 + M_A1 + 55 && x > M_X0 - 20 && x < M_X1 + 20) return 'mul_wave';
     return null;
   }
 
@@ -149,8 +152,9 @@ export function waveExtBoard() {
     }
   }
 
-  function tap(x, y, T, a) {
-    if (a === 0) {
+  function tap(x, y, T) {
+    const stg = stageOf(T);
+    if (stg === 0) {
       if (has('bi_pull', T) && x < 1420) {
         ev.push({ t: T, type: 'bi_fronts' });
         api.done('fronts');
@@ -160,7 +164,7 @@ export function waveExtBoard() {
       }
       return;
     }
-    if (a === 1) {
+    if (stg === 1) {
       for (const b of D_PILLS) {
         if (inRect(x, y, b)) {
           ev.push({ t: T, type: 'method', m: b.id });
@@ -178,7 +182,7 @@ export function waveExtBoard() {
       }
       return;
     }
-    if (a === 2) {
+    if (stg === 2) {
       for (const b of M_BTNS) {
         if (inRect(x, y, b)) {
           const from = curMulOff(T);
@@ -666,10 +670,18 @@ export function waveExtBoard() {
     }
   }
 
-  function render(ctx, T, { hint, a }) {
-    if (a === 0) renderBiWave(ctx, T);
-    else if (a === 1) renderDirMethods(ctx, T);
-    else if (a === 2) renderMultiSol(ctx, T);
+  function onStep(a, s, T, fromTruncate) {
+    if (fromTruncate || a !== 0) return;
+    if (s === 3 && !has('ext_s1', T)) ev.push({ t: T, type: 'ext_s1' });
+    if (s === 8 && !has('ext_s2', T)) ev.push({ t: T, type: 'ext_s2' });
+  }
+
+  function render(ctx, T, { hint }) {
+    const k1 = fade(T, 'ext_s1', 0.55), k2 = fade(T, 'ext_s2', 0.55);
+    const a0 = 1 - k1, a1 = k1 * (1 - k2), a2 = k2;
+    if (a0 > 0.01) { ctx.save(); ctx.globalAlpha *= a0; renderBiWave(ctx, T); ctx.restore(); }
+    if (a1 > 0.01) { ctx.save(); ctx.globalAlpha *= a1; renderDirMethods(ctx, T); ctx.restore(); }
+    if (a2 > 0.01) { ctx.save(); ctx.globalAlpha *= a2; renderMultiSol(ctx, T); ctx.restore(); }
     if (hint > 0) drawHint(ctx, T, Math.min(1, hint));
   }
 
@@ -684,26 +696,16 @@ export function waveExtBoard() {
 
   const acts = [
     {
-      name: '起振方向与双向波',
+      name: '起振方向、四法判向与波的多解',
       steps: [
         { id: 'pull', hint: '抓住中间红球往上拉一下再松手', note: '波源在中央，振动同时向左右对称传开', auto: () => path(q => [BI_OX, BI_OY - 95 * Math.sin(q * PI)], 0.5) },
         { id: 'fronts', hint: '在波形区点一下，标出左右波前起振方向', note: '所有质点起振方向与波源一致；双向波关于波源对称', auto: () => tapAt(BI_OX + 200, BI_OY) },
         Wr('w_init', '起振方向：介质中所有质点的起振方向都与波源相同；同介质双向波关于波源对称。'),
-      ],
-    },
-    {
-      name: '四法判向 · ±T/4 波形',
-      steps: [
         { id: 'm_drive', hint: '点「① 带动法」', note: '受迫振动本质：后振质点重复先振邻点', auto: () => tapAt(D_PILLS[0].x + 90, D_PILLS[0].y + 30) },
         { id: 'm_same',  hint: '点「② 同侧法」', note: '最常用：$v_{\\text{波}}$ 与 $v_{\\text{质点}}$ 在曲线同一侧', auto: () => tapAt(D_PILLS[1].x + 90, D_PILLS[1].y + 30) },
         { id: 'm_slope', hint: '点「③ 上下坡法」', note: '沿传播方向看：上坡下，下坡上', auto: () => tapAt(D_PILLS[2].x + 90, D_PILLS[2].y + 30) },
         { id: 'm_shift', hint: '向右拖动波形（或点「④ 平移法」）', note: '顺传播方向移 $\\frac{1}{4}\\lambda$ 是未来，逆方向倒车是过去', auto: () => tapAt(D_PILLS[3].x + 120, D_PILLS[3].y + 30) },
         Wr('w_dir', '四法判向：带动法（振动本质）、平移法（传播本质，顺移未来/倒移过去）、同侧法与上下坡法（速判）。'),
-      ],
-    },
-    {
-      name: '波的多解问题',
-      steps: [
         { id: 'drag_right', hint: '把实线向右拖 1/4λ 重合虚线（或点「向右 +1/4λ」）', note: '向右传最小距离 1/4λ', auto: () => tapAt(M_BTNS[0].x + 80, M_BTNS[0].y + 26) },
         { id: 'drag_left',  hint: '把实线向左拖 3/4λ 重合虚线（或点「向左 −3/4λ」）', note: '未指明传播方向时必须讨论左、右双向', auto: () => tapAt(M_BTNS[1].x + 80, M_BTNS[1].y + 26) },
         { id: 'period_n',   hint: '点「n = 1」或「条件: T > Δt」体验周期多解与限制条件', note: '每多走 1 个波长波形就重合一次；限制条件用来筛掉多余的 n', auto: () => tapAt(M_BTNS[3].x + 50, M_BTNS[3].y + 26) },
@@ -714,7 +716,7 @@ export function waveExtBoard() {
   ];
 
   return {
-    acts, sim, render, hit, grab, drag, release, tap, truncate, notesX: 1460,
+    acts, sim, render, hit, grab, drag, release, tap, onStep, truncate, notesX: 1460,
     attach(x) { api = x; },
   };
 }
