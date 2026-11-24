@@ -446,7 +446,20 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
   }
 
   // ── 主循环 ──
-  const api = { done, say, tex, texHTML, get chalk() { return chalk; }, get chalkOn() { return chalkOn; }, setHold: v => { hold = v; }, get held() { return hold; }, view: () => ({ ox, oy, scale }), get stepId() { return cur()?.id; }, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
+  function goAct(k) {
+    k = Math.max(0, Math.min(acts.length - 1, k));
+    content.truncate(0);
+    notes = []; notePages = [];
+    T = 0; a = k; s = 0; stepT = 0; lastAction = 0; queue = []; rew = null; wipe = null;
+    stepLog = [{ T: 0, a: k, s: 0 }];
+    lastNotePage = notePageOfAct(k);
+    notesPageAlpha = 1;
+    notesPanelAlpha = (content.notes !== false && !acts[k]?.hideNotes) ? 1 : 0;
+    content.onStep?.(k, 0, 0);
+    refreshUI();
+    say(acts[k].name);
+  }
+  const api = { done, say, tex, texHTML, goAct, get chalk() { return chalk; }, get chalkOn() { return chalkOn; }, setHold: v => { hold = v; }, get held() { return hold; }, view: () => ({ ox, oy, scale }), get stepId() { return cur()?.id; }, get T() { return T; }, get act() { return a; }, get step() { return s; }, flash: (x, y) => flashes.push({ x, y, t: 0 }) };
   // 可选的直接状态课件：复用黑板工具，内容自行保存参数与相机历史。
   api.sync = (act, step) => {
     a = act; s = step; queue = []; rew = null; wipe = null;

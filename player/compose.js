@@ -33,8 +33,13 @@ export function compose(parts, { prefixes = [] } = {}) {
     },
     onStep(a, s, T, fromTruncate) {
       const k = owner(a);
-      if (!fromTruncate && k > 0 && !enter.some(q => q.k === k)) enter.push({ t: T, k });
+      if (!fromTruncate && T > 0 && k > 0 && !enter.some(q => q.k === k)) enter.push({ t: T, k });
       parts[k].onStep?.(local(a, k), s, T, fromTruncate);
+    },
+    seek(a) {
+      const k = owner(a);
+      parts.forEach((p, i) => { if (i !== k) p.hideLayer?.(); });
+      api.goAct(a);
     },
     truncate(t) { enter = enter.filter(q => q.t <= t); parts.forEach(p => p.truncate(t)); },
     hit(x, y, T, a, s) { const k = owner(a), h = parts[k].hit?.(x, y, T, local(a, k), s); return h ? { k, h } : null; },

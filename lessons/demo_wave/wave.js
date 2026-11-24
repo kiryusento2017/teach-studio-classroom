@@ -111,25 +111,6 @@ export function waveBoard({ part = 'all' } = {}) {
     } catch {}
   }
 
-  // ── 透视展开整排等效弹簧时的极轻和声呼吸（其余步骤静音，不加点击音效） ──
-  let sfxCtx = null;
-  function playRevealChime() {
-    try {
-      if (!hasIntro || !api || api.act !== 0 || has('act4', api.T)) return;
-      if (!sfxCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) sfxCtx = new AC(); }
-      if (!sfxCtx) return;
-      if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(() => {});
-      const c = sfxCtx, now = c.currentTime;
-      for (const freq of [261.6, 392.0, 523.3]) {
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.032, now + 0.12);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
-        o.connect(g).connect(c.destination); o.start(now); o.stop(now + 0.96);
-      }
-    } catch {}
-  }
-
   // ── 物理推进：二阶临界阻尼跟手（带柔和速度上限）+ 松手 C¹ 位置/速度双连续解析接棒 ──
   function followSmooth(u, v, target, dt, kp, maxV) {
     const kv = 4 * kp, n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
@@ -272,7 +253,7 @@ export function waveBoard({ part = 'all' } = {}) {
     const st = api.stepId;
     if (st === 'model' && x < 1420) { ev.push({ t: T, type: 'model' }); api.done('model'); return; }
     if (st === 'spring_one' && x < 1420) { ev.push({ t: T, type: 'spring_one' }); api.done('spring_one'); return; }
-    if (st === 'spring_all' && x < 1420) { ev.push({ t: T, type: 'spring_all' }); playRevealChime(); api.done('spring_all'); return; }
+    if (st === 'spring_all' && x < 1420) { ev.push({ t: T, type: 'spring_all' }); api.done('spring_all'); return; }
     if (st === 'pick') {
       // 珠子在上下动，只看左右位置：点在绳子振动范围内，就选左右最近的那颗
       if (Math.abs(y - ropeY(T)) < 220 && x > RX0 + 40 && x < XR + 40) { const i = Math.max(2, Math.min(NB - 1, Math.round((x - RX0) / GAP))); ev.push({ t: T, type: 'pick', i }); api.done('pick'); }
