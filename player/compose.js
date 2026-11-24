@@ -26,14 +26,14 @@ export function compose(parts, { prefixes = [] } = {}) {
     render(ctx, T, o) {
       const k = owner(o.a), e = [...enter].reverse().find(q => q.t <= T && q.k === k), f = e ? sp(T - e.t) : 1;
       parts.forEach((p, i) => { if (i !== k) p.hideLayer?.(); });
-      if (f < 0.999 && k > 0) {                                // 上一段还在淡出
+      if (f < 0.999 && k > 0 && !parts[k - 1].hideLayer) {     // 上一段还在淡出（DOM 题型层不参与 canvas 淡出，避免闪回盖屏）
         ctx.save(); ctx.globalAlpha *= 1 - f; parts[k - 1].render(ctx, T, { ...o, hint: 0, a: offs[k] - 1 - offs[k - 1] }); ctx.restore();
       }
       ctx.save(); ctx.globalAlpha *= f; parts[k].render(ctx, T, { ...o, a: local(o.a, k) }); ctx.restore();
     },
     onStep(a, s, T, fromTruncate) {
       const k = owner(a);
-      if (!fromTruncate && T > 0 && k > 0 && !enter.some(q => q.k === k)) enter.push({ t: T, k });
+      if (!fromTruncate && s === 0 && T > 0 && k > 0 && !enter.some(q => q.k === k)) enter.push({ t: T, k });
       parts[k].onStep?.(local(a, k), s, T, fromTruncate);
     },
     seek(a) {
