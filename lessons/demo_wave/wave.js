@@ -19,6 +19,7 @@ const RX0 = 100, NB = 34, GAP = 38, V = 360, DLY = GAP / V;          // 左端�
 const RY = 560, RYE = 230;                                          // 前三幕绳的高度；第五幕起上移
 const LX = 34;                                                      // 纵波时质点前后偏移的上限（橡皮筋）
 const XR = RX0 + (NB - 1) * GAP;                                    // 绳的右端
+const CEIL_Y = 230;                                                 // 透视等效竖直弹簧的顶梁高度
 // 声音（第四幕）
 const SB = 640, SX0 = 150, SX1 = 1400, SYC = 560, SA = 70, VA = 110, VW = 484;   // 水面位置、曲线左右端、中线、振幅、空气 / 水中速度（像素/秒，按 340 : 1500）
 // 第五幕的两张图
@@ -34,6 +35,7 @@ export function waveBoard({ part = 'all' } = {}) {
   let phS = [];                    // { t, ph, f }：喇叭的相位与频率
   let src = { ux: 0, uy: 0, vx: 0, vy: 0, grab: false, axis: null, gx: 0, gy: 0, fx: 0, fy: 0, motor: null };
   let snd = { on: false, f: 1.0, ph: 0, grabKnob: false, ky: 0, f0: 1.0 };
+  const hasIntro = part === 'm1' || part === 'all';
   const last = (type, T) => { let r = null; for (const e of ev) if (e.type === type && e.t <= T) r = e; return r; };
   const has = (type, T) => !!last(type, T);
   const sampleAt = (arr, t, key) => {
@@ -106,6 +108,25 @@ export function waveBoard({ part = 'all' } = {}) {
       if (on && !audio.ctx) { audio.ctx = new AudioContext(); audio.gain = audio.ctx.createGain(); audio.gain.gain.value = 0.08; audio.gain.connect(audio.ctx.destination);
         audio.osc = audio.ctx.createOscillator(); audio.osc.type = 'triangle'; audio.osc.connect(audio.gain); audio.osc.start(); }
       if (audio.ctx) { audio.osc.frequency.setTargetAtTime(330 * f, audio.ctx.currentTime, 0.05); audio.gain.gain.setTargetAtTime(on ? 0.08 : 0, audio.ctx.currentTime, 0.05); }
+    } catch {}
+  }
+
+  // ── 透视展开整排等效弹簧时的极轻和声呼吸（其余步骤静音，不加点击音效） ──
+  let sfxCtx = null;
+  function playRevealChime() {
+    try {
+      if (!hasIntro || !api || api.act !== 0 || has('act4', api.T)) return;
+      if (!sfxCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) sfxCtx = new AC(); }
+      if (!sfxCtx) return;
+      if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(() => {});
+      const c = sfxCtx, now = c.currentTime;
+      for (const freq of [261.6, 392.0, 523.3]) {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.032, now + 0.12);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
+        o.connect(g).connect(c.destination); o.start(now); o.stop(now + 0.96);
+      }
     } catch {}
   }
 
@@ -227,7 +248,7 @@ export function waveBoard({ part = 'all' } = {}) {
   }
   const rubber = (d, lim) => lim * Math.tanh(d / lim);
   function grab(h, x, y, T) {
-    if (h === 'src') { Object.assign(src, { grab: true, axis: null, gx: x, gy: y, fx: src.ux, fy: src.uy, motor: null }); ev.push({ t: T, type: 'stopMotor' }); }
+    if (h === 'src') { Object.assign(src, { grab: true, axis: api.stepId === 'shake' ? 'y' : null, gx: x, gy: y, fx: src.ux, fy: src.uy, motor: null }); ev.push({ t: T, type: 'stopMotor' }); }
     if (h === 'knob') { snd.grabKnob = true; snd.ky = y; snd.f0 = snd.f; }
   }
   function drag(h, x, y, T) {
@@ -249,6 +270,9 @@ export function waveBoard({ part = 'all' } = {}) {
   }
   function tap(x, y, T) {
     const st = api.stepId;
+    if (st === 'model' && x < 1420) { ev.push({ t: T, type: 'model' }); api.done('model'); return; }
+    if (st === 'spring_one' && x < 1420) { ev.push({ t: T, type: 'spring_one' }); api.done('spring_one'); return; }
+    if (st === 'spring_all' && x < 1420) { ev.push({ t: T, type: 'spring_all' }); playRevealChime(); api.done('spring_all'); return; }
     if (st === 'pick') {
       // 珠子在上下动，只看左右位置：点在绳子振动范围内，就选左右最近的那颗
       if (Math.abs(y - ropeY(T)) < 220 && x > RX0 + 40 && x < XR + 40) { const i = Math.max(2, Math.min(NB - 1, Math.round((x - RX0) / GAP))); ev.push({ t: T, type: 'pick', i }); api.done('pick'); }
@@ -325,6 +349,13 @@ export function waveBoard({ part = 'all' } = {}) {
       else if (dx < -30) ev.push({ t: T, type: 'shift', ok: false });
     }
   }
+  function seedM1(T) {
+    if (!hasIntro) return;
+    if (!has('rope', T)) {
+      ev.push({ t: T, type: 'rope', y0: RY, xa: RX0, xb: XR, fromIntro: true });
+      if (!srcS.length) srcS = [{ t: T, ux: 0, uy: 0 }];
+    }
+  }
   function seedM4(T) {
     if (part !== 'm4') return;
     if (!has('rope', T)) ev.push({ t: T, type: 'rope', y0: RYE, xa: RX0, xb: XR });
@@ -347,6 +378,7 @@ export function waveBoard({ part = 'all' } = {}) {
     const stId = acts[0]?.steps[s]?.id;
     if (part === 'm3' && !has('act4', T)) ev.push({ t: T, type: 'act4' });
     if (part === 'm4') seedM4(T);
+    if (stId === 'cut' && has('spring_one', T) && !has('hide_springs', T)) ev.push({ t: T, type: 'hide_springs' });
     if (stId === 'long' && !has('stage_type', T)) ev.push({ t: T, type: 'stage_type' });
     if (stId === 'speaker' && !has('act4', T)) ev.push({ t: T, type: 'act4' });
     if (stId === 'conflict' && !has('act5', T)) {
@@ -363,6 +395,7 @@ export function waveBoard({ part = 'all' } = {}) {
     src = { ux: ls?.ux ?? 0, uy: ls?.uy ?? 0, vx: dts ? (ls.ux - ls0.ux) / dts : 0, vy: dts ? (ls.uy - ls0.uy) / dts : 0, grab: false, axis: null, gx: 0, gy: 0, fx: 0, fy: 0, motor: lm && (!lst || lst.t < lm.t) ? { t0: lm.t0, A: lm.A, P: lm.P, ph: lm.ph, axis: lm.axis, A0: lm.A0, w0: lm.w0 } : null };
     const lp = phS[phS.length - 1];
     snd = { on: has('spk', t), f: last('knob', t)?.f ?? 1.0, ph: lp?.ph ?? 0, grabKnob: false, ky: 0, f0: 1.0 };
+    if (hasIntro && !has('rope', t)) seedM1(t);
     if (part === 'm3' && !has('act4', t)) ev.push({ t, type: 'act4' });
     if (part === 'm4' && !has('rope', t)) seedM4(t);
   }
@@ -404,6 +437,54 @@ export function waveBoard({ part = 'all' } = {}) {
   const card = (ctx, x, y, w, h, alpha = 1) => { if (alpha <= 0.01) return; ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.strokeStyle = C.tint; ctx.lineWidth = 2; ctx.shadowColor = 'rgba(46,21,25,.08)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; ctx.beginPath(); ctx.roundRect(x, y, w, h, 20); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.stroke(); ctx.restore(); };   // 和例题同一种卡片材质
   function curvePath(ctx, f, x0, x1, step = 3) { ctx.beginPath(); for (let x = x0; x <= x1; x += step) { const y = f(x); x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } }
 
+  function drawBeam(ctx, x0, x1, y, alpha, col = C.ink2) {
+    if (alpha <= 0.01) return;
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.strokeStyle = col; ctx.lineCap = 'round';
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.lineWidth = 1.5;
+    for (let x = x0 + 8; x <= x1 - 4; x += 18) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 9, y - 12); ctx.stroke(); }
+    ctx.restore();
+  }
+  function vSpring(ctx, x, y0, y1, amp, coils, lw) {
+    const L = y1 - y0; if (L < 12) return;
+    const lead = Math.min(16, L * 0.16), body = L - 2 * lead;
+    ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + lead);
+    for (let k = 1; k <= coils * 2; k++) {
+      const y = y0 + lead + body * (k - 0.5) / (coils * 2), s = k % 2 ? amp : -amp;
+      ctx.lineTo(x + s, y);
+    }
+    ctx.lineTo(x, y1 - lead); ctx.lineTo(x, y1); ctx.stroke();
+  }
+  function drawXraySprings(ctx, T, sel) {
+    const s1E = last('spring_one', T), sAllE = last('spring_all', T), hideE = last('hide_springs', T);
+    if (!s1E || sel <= 0) return;
+    const vis = sp(T - s1E.t, 0.5) * (hideE ? Math.max(0, 1 - sp(T - hideE.t, 0.6)) : 1);
+    if (vis <= 0.01) return;
+    const allK = sAllE ? sp(T - sAllE.t, 0.55) : 0, px = xOf(sel);
+    const beamL = (px - 44) + ((RX0 - 30) - (px - 44)) * allK;
+    const beamR = (px + 44) + ((XR + 30) - (px + 44)) * allK;
+    drawBeam(ctx, beamL, beamR, CEIL_Y, vis * (0.72 - 0.16 * allK), allK > 0.5 ? C.ink3 : C.gold);
+    if (sAllE) {
+      const allAge = T - sAllE.t;
+      ctx.save(); ctx.strokeStyle = 'rgba(94,74,71,.30)';
+      for (let i = 0; i < NB; i++) {
+        if (i === sel) continue;
+        const app = sp(allAge - Math.abs(i - sel) * 0.018, 0.35) * vis;
+        if (app <= 0.01) continue;
+        const [bx, by] = beadXY(i, T), r = i === 0 ? 22 : 14;
+        ctx.save(); ctx.globalAlpha *= app; vSpring(ctx, bx, CEIL_Y, by - r, 6.5, 11, 1.4); ctx.restore();
+      }
+      ctx.restore();
+    }
+    const [gx, gy] = beadXY(sel, T);
+    ctx.save(); ctx.globalAlpha *= vis; ctx.strokeStyle = 'rgba(194,124,14,.85)';
+    vSpring(ctx, gx, CEIL_Y, gy - 19, 10 - 2.5 * allK, 10, 2.2);
+    ctx.restore();
+    if (allK < 0.99) text(ctx, '这一颗质点：等效于竖直弹簧振子', Math.min(Math.max(px, 340), 1120), CEIL_Y - 30, { size: 25, color: C.gold, weight: 700, align: 'center', alpha: vis * (1 - allK) });
+    if (allK > 0.01) text(ctx, '每个质点都在原地做简谐振动，只是后面的比前面晚了一拍', 740, CEIL_Y - 30, { size: 26, color: C.ink, weight: 700, align: 'center', alpha: vis * allK });
+  }
+
   function render(ctx, T, { hint, a }) {
     const k4 = part === 'm3' ? 1 : fade(T, 'act4', 0.6), k5 = part === 'm4' ? 1 : fade(T, 'act5', 0.7), k6 = fade(T, 'act6', 0.6);
     const ropeAlpha = part === 'm3' ? 0 : (part === 'm4' ? 1 : 1 - k4 * (1 - k5));
@@ -417,7 +498,7 @@ export function waveBoard({ part = 'all' } = {}) {
 
   // 绳：前段是一排小球连着细弹簧；进入双图段起换成光滑的绳子
   function drawRope(ctx, T, a, k5) {
-    const rE = last('rope', T), age = T - rE.t, settle = part === 'm4' ? 1 : sp(age - 0.5, 0.6), k6 = fade(T, 'act6', 0.6);
+    const rE = last('rope', T), age = T - rE.t, settle = (part === 'm4' || rE.fromIntro) ? 1 : sp(age - 0.5, 0.6), k6 = fade(T, 'act6', 0.6);
     const pE = last('pick', T), vE = last('vg', T), cE = last('cut', T), jE = last('join', T), stE = last('stage_type', T), colE = last('col', T);
     const inIntro = !has('act4', T) && part !== 'm4';
     const sel = has('act6', T) ? (colE ? colE.i : -1) : (has('act5', T) && vE ? vE.i : pE && inIntro && !cE && !stE ? pE.i : -1);
@@ -425,7 +506,7 @@ export function waveBoard({ part = 'all' } = {}) {
     const ampCap = Math.min(0.6, 56 / Math.max(56, src.motor?.A || 95));
     const ampMul = 1 - (1 - ampCap) * k6;
     const place = f => { const [bx, by] = beadXY(f, T), ry = ropeY(T), by2 = ry + (by - ry) * ampMul, xd = rE.xa + (rE.xb - rE.xa) * f / (NB - 1); return [xd + (bx - xd) * settle, rE.y0 + (by2 - rE.y0) * settle]; };
-    const pts = []; for (let i = 0; i < NB; i++) pts.push([...place(i), sp(age - i * 0.012, 0.35)]);
+    const pts = []; for (let i = 0; i < NB; i++) pts.push([...place(i), rE.fromIntro ? 1 : sp(age - i * 0.012, 0.35)]);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (k5 < 0.99 && srcS.some(p => Math.abs(p.ux) > 4)) for (let i = 0; i + 1 < NB; i++) {           // 纵波的疏密
       if (cE && i + 1 === cE.c) continue;
@@ -440,15 +521,19 @@ export function waveBoard({ part = 'all' } = {}) {
       for (let q = 0; q < 60; q++) { const [bx, by] = beadXY(sel, T - q * 0.05); lo = Math.min(lo, by); hi = Math.max(hi, by); xm += bx / 60; }
       ctx.strokeStyle = 'rgba(194,124,14,.5)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(xm, lo); ctx.lineTo(xm, hi); ctx.stroke();
     }
-    if (k5 < 0.99) {                                                   // 小球 + 弹簧
-      ctx.save(); ctx.globalAlpha *= 1 - k5;
+    const modelK = (hasIntro && inIntro) ? fade(T, 'model', 0.65) : 1;
+    const realRopeK = Math.max(k5, 1 - modelK);
+    const beadsK = (1 - k5) * modelK;
+    if (inIntro && hasIntro) drawXraySprings(ctx, T, sel);
+    if (beadsK > 0.01) {                                               // 小球 + 弹簧
+      ctx.save(); ctx.globalAlpha *= beadsK;
       ctx.strokeStyle = 'rgba(107,107,115,.75)'; ctx.lineWidth = 2;
       for (let i = 0; i + 1 < NB; i++) { if (pts[i + 1][2] < 0.5 || (apart && i + 1 === cE.c)) continue; zig(ctx, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); }
       for (let i = NB - 1; i >= 1; i--) { const [x, y, app] = pts[i]; i === sel ? drawSphere(ctx, x, y, 19, '#F2B84B', '#8A5A12', app) : drawSphere(ctx, x, y, 14, '#9FB2C2', '#3E5566', app, 0.8 + 0.2 * app); }
       ctx.restore();
     }
-    if (k5 > 0.01) {                                                   // 光滑的绳子
-      ctx.save(); ctx.globalAlpha *= k5;
+    if (realRopeK > 0.01) {                                            // 光滑的绳子
+      ctx.save(); ctx.globalAlpha *= realRopeK;
       const q = []; for (let f = 0; f <= NB - 1 + 1e-9; f += 0.25) q.push(place(f));
       const p = new Path2D(); p.moveTo(q[0][0], q[0][1]);
       for (let k = 1; k < q.length - 1; k++) p.quadraticCurveTo(q[k][0], q[k][1], (q[k][0] + q[k + 1][0]) / 2, (q[k][1] + q[k + 1][1]) / 2);
@@ -458,16 +543,18 @@ export function waveBoard({ part = 'all' } = {}) {
       ctx.strokeStyle = '#C99C6E'; ctx.lineWidth = 10; ctx.stroke(p);
       ctx.save(); ctx.setLineDash([3, 9]); ctx.strokeStyle = 'rgba(126,90,56,.55)'; ctx.lineWidth = 10; ctx.stroke(p); ctx.restore();
       ctx.save(); ctx.translate(0, -3); ctx.strokeStyle = 'rgba(245,226,200,.75)'; ctx.lineWidth = 2.5; ctx.stroke(p); ctx.restore();
-      if (sel > 0) drawSphere(ctx, pts[sel][0], pts[sel][1], 15, '#F2B84B', '#8A5A12', 1);
+      if (sel > 0 && k5 > 0.01) drawSphere(ctx, pts[sel][0], pts[sel][1], 15, '#F2B84B', '#8A5A12', k5);
       ctx.restore();
     }
-    drawSphere(ctx, pts[0][0], pts[0][1], 22, '#E0485A', '#7A0E1A', Math.min(1, age * 4));
-    text(ctx, '波源', pts[0][0] - 18, Math.max(pts[0][1], ropeY(T)) + 66, { size: 24, color: C.accent, weight: 700, alpha: settle * (1 - k5) });
+    drawSphere(ctx, pts[0][0], pts[0][1], 22, '#E0485A', '#7A0E1A', rE.fromIntro ? 1 : Math.min(1, age * 4));
+    text(ctx, '波源', pts[0][0] - 18, Math.max(pts[0][1], ropeY(T)) + 66, { size: 24, color: C.accent, weight: 700, alpha: (rE.fromIntro ? modelK : settle) * (1 - k5) });
     // 当幕的小标注（同幕内进入下一阶段自动撤掉旧标注，绝不压线重叠）
     if (pE && inIntro && !cE && !stE) {
-      const px = xOf(pE.i), g = sp(T - pE.t, 0.5), y0 = ropeY(T) - 200;
-      text(ctx, '这一点只在原地上下振，不跟着波往前走', Math.min(Math.max(px, 380), 1080), y0, { size: 28, color: C.gold, weight: 700, align: 'center', alpha: g });
-      arrow(ctx, px - 120, y0 + 38, px + 150, y0 + 38, C.ink3, 4, 16); text(ctx, '波往前跑', px + 160, y0 + 46, { size: 24, color: C.ink3, alpha: g });
+      const px = xOf(pE.i), s1K = fade(T, 'spring_one', 0.45), g = sp(T - pE.t, 0.5) * (1 - s1K), y0 = ropeY(T) - 200;
+      if (g > 0.01) {
+        text(ctx, '这一点只在原地上下振，不跟着波往前走', Math.min(Math.max(px, 380), 1080), y0, { size: 28, color: C.gold, weight: 700, align: 'center', alpha: g });
+        arrow(ctx, px - 120, y0 + 38, px + 150, y0 + 38, C.ink3, 4, 16); text(ctx, '波往前跑', px + 160, y0 + 46, { size: 24, color: C.ink3, alpha: g });
+      }
     }
     if (cE && inIntro && !stE) {
       const gx = RX0 + (cE.c - 0.5) * GAP + 20, ry = ropeY(T), age2 = T - cE.t;
@@ -552,15 +639,15 @@ export function waveBoard({ part = 'all' } = {}) {
       ctx.save(); ctx.globalAlpha *= g;
       text(ctx, '振动图', 96, GY2 - 74, { size: 30, color: C.ink, weight: 700 }); text(ctx, '一个点（金色那个），所有时刻', 206, GY2 - 74, { size: 22, color: C.ink3 });
       arrow(ctx, 90, GY2, XR + 50, GY2, C.ink, 2.5, 14); text(ctx, '时间 $t$', XR + 50, GY2 + 36, { size: 24, color: C.ink, align: 'right' });
-      const span = 8, x0 = 100, x1 = XR + 20, grow = Math.min(1, (T - vE.t) / 0.8);
-      ctx.save(); ctx.beginPath(); ctx.rect(x0, GY2 - 110, x1 - x0, 220); ctx.clip();
+      const x0 = 100, pxPerSec = (XR + 20 - x0) / 8, span = Math.max(0.5, (xp - x0) / pxPerSec), grow = Math.min(1, (T - vE.t) / 0.8);
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, GY2 - 110, xp - x0 + 2, 220); ctx.clip();
       ctx.strokeStyle = C.gold; ctx.lineWidth = 5; ctx.beginPath();
-      for (let q = 0; q <= 300; q++) { const tt = T - span * (1 - q / 300), x = x1 - (x1 - x0) * (1 - q / 300) * grow, y = GY2 - beadU(vE.i, tt)[1] * GS; q ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      for (let q = 0; q <= 300; q++) { const u = 1 - q / 300, tt = T - span * u, x = xp - (xp - x0) * u * grow, y = GY2 - beadU(vE.i, tt)[1] * GS; q ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
       ctx.stroke(); ctx.restore();
       const yNow = GY2 - beadU(vE.i, T)[1] * GS;
-      ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(x1, yNow, 9, 0, 2 * PI); ctx.fill();
-      text(ctx, '最新一刻 →', x1 - 14, GY2 + 96, { size: 22, color: C.gold, align: 'right' });
-      // 金虚线从顶部金球一路穿透中间「波形图」（穿过金点）直达底部「振动图」底边
+      if (xp > XR - 140) text(ctx, '最新一刻 →', xp - 16, GY2 + 96, { size: 22, color: C.gold, align: 'right' });
+      else text(ctx, '← 最新一刻', xp + 16, GY2 + 96, { size: 22, color: C.gold, align: 'left' });
+      // 金虚线从顶部金球一路穿透中间「波形图」（穿过金点）直达底部「振动图」最新一刻金球
       ctx.setLineDash([6, 7]); ctx.strokeStyle = 'rgba(194,124,14,.68)'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(xp, ropeY(T) - beadU(vE.i, T)[1] + 18); ctx.lineTo(xp, GY2 + 104); ctx.stroke(); ctx.setLineDash([]);
       if (sn) {
@@ -568,6 +655,7 @@ export function waveBoard({ part = 'all' } = {}) {
         const yy = GY1 - snapU(vE.i) * GS;
         drawSphere(ctx, xp, yy, 10, '#F2B84B', '#8A5A12', g);
       }
+      drawSphere(ctx, xp, yNow, 10, '#F2B84B', '#8A5A12', g);
       ctx.restore();
     }
   }
@@ -713,6 +801,7 @@ export function waveBoard({ part = 'all' } = {}) {
     const ring = (x, y, r) => { ctx.save(); ctx.strokeStyle = `rgba(184,29,44,${0.35 * k * (0.4 + 0.6 * pulse)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, r + 10 * pulse, 0, 2 * PI); ctx.stroke(); ctx.restore(); };
     const ghost = pts => { ctx.save(); ctx.strokeStyle = `rgba(184,29,44,${0.22 * k})`; ctx.lineWidth = 5; ctx.setLineDash([10, 12]); ctx.lineDashOffset = -T * 40; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore(); };
     const id = api.stepId, ry = ropeY(T), [sx, sy] = has('rope', T) ? beadXY(0, T) : [RX0, RY];
+    if (id === 'model' || id === 'spring_one' || id === 'spring_all') ring(740, 350, 44);
     if (id === 'rope') ghost([[RX0, RY], [XR, RY]]);
     if (id === 'shake' || id === 'trans') { ring(sx, sy, 30); ghost([[RX0 - 60, ry - 90], [RX0 - 60, ry + 90]]); }
     if (id === 'pick') { const [bx, by] = beadXY(14, T); ring(bx, by, 22); }
@@ -747,9 +836,11 @@ export function waveBoard({ part = 'all' } = {}) {
   const shakeX = T => { const [sx, sy] = beadXY(0, T); return path(q => [q === 0 ? sx : RX0 + 30 * Math.sin(q * 2 * PI * 1.75), sy], 3.2); };
   const Wr = (id, write, note = '') => ({ id, kind: 'write', write, hint: '在右边板书区点一下，写下这一条', note });
   const stepsM1 = [
-    { id: 'rope', hint: '从左到右划一条长横线', note: '「一排小球，用小弹簧连着——这就是介质。」', auto: () => path(q => [RX0 + (XR - RX0) * q, RY + 10 * Math.sin(q * 6)], 0.8) },
-    { id: 'shake', hint: '抓住最左边的红球，上下抖几下再松手', note: '一个带一个，振动传了出去。松手后它按你的节奏继续振。', auto: (c, T) => shakeY(T) },
+    { id: 'shake', hint: '抓住最左边的红球，上下抖几下再松手', note: '抖动绳端，振动沿着绳子传了出去，形成一列波。', auto: (c, T) => shakeY(T) },
+    { id: 'model', hint: '在黑板上点一下，把绳子抽象成一排小球', note: '把连续的绳子建模为一排靠弹力连着的小球（质点）。', auto: () => tapAt(740, 420) },
     { id: 'pick', hint: '点绳上随便一个球', note: '「它跟着波往前跑了吗？」——没有，只在原地上下振。', auto: (c, T) => { const [x, y] = beadXY(14, T + 0.05); return tapAt(x, y); } },
+    { id: 'spring_one', hint: '在黑板上点一下，透视看这颗金球的运动本质', note: '原地上下往复振动——这一个质点等效于上节课的竖直弹簧振子。', auto: () => tapAt(740, 350) },
+    { id: 'spring_all', hint: '再点一下黑板，透视展开整排等效竖直弹簧', note: '整条绳上每一个质点都在原地做简谐振动，只是后面的比前面晚了一拍！', auto: () => tapAt(740, 350) },
     Wr('w1', '机械波：振动在介质中的传播，传递能量与信息。各质点只在平衡位置附近振动，不随波迁移。'),
     { id: 'cut', hint: '竖着一刀，把它从中间切断', note: '「没有介质会怎样？」', auto: (c, T) => { const x = xOf(18), ry = ropeY(T); return path(q => [x + 20 * q, ry - 160 + 320 * q], 0.35); } },
     { id: 'join', hint: '横着一笔跨过断口，把它接上', note: '接上以后，振动又传过去了。', auto: (c, T) => { const cc = last('cut', T)?.c ?? 18, gx = RX0 + (cc - 0.5) * GAP + 20, ry = ropeY(T); return path(q => [gx - 70 + 140 * q, ry + 4], 0.35); } },
@@ -792,7 +883,7 @@ export function waveBoard({ part = 'all' } = {}) {
 
   return {
     acts, sim, render, hit, grab, drag, release, tap, stroke, truncate, onStep, notesX: 1460,
-    attach(x) { api = x; },
+    attach(x) { api = x; seedM1(0); },
     beadPos: i => beadXY(i, api.T), gapX: () => { const c = last('cut', api.T)?.c ?? 18; return RX0 + (c - 0.5) * GAP + 20; },
   };
 }
