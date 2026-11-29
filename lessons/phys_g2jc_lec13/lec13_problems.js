@@ -1,0 +1,401 @@
+// 第 13 讲 · 讲义 19 道原题黑板模块 + 3 道重头题交互验证台（练3-1、练3-2、练6-2）
+// 题目文字与原图由 tools/extract_lec13_problems.py 从 docx 确定性生成（零改字），
+// 答案默认隐藏，老师点击「显示答案与解析」才揭晓；打开左下粉笔即可直接在题图上圈画演算。
+import { PROBLEMS } from './problems_docx.js';
+import { TWO_PI, circularDoppler } from './lec13_math.js';
+
+const GROUPS = [
+  { title: '题型01 · 波的反射与折射',         keys: ['li1', 'l1_1', 'l1_2'] },
+  { title: '题型02 · 波的衍射与条件',         keys: ['li2', 'l2_1', 'l2_2', 'l2_3', 'l2_4'] },
+  { title: '题型03 · 波的叠加问题',           keys: ['li3', 'l3_1', 'l3_2'] },
+  { title: '题型04 & 05 · 波的干涉与图样',    keys: ['li4', 'l4_1', 'l4_2', 'li5', 'l5_1'] },
+  { title: '题型06 · 多普勒效应及其应用',     keys: ['li6', 'l6_1', 'l6_2'] },
+];
+
+// 强化班（第13讲 2.pdf）共 15 道共选题，题号后标「强」（仅缺精创拔高题 l2_3/l2_4/l3_2/l4_2）
+const QH_KEYS = new Set([
+  'li1', 'l1_1', 'l1_2',
+  'li2', 'l2_1', 'l2_2',
+  'li3', 'l3_1',
+  'li4', 'l4_1', 'li5', 'l5_1',
+  'li6', 'l6_1', 'l6_2',
+]);
+
+const BY_KEY = Object.fromEntries(PROBLEMS.map(p => [p.key, p]));
+const SIM_KEYS = new Set(['l3_1', 'l3_2', 'l6_2']);
+const C = { accent: '#B81D2C', ink: '#2E1519', ink3: '#97817C', blue: '#2563eb', gold: '#C27C0E', green: '#15803d', line: '#EFC0B8' };
+const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+
+export function lec13ProblemsBoard({ groups = null } = {}) {
+  const ACTIVE = groups ? groups.map(i => GROUPS[i]) : GROUPS;
+  let api = null;
+  let layer = null, tabsEl = null, cardEl = null, ansBtn = null, simBox = null, simTitle = null, simCv = null, simCtx = null, simCtrl = null, simRead = null;
+  let activeAct = -1, curKey = null, ansOpen = false, lastRendered = '';
+
+  const simState = {
+    l3_1: { t: 0, playing: false },
+    l3_2: { t: 0, once: false, playing: false },
+    l6_2: { deg: 90, playing: false },
+  };
+
+  function texHTML(str) { return api ? api.texHTML(str) : str; }
+  function visibleLen(str) {
+    return String(str)
+      .replace(/\\mathrm\{([^}]*)\}/g, '$1')
+      .replace(/\\text\{([^}]*)\}/g, '$1')
+      .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
+      .replace(/\\[a-zA-Z]+/g, 'x')
+      .replace(/[$^{}_~]/g, '')
+      .trim().length;
+  }
+  function fitCard() {
+    if (!cardEl) return;
+    let s = 1.0;
+    cardEl.style.setProperty('--qs', '1');
+    while (s > 0.62 && cardEl.scrollHeight > cardEl.clientHeight + 2) {
+      s = +(s - 0.03).toFixed(2);
+      cardEl.style.setProperty('--qs', String(s));
+    }
+  }
+
+  function mount({ stage }) {
+    layer = document.createElement('div');
+    layer.className = 'lec13-layer';
+    layer.innerHTML = `
+      <div class="lec13-tabs"></div>
+      <div class="lec13-card"></div>
+      <div class="lec13-sim">
+        <div class="lec13-sim-title"></div>
+        <canvas width="1416" height="840"></canvas>
+        <div class="lec13-sim-ctrl"></div>
+        <div class="lec13-sim-readout"></div>
+      </div>
+      <div class="lec13-actions">
+        <button class="lec13-ans-btn" type="button">显示答案与解析</button>
+        <span class="lec13-hint-tip">开左下「粉笔」可直接在题图与空白处圈画演算；点上方标签或按翻页笔切换题目</span>
+      </div>`;
+    stage.insertBefore(layer, stage.querySelector('.bd-ink'));
+    tabsEl = layer.querySelector('.lec13-tabs');
+    cardEl = layer.querySelector('.lec13-card');
+    simBox = layer.querySelector('.lec13-sim');
+    simTitle = simBox.querySelector('.lec13-sim-title');
+    simCv = simBox.querySelector('canvas');
+    simCtx = simCv.getContext('2d');
+    simCtrl = simBox.querySelector('.lec13-sim-ctrl');
+    simRead = simBox.querySelector('.lec13-sim-readout');
+    ansBtn = layer.querySelector('.lec13-ans-btn');
+    ansBtn.onclick = () => {
+      ansOpen = !ansOpen;
+      ansBtn.classList.toggle('open', ansOpen);
+      ansBtn.textContent = ansOpen ? '隐藏答案与解析' : '显示答案与解析';
+      const box = cardEl.querySelector('.lec13-ans');
+      if (box) {
+        box.classList.toggle('open', ansOpen);
+        fitCard();
+      }
+    };
+  }
+
+  function renderQuestion(aIdx, key) {
+    if (!layer || !BY_KEY[key]) return;
+    activeAct = aIdx; curKey = key; ansOpen = false;
+    ansBtn.classList.remove('open'); ansBtn.textContent = '显示答案与解析';
+    const g = ACTIVE[aIdx];
+    const q = BY_KEY[key];
+    const hasSim = SIM_KEYS.has(key);
+
+    const curIdx = g.keys.indexOf(key);
+    const nextKey = curIdx >= 0 && curIdx + 1 < g.keys.length ? g.keys[curIdx + 1] : null;
+    tabsEl.innerHTML = `<span class="lec13-group">${g.title}</span>` +
+      g.keys.map(k => {
+        const qh = QH_KEYS.has(k) ? '<span class="lec13-qh">强</span>' : '';
+        return `<button type="button" class="lec13-tab ${k === key ? 'sel' : ''} ${k === nextKey ? 'next-hint' : ''}" data-k="${k}">${BY_KEY[k].label}${qh}</button>`;
+      }).join('');
+    tabsEl.querySelectorAll('button').forEach(b => {
+      b.onclick = () => {
+        if (layer) layer.dataset.manual = '1';
+        renderQuestion(aIdx, b.dataset.k);
+        const idx = g.keys.indexOf(b.dataset.k);
+        while (api && api.act === aIdx && api.step < idx && api.stepId) api.done(api.stepId);
+      };
+    });
+
+    cardEl.classList.toggle('wide', !hasSim);
+    const longOpt = q.options.some(o => visibleLen(o) > (hasSim ? 22 : 42));
+    const imgsHTML = q.images.length
+      ? `<div class="lec13-imgs">${q.images.map(src => `<img src="${src}" alt="">`).join('')}</div>` : '';
+    const optsHTML = q.options.length
+      ? `<div class="lec13-opts ${longOpt ? 'single' : ''}">${q.options.map(o => `<div class="lec13-opt">${texHTML(o)}</div>`).join('')}</div>` : '';
+    cardEl.innerHTML = `
+      <div class="lec13-stem">${texHTML(q.stem).replace(/\n/g, '<br>')}</div>
+      ${imgsHTML}
+      ${optsHTML}
+      <div class="lec13-ans"><b>答案：${texHTML(q.answer)}</b>${texHTML(q.explain)}</div>`;
+    cardEl.scrollTop = 0;
+    cardEl.querySelectorAll('img').forEach(im => im.addEventListener('load', fitCard, { once: true }));
+    fitCard();
+
+    simBox.classList.toggle('on', hasSim);
+    if (hasSim) buildSimControls(key);
+    drawSim();
+  }
+
+  function buildSimControls(key) {
+    if (key === 'l3_1') {
+      simTitle.textContent = '互动验证台：甲乙两列波相向平移叠加（v = 1 m/s）';
+      const st = simState.l3_1;
+      simCtrl.innerHTML = `
+        <button type="button" class="lec13-chip ${st.t === 0 ? 'sel' : ''}" data-t="0">$t=0$</button>
+        <button type="button" class="lec13-chip ${Math.abs(st.t - 0.2) < 0.02 ? 'sel' : ''}" data-t="0.2">$t=0.2\\,\\mathrm{s}$ (刚到F)</button>
+        <button type="button" class="lec13-chip ${Math.abs(st.t - 0.5) < 0.02 ? 'sel' : ''}" data-t="0.5">$t=0.5\\,\\mathrm{s}$ (峰峰遇)</button>
+        <button type="button" class="lec13-chip" data-play="1">${st.playing ? '⏸ 暂停' : '▶ 连续传播'}</button>
+        <input class="lec13-slider" type="range" min="0" max="0.9" step="0.02" value="${st.t}">`;
+      simCtrl.querySelectorAll('button[data-t]').forEach(b => {
+        b.onclick = () => { st.playing = false; st.t = parseFloat(b.dataset.t); buildSimControls('l3_1'); drawSim(); };
+      });
+      simCtrl.querySelector('[data-play]').onclick = () => { st.playing = !st.playing; buildSimControls('l3_1'); };
+      simCtrl.querySelector('.lec13-slider').oninput = e => { st.playing = false; st.t = parseFloat(e.target.value); drawSim(); };
+    } else if (key === 'l3_2') {
+      simTitle.textContent = '互动验证台：相向波前传播与 P / M / Q 振动状态';
+      const st = simState.l3_2;
+      simCtrl.innerHTML = `
+        <button type="button" class="lec13-chip ${st.t === 0 ? 'sel' : ''}" data-t="0">$t=0$</button>
+        <button type="button" class="lec13-chip ${Math.abs(st.t - 0.75) < 0.02 ? 'sel' : ''}" data-t="0.75">$t_1=0.75\\,\\mathrm{s}$ (到M)</button>
+        <button type="button" class="lec13-chip ${Math.abs(st.t - 1.5) < 0.02 ? 'sel' : ''}" data-t="1.5">$t_2=1.5\\,\\mathrm{s}$ (乙到P)</button>
+        <button type="button" class="lec13-chip ${st.once ? 'sel' : ''}" data-once="1">${st.once ? '单周期脉冲' : '持续波源'}</button>
+        <button type="button" class="lec13-chip" data-play="1">${st.playing ? '⏸ 暂停' : '▶ 播放'}</button>
+        <input class="lec13-slider" type="range" min="0" max="2.4" step="0.025" value="${st.t}">`;
+      simCtrl.querySelectorAll('button[data-t]').forEach(b => {
+        b.onclick = () => { st.playing = false; st.t = parseFloat(b.dataset.t); buildSimControls('l3_2'); drawSim(); };
+      });
+      simCtrl.querySelector('[data-once]').onclick = () => { st.once = !st.once; buildSimControls('l3_2'); drawSim(); };
+      simCtrl.querySelector('[data-play]').onclick = () => { st.playing = !st.playing; buildSimControls('l3_2'); };
+      simCtrl.querySelector('.lec13-slider').oninput = e => { st.playing = false; st.t = parseFloat(e.target.value); drawSim(); };
+    } else if (key === 'l6_2') {
+      simTitle.textContent = '互动验证台：逆时针圆周运动声源沿 OP 径向分速度';
+      const st = simState.l6_2;
+      simCtrl.innerHTML = `
+        <button type="button" class="lec13-chip ${Math.abs(st.deg - 90) < 4 ? 'sel' : ''}" data-d="90">$A$ 点（靠近）</button>
+        <button type="button" class="lec13-chip ${Math.abs(st.deg - 180) < 4 ? 'sel' : ''}" data-d="180">$B$ 点（垂直）</button>
+        <button type="button" class="lec13-chip ${Math.abs(st.deg - 270) < 4 ? 'sel' : ''}" data-d="270">$C$ 点（远离）</button>
+        <button type="button" class="lec13-chip ${Math.abs(st.deg % 360) < 4 ? 'sel' : ''}" data-d="0">$D$ 点（垂直）</button>
+        <button type="button" class="lec13-chip" data-play="1">${st.playing ? '⏸ 暂停' : '▶ 旋转'}</button>
+        <input class="lec13-slider" type="range" min="0" max="360" step="2" value="${st.deg}">`;
+      simCtrl.querySelectorAll('button[data-d]').forEach(b => {
+        b.onclick = () => { st.playing = false; st.deg = parseFloat(b.dataset.d); buildSimControls('l6_2'); drawSim(); };
+      });
+      simCtrl.querySelector('[data-play]').onclick = () => { st.playing = !st.playing; buildSimControls('l6_2'); };
+      simCtrl.querySelector('.lec13-slider').oninput = e => { st.playing = false; st.deg = parseFloat(e.target.value); drawSim(); };
+    }
+    simCtrl.querySelectorAll('.lec13-chip').forEach(btn => {
+      if (btn.textContent.includes('$')) btn.innerHTML = texHTML(btn.textContent);
+    });
+  }
+
+  function drawSim() {
+    if (!simCtx || !SIM_KEYS.has(curKey)) return;
+    const c = simCtx, W = simCv.width, H = simCv.height;
+    c.clearRect(0, 0, W, H);
+    c.save();
+
+    if (curKey === 'l3_1') {
+      const t = simState.l3_1.t;
+      const x0 = 110, x1 = 1310, yc = 420, amp = 175;
+      const px = x => x0 + (x / 1.2) * (x1 - x0);
+      // 坐标轴与标尺
+      c.strokeStyle = 'rgba(94,74,71,.35)'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(x0 - 20, yc); c.lineTo(x1 + 25, yc); c.stroke();
+      const y1At = x => { const xr = x - t; return (xr >= 0 && xr <= 0.4) ? Math.sin(TWO_PI * (xr / 0.4)) : 0; };
+      const y2At = x => { const xr = x + t; return (xr >= 0.8 && xr <= 1.2) ? -Math.sin(TWO_PI * ((xr - 0.8) / 0.4)) : 0; };
+      // 甲波(蓝虚线) 乙波(金虚线) 合波(深红实线)
+      const drawWave = (fn, col, lw, dash = []) => {
+        c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash); c.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const xv = (i / 240) * 1.2, X = px(xv), Y = yc - fn(xv) * amp;
+          i === 0 ? c.moveTo(X, Y) : c.lineTo(X, Y);
+        }
+        c.stroke(); c.setLineDash([]);
+      };
+      drawWave(y1At, C.blue, 4, [10, 8]);
+      drawWave(y2At, C.gold, 4, [10, 8]);
+      drawWave(x => y1At(x) + y2At(x), C.accent, 6.5);
+
+      for (const [xv, lbl] of [[0, 'A(0)'], [0.4, 'C'], [0.5, 'E(0.5)'], [0.6, 'F(0.6)'], [0.7, 'G(0.7)'], [0.8, 'D'], [1.2, 'B(1.2)']]) {
+        const X = px(xv);
+        c.fillStyle = lbl.startsWith('F') ? C.accent : C.ink;
+        c.beginPath(); c.arc(X, yc, 7, 0, TWO_PI); c.fill();
+        c.font = `700 26px ${FONT}`; c.textAlign = 'center';
+        c.fillText(lbl, X, yc + 44);
+      }
+      const f1 = y1At(0.6), f2 = y2At(0.6), fSum = f1 + f2;
+      const fx = px(0.6);
+      // F 点竖直切片标尺（呼应第 1 幕叠加切片法）
+      c.save();
+      c.strokeStyle = 'rgba(46,21,25,.38)'; c.lineWidth = 3; c.setLineDash([8, 6]);
+      c.beginPath(); c.moveTo(fx, yc - amp * 2.15); c.lineTo(fx, yc + amp * 1.45); c.stroke();
+      c.setLineDash([]);
+      c.lineWidth = 4;
+      c.strokeStyle = C.blue; c.beginPath(); c.moveTo(fx - 10, yc); c.lineTo(fx - 10, yc - f1 * amp); c.stroke();
+      c.strokeStyle = C.gold; c.beginPath(); c.moveTo(fx + 10, yc); c.lineTo(fx + 10, yc - f2 * amp); c.stroke();
+      c.restore();
+      c.fillStyle = C.blue;  c.beginPath(); c.arc(fx, yc - f1 * amp, 8, 0, TWO_PI); c.fill();
+      c.fillStyle = C.gold;  c.beginPath(); c.arc(fx, yc - f2 * amp, 8, 0, TWO_PI); c.fill();
+      c.fillStyle = C.green; c.beginPath(); c.arc(fx, yc - fSum * amp, 12, 0, TWO_PI); c.fill();
+      c.font = `700 28px ${FONT}`; c.textAlign = 'left'; c.fillStyle = C.ink;
+      c.fillText(`t = ${t.toFixed(2)} s · 甲向右移 ${t.toFixed(2)} m，乙向左移 ${t.toFixed(2)} m`, 72, 68);
+      simRead.innerHTML = texHTML(`$t=${t.toFixed(2)}\\,\\mathrm{s}$ 时，$F$ 点切片：$y_{\\text{甲}}=${f1.toFixed(2)}A,\\ y_{\\text{乙}}=${f2.toFixed(2)}A \\Rightarrow y_F=${fSum.toFixed(2)}A$（$t=0.2\\,\\mathrm{s}$ 时恰抵消为 $0$；$t=0.5\\,\\mathrm{s}$ 时峰峰重合 $y_F=2A$）。`);
+    } else if (curKey === 'l3_2') {
+      const { t, once } = simState.l3_2;
+      const x0 = 90, x1 = 1326, yc = 420, amp = 155;
+      const px = x => x0 + ((x + 0.2) / 1.4) * (x1 - x0);
+      c.strokeStyle = 'rgba(94,74,71,.35)'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(x0 - 20, yc); c.lineTo(x1 + 20, yc); c.stroke();
+      const v = 0.4, lam = 0.4;
+      const y1At = x => {
+        const d = x - (-0.2), travel = v * t + 0.4;
+        if (d < 0 || d > travel) return 0;
+        const u = (travel - d) / lam; // 传过的周期数
+        if (once && u > 1) return 0;
+        return -Math.sin(TWO_PI * u);
+      };
+      const y2At = x => {
+        const d = 1.2 - x, travel = v * t + 0.4;
+        if (d < 0 || d > travel) return 0;
+        const u = (travel - d) / lam;
+        if (once && u > 1) return 0;
+        return -Math.sin(TWO_PI * u);
+      };
+      const drawW = (fn, col, lw, dash = []) => {
+        c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash); c.beginPath();
+        for (let i = 0; i <= 260; i++) {
+          const xv = -0.2 + (i / 260) * 1.4, X = px(xv), Y = yc - fn(xv) * amp;
+          i === 0 ? c.moveTo(X, Y) : c.lineTo(X, Y);
+        }
+        c.stroke(); c.setLineDash([]);
+      };
+      drawW(y1At, C.blue, 4, [10, 8]);
+      drawW(y2At, C.gold, 4, [10, 8]);
+      drawW(x => y1At(x) + y2At(x), C.accent, 6.5);
+
+      for (const [xv, lbl] of [[-0.2, 'x1(-0.2)'], [0.2, 'P(0.2)'], [0.5, 'M(0.5)'], [0.8, 'Q(0.8)'], [1.2, 'x2(1.2)']]) {
+        const X = px(xv);
+        c.fillStyle = lbl.startsWith('M') ? C.green : C.ink;
+        c.beginPath(); c.arc(X, yc, 8, 0, TWO_PI); c.fill();
+        c.font = `700 24px ${FONT}`; c.textAlign = 'center';
+        c.fillText(lbl, X, yc + 42);
+      }
+      const yM = y1At(0.5) + y2At(0.5);
+      c.fillStyle = C.green;
+      c.beginPath(); c.arc(px(0.5), yc - yM * amp, 12, 0, TWO_PI); c.fill();
+      c.font = `700 28px ${FONT}`; c.textAlign = 'left'; c.fillStyle = C.ink;
+      c.fillText(`t = ${t.toFixed(2)} s · ${once ? '单周期脉冲' : '连续波源'}`, 72, 68);
+      simRead.innerHTML = texHTML(`波速 $v=0.4\\,\\mathrm{m/s},\\ \\lambda=0.4\\,\\mathrm{m},\\ T=1\\,\\mathrm{s}$；$M(0.5\\,\\mathrm{m})$ 距两波源等距 $\\Delta r=0$ 且均向下起振，为加强点（振幅 $4\\,\\mathrm{cm}$）；$Q(0.8\\,\\mathrm{m})$ 的 $\\Delta r=0.6\\,\\mathrm{m}=1.5\\lambda$ 为减弱点。`);
+    } else if (curKey === 'l6_2') {
+      const deg = simState.l6_2.deg;
+      const cx = 920, cy = 420, R = 220, px = 220;
+      // P 点与水平虚线 OP
+      c.strokeStyle = 'rgba(94,74,71,.35)'; c.setLineDash([12, 10]); c.lineWidth = 3;
+      c.beginPath(); c.moveTo(px, cy); c.lineTo(cx + R + 40, cy); c.stroke();
+      c.beginPath(); c.moveTo(cx, cy - R - 30); c.lineTo(cx, cy + R + 30); c.stroke();
+      c.setLineDash([]);
+      c.strokeStyle = C.ink; c.lineWidth = 4;
+      c.beginPath(); c.arc(cx, cy, R, 0, TWO_PI); c.stroke();
+      // 观察者 P
+      c.fillStyle = C.blue; c.beginPath(); c.arc(px, cy, 18, 0, TWO_PI); c.fill();
+      c.font = `700 32px ${FONT}`; c.textAlign = 'center'; c.fillText('观察者 P', px, cy + 56);
+      // ABCD 四点标注
+      for (const [d, lbl, ox, oy] of [[90, 'A', 0, -34], [180, 'B', -34, 10], [270, 'C', 0, 48], [0, 'D', 34, 10]]) {
+        const ax = cx + R * Math.cos(d * Math.PI / 180), ay = cy - R * Math.sin(d * Math.PI / 180);
+        c.fillStyle = 'rgba(46,21,25,.45)'; c.beginPath(); c.arc(ax, ay, 8, 0, TWO_PI); c.fill();
+        c.fillStyle = C.ink; c.font = `700 28px ${FONT}`; c.fillText(lbl, ax + ox, ay + oy);
+      }
+      // 声源当前位置与速度矢量
+      const th = deg * Math.PI / 180;
+      const sx = cx + R * Math.cos(th), sy = cy - R * Math.sin(th);
+      // 逆时针切线速度（screen y 向下：vx = -sin th, vy_screen = -cos th）
+      const vx = -Math.sin(th), vy = -Math.cos(th);
+      const vLen = 140;
+      // 速度箭头（金）
+      c.strokeStyle = C.gold; c.fillStyle = C.gold; c.lineWidth = 6;
+      c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + vx * vLen, sy + vy * vLen); c.stroke();
+      // 径向分速度投影（沿 -x 指向 P）
+      c.strokeStyle = C.accent; c.lineWidth = 5; c.setLineDash([8, 6]);
+      c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + vx * vLen, sy); c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = C.accent; c.beginPath(); c.arc(sx, sy, 18, 0, TWO_PI); c.fill();
+      const res = circularDoppler(600, 340, 20, 0.8, deg, true);
+      const relTxt = res.rel === 'equal' ? '= 600 Hz（径向速度为 0）' : res.rel === 'higher' ? `> 600 Hz（≈ ${res.fObs.toFixed(1)} Hz，靠近 P）` : `< 600 Hz（≈ ${res.fObs.toFixed(1)} Hz，远离 P）`;
+      c.font = `700 30px ${FONT}`; c.textAlign = 'left'; c.fillStyle = C.ink;
+      c.fillText(`声源线速度 v = ωR = 16 m/s · 径向分量 ${res.vTowardObs.toFixed(1)} m/s`, 72, 68);
+      simRead.innerHTML = texHTML(`当前声源角度 $\\theta=${Math.round(deg)}^\\circ$：沿 $OP$ 指向观察者分速度 $v_{\\text{径}}=${res.vTowardObs.toFixed(1)}\\,\\mathrm{m/s}$，接收频率 $f_{\\text{观}}$ ${relTxt}。`);
+    }
+    c.restore();
+  }
+
+  return {
+    acts: ACTIVE.map(g => ({
+      name: g.title,
+      hideNotes: true,
+      steps: g.keys.map((k, idx) => ({
+        id: `${g.title}_${k}`,
+        hint: `${BY_KEY[k].label} · 看题 / 揭晓答案`,
+        auto: () => [{ at: 0, call: () => {
+          if (idx === 0 && layer && layer.dataset.manual) { delete layer.dataset.manual; return; }
+          if (idx > 0 && curKey !== k) renderQuestion(ACTIVE.indexOf(g), k);
+          else if (idx === 0) renderQuestion(ACTIVE.indexOf(g), k);
+          api.done(`${g.title}_${k}`);
+        } }],
+      })),
+    })),
+    mount,
+    attach(a) { api = a; },
+    onStep(aIdx, sIdx) {
+      if (layer && layer.dataset.manual) return;
+      const g = ACTIVE[aIdx];
+      if (!g) return;
+      const key = g.keys[Math.min(sIdx, g.keys.length - 1)];
+      if (`${aIdx}:${key}` !== lastRendered) {
+        lastRendered = `${aIdx}:${key}`;
+        renderQuestion(aIdx, key);
+      }
+    },
+    sim(dt) {
+      if (!layer || !layer.classList.contains('on')) return;
+      if (curKey === 'l3_1' && simState.l3_1.playing) {
+        simState.l3_1.t = (simState.l3_1.t + dt * 0.25) % 0.9;
+        const sl = simCtrl.querySelector('.lec13-slider'); if (sl) sl.value = simState.l3_1.t;
+        drawSim();
+      } else if (curKey === 'l3_2' && simState.l3_2.playing) {
+        simState.l3_2.t = (simState.l3_2.t + dt * 0.45) % 2.4;
+        const sl = simCtrl.querySelector('.lec13-slider'); if (sl) sl.value = simState.l3_2.t;
+        drawSim();
+      } else if (curKey === 'l6_2' && simState.l6_2.playing) {
+        simState.l6_2.deg = (simState.l6_2.deg + dt * 55) % 360;
+        const sl = simCtrl.querySelector('.lec13-slider'); if (sl) sl.value = simState.l6_2.deg;
+        drawSim();
+      }
+    },
+    render(ctx, T, o) {
+      if (!layer) return;
+      layer.classList.add('on');
+      const v = api.view();
+      const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+      const ox = (innerWidth - 1920 * s) / 2, oy = (innerHeight - 1080 * s) / 2;
+      layer.style.transform = `translate(${ox}px,${oy}px) scale(${s})`;
+      const g = ACTIVE[o.a];
+      const key = g ? g.keys[Math.min(o.s, g.keys.length - 1)] : null;
+      if (key && activeAct !== o.a) {
+        lastRendered = `${o.a}:${key}`;
+        renderQuestion(o.a, key);
+      }
+      void v;
+    },
+    hideLayer() {
+      if (layer) layer.classList.remove('on');
+      simState.l3_1.playing = false;
+      simState.l3_2.playing = false;
+      simState.l6_2.playing = false;
+    },
+    truncate() {},
+  };
+}

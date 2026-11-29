@@ -1,0 +1,218 @@
+/* 第 13 讲讲义原题黑板层：保持手势黑板同款米色温暖质感 + 大字清晰 + 右侧交互验证台 / 留白演算区。
+   粉笔/板擦打开时，board.css 自动把本层 pointer-events 设为 none，老师可直接在题图上圈画。 */
+.lec13-layer {
+  position: absolute;
+  left: 0; top: 0;
+  width: 1920px; height: 1080px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  display: none;
+  background: #FDF6F0;
+  background-image: radial-gradient(rgba(184,29,44,.07) 1.5px, transparent 1.5px);
+  background-size: 48px 48px;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #2E1519;
+}
+.lec13-layer.on { display: block; }
+
+.lec13-tabs {
+  position: absolute; left: 108px; top: 82px;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  max-width: 1716px;
+  pointer-events: auto;
+}
+.lec13-group {
+  font-size: 24px; font-weight: 700; color: #8C2A2C;
+  padding: 10px 20px; border-radius: 21px; background: rgba(245,220,196,.7);
+  margin-right: 6px;
+}
+.lec13-tab {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 2px solid #EFC0B8; background: rgba(255,255,255,.92);
+  color: #5E4A47; font-size: 24px; font-weight: 600;
+  padding: 10px 24px; border-radius: 999px; cursor: pointer;
+  transition: transform .15s ease-out, background .18s, color .18s;
+}
+.lec13-tab:active { transform: scale(.96); }
+.lec13-tab.sel { background: #B81D2C; border-color: #B81D2C; color: #fff; }
+.lec13-qh {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; line-height: 1;
+  padding: 4px 6px; border-radius: 9px;
+  background: rgba(184,29,44,.12); color: #8C2A2C;
+}
+.lec13-tab.sel .lec13-qh {
+  background: rgba(255,255,255,.24); color: #fff;
+}
+.lec13-tab.next-hint {
+  border: 3px dashed #B81D2C;
+  box-shadow: 0 0 0 4px rgba(184,29,44,.14);
+  animation: lec13NextPulse 1.4s ease-in-out infinite;
+}
+@keyframes lec13NextPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(184,29,44,.12); }
+  50% { box-shadow: 0 0 0 8px rgba(184,29,44,.28); }
+}
+
+.lec13-card {
+  --qs: 1;
+  position: absolute; left: 108px; top: 156px;
+  width: 920px; height: 786px; overflow-y: auto;
+  box-sizing: border-box;
+  padding: calc(26px * var(--qs)) calc(34px * var(--qs)); border-radius: 39px;
+  background: rgba(255,255,255,.94);
+  border: 1.5px solid #EFC0B8;
+  box-shadow: 0 14px 38px rgba(94,27,34,.08);
+  pointer-events: auto;
+}
+.lec13-card.wide {
+  width: 1716px;
+  padding: calc(38px * var(--qs)) calc(52px * var(--qs));
+}
+.lec13-stem {
+  font-size: calc(27px * var(--qs)); line-height: 1.56; font-weight: 600; color: #2E1519;
+}
+.lec13-card.wide .lec13-stem {
+  font-size: calc(33px * var(--qs)); line-height: 1.62;
+}
+.lec13-stem .katex, .lec13-opts .katex, .lec13-ans .katex { font-size: 1.05em; }
+.lec13-imgs {
+  display: flex; flex-wrap: wrap; gap: 20px; align-items: center;
+  margin: calc(18px * var(--qs)) 0 calc(14px * var(--qs));
+}
+.lec13-imgs img {
+  max-width: 100%; max-height: calc(195px * var(--qs)); width: auto; height: auto;
+  border-radius: 21px; border: 1px solid #F0DFD8; background: #fff; padding: 8px;
+}
+.lec13-card.wide .lec13-imgs img {
+  max-height: calc(265px * var(--qs));
+}
+.lec13-opts {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: calc(12px * var(--qs)) calc(22px * var(--qs));
+  margin-top: calc(16px * var(--qs));
+  font-size: calc(24px * var(--qs)); line-height: 1.5; color: #3E2327;
+}
+.lec13-card.wide .lec13-opts {
+  gap: calc(16px * var(--qs)) calc(30px * var(--qs));
+  margin-top: calc(22px * var(--qs));
+  font-size: calc(29px * var(--qs)); line-height: 1.55;
+}
+.lec13-opts.single { grid-template-columns: 1fr; }
+.lec13-opt {
+  padding: calc(11px * var(--qs)) calc(18px * var(--qs)); border-radius: 21px; background: #FDF6F0;
+}
+.lec13-card.wide .lec13-opt {
+  padding: calc(15px * var(--qs)) calc(24px * var(--qs)); border-radius: 24px;
+}
+
+.lec13-actions {
+  position: absolute; left: 108px; bottom: 36px;
+  display: flex; align-items: center; gap: 18px;
+  pointer-events: auto;
+}
+.lec13-ans-btn {
+  border: 2px solid #B81D2C; background: #fff; color: #B81D2C;
+  font-size: 24px; font-weight: 700; padding: 11px 28px;
+  border-radius: 999px; cursor: pointer;
+  transition: transform .15s ease-out, background .18s, color .18s;
+}
+.lec13-ans-btn:active { transform: scale(.96); }
+.lec13-ans-btn.open { background: #B81D2C; color: #fff; }
+.lec13-hint-tip { font-size: 22px; color: #97817C; }
+
+.lec13-ans {
+  margin-top: calc(16px * var(--qs)); padding: calc(14px * var(--qs)) calc(20px * var(--qs)); border-radius: 24px;
+  background: rgba(21,128,61,.08); border: 1.5px solid rgba(21,128,61,.28);
+  font-size: calc(22px * var(--qs)); line-height: 1.52; color: #1E3A2A;
+  display: none;
+}
+.lec13-card.wide .lec13-ans {
+  margin-top: calc(20px * var(--qs)); padding: calc(18px * var(--qs)) calc(24px * var(--qs));
+  font-size: calc(25px * var(--qs)); line-height: 1.58;
+}
+.lec13-ans.open { display: block; }
+.lec13-ans b { color: #15803d; margin-right: 10px; }
+
+/* 重头题右侧交互验证台（练3-1、练3-2、练6-2） */
+.lec13-sim {
+  position: absolute; left: 1052px; top: 156px;
+  width: 772px; height: 786px;
+  padding: 24px 26px; border-radius: 39px;
+  background: rgba(255,255,255,.94);
+  border: 1.5px solid #EFC0B8;
+  box-shadow: 0 14px 38px rgba(94,27,34,.08);
+  display: none; flex-direction: column; gap: 14px;
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+.lec13-sim.on { display: flex; }
+.lec13-sim-title { font-size: 23px; font-weight: 700; color: #8C2A2C; flex: none; }
+.lec13-sim canvas {
+  position: static !important;
+  display: block;
+  width: 720px; height: 428px; flex: none;
+  border-radius: 24px;
+  background: #FDF6F0; border: 1px solid #F0DFD8;
+}
+.lec13-sim-ctrl {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+.lec13-chip {
+  border: 1.5px solid #EFC0B8; background: #fff; color: #2E1519;
+  font-size: 20px; font-weight: 600; padding: 8px 16px;
+  border-radius: 999px; cursor: pointer;
+}
+.lec13-chip.sel { background: #B81D2C; border-color: #B81D2C; color: #fff; }
+.lec13-slider { width: 100%; accent-color: #B81D2C; height: 30px; cursor: pointer; }
+.lec13-sim-readout {
+  font-size: 21px; line-height: 1.5; color: #2E1519;
+  padding: 12px 16px; border-radius: 21px; background: #FDF6F0;
+}
+
+/* 第 11 幕：五大波现象横向速查总表 */
+.lec13-sum-wrap {
+  position: absolute; left: 108px; top: 88px; width: 1716px; height: 924px;
+  display: flex; flex-direction: column; gap: 20px;
+  pointer-events: auto;
+}
+.lec13-sum-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+}
+.lec13-sum-head h2 {
+  margin: 0; font-size: 36px; font-weight: 800; color: #2E1519;
+}
+.lec13-sum-head span {
+  font-size: 22px; color: #97817C;
+}
+.lec13-sum-table {
+  width: 100%; border-collapse: separate; border-spacing: 0;
+  background: rgba(255,255,255,.95);
+  border: 1.5px solid #EFC0B8; border-radius: 33px; overflow: hidden;
+  box-shadow: 0 14px 38px rgba(94,27,34,.08);
+  font-size: 22px; line-height: 1.45;
+}
+.lec13-sum-table th {
+  background: #B81D2C; color: #fff; font-weight: 700;
+  padding: 18px 16px; text-align: left; font-size: 23px;
+}
+.lec13-sum-table td {
+  padding: 20px 16px; border-top: 1px solid #F2DFD9; color: #2E1519; vertical-align: middle;
+}
+.lec13-sum-table tr.alt td { background: rgba(253,246,240,.65); }
+.lec13-sum-table .col-name { font-weight: 800; color: #8C2A2C; white-space: nowrap; font-size: 24px; }
+.lec13-sum-table .col-yes { font-weight: 800; color: #15803d; }
+.lec13-sum-table .col-chg { font-weight: 800; color: #B81D2C; }
+.lec13-sum-table .col-eq { font-size: 21px; }
+.lec13-sum-table .katex { font-size: 1.04em; }
+.lec13-sum-pitfalls {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+  margin-top: auto;
+}
+.lec13-sum-tip {
+  background: rgba(255,255,255,.95);
+  border: 1.5px solid #EFC0B8; border-left: 6px solid #B81D2C;
+  border-radius: 27px; padding: 18px 20px;
+  font-size: 21px; line-height: 1.52; color: #2E1519;
+  box-shadow: 0 8px 24px rgba(94,27,34,.05);
+}

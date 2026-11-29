@@ -2,3 +2,4 @@ node_modules/
 userdata/
 _tmp/
 dist/
+.DS_Store

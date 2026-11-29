@@ -20,7 +20,7 @@
 .ui-bar { position:absolute; right:40px; bottom:28px; display:flex; gap:10px; z-index:20; padding:10px;
   border-radius:44px; background:rgba(255,255,255,.66); backdrop-filter:blur(20px) saturate(170%); -webkit-backdrop-filter:blur(20px) saturate(170%);
   box-shadow:0 10px 30px rgba(94,27,34,.12); border:1px solid rgba(255,255,255,.8); }
-.ui-bar button { width:64px; height:64px; border-radius:50%; border:0; background:transparent; font:600 28px var(--sans);
+.ui-bar button { width:64px; height:64px; border-radius:50%; corner-shape:round; border:0; background:transparent; font:600 28px var(--sans);
   color:var(--ink); cursor:pointer; transition:transform 120ms ease-out, background .2s; }
 .ui-bar button:hover { background:rgba(255,255,255,.8); }
 .ui-bar button:active { transform:scale(.92); }
@@ -31,7 +31,7 @@
 .pageno { position:absolute; left:56px; bottom:44px; font:500 20px var(--sans); color:var(--ink3); z-index:20; font-variant-numeric:tabular-nums; }
 
 .cap { position:absolute; left:50%; bottom:122px; transform:translateX(-50%); max-width:1500px; z-index:19;
-  font-size:36px; line-height:1.45; color:var(--ink); text-align:center; padding:12px 34px; border-radius:22px;
+  font-size:36px; line-height:1.45; color:var(--ink); text-align:center; padding:12px 34px; border-radius:33px;
   background:rgba(255,255,255,.74); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
   box-shadow:0 6px 20px rgba(94,27,34,.08); transition:opacity .25s; }
 .cap.off { opacity:0; }
@@ -44,7 +44,7 @@
 .toc-h small { display:block; font-size:20px; color:var(--ink3); margin-top:6px; }
 .toc-home { display:inline-block; margin:22px 0 10px; font-size:22px; color:var(--accent); text-decoration:none; }
 .toc-ch { margin:22px 0 8px; font-size:18px; letter-spacing:.18em; color:var(--accent); font-weight:700; }
-.toc-it { display:flex; gap:16px; width:100%; text-align:left; border:0; background:none; padding:12px 14px; border-radius:12px;
+.toc-it { display:flex; gap:16px; width:100%; text-align:left; border:0; background:none; padding:12px 14px; border-radius:18px;
   font:500 24px var(--sans); color:var(--ink2); cursor:pointer; }
 .toc-it span { width:34px; color:var(--ink3); font-variant-numeric:tabular-nums; }
 .toc-it:hover { background:rgba(255,255,255,.7); }

@@ -21,6 +21,8 @@
   --accent:#0F5F6B; --accent-deep:#0B4650; --ink:#06181D; --ink2:#3D5257; --ink3:#7B9095;
 }
 * { box-sizing:border-box; }
+/* 苹果连续曲率圆角铁则（DESIGN.md §2.4）：全站圆角统一 squircle，正圆元素单独声明 corner-shape: round */
+*, *::before, *::after { corner-shape:superellipse(1.71); }
 html,body { margin:0; height:100%; background:var(--bg); overflow:hidden; }
 #stage { position:absolute; width:1920px; height:1080px; left:50%; top:50%; transform-origin:0 0;
   color:var(--ink); font-family:var(--sans); }
@@ -33,7 +35,7 @@ html,body { margin:0; height:100%; background:var(--bg); overflow:hidden; }
 .segs { display:flex; gap:28px; }
 .segs span { transition:color .4s; }
 .segs span.on { color:var(--ink); }
-.segs span.on::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%;
+.segs span.on::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; corner-shape:round;
   background:var(--accent); margin-right:10px; vertical-align:middle; }
 
 /* 步骤显隐：默认隐藏，轮到才显示 */
@@ -50,7 +52,7 @@ html,body { margin:0; height:100%; background:var(--bg); overflow:hidden; }
 
 /* 扫码 */
 .qr { display:flex; gap:36px; align-items:center; margin-top:56px; }
-.qr img { width:240px; height:240px; background:#fff; border-radius:16px; padding:10px; }
+.qr img { width:240px; height:240px; background:#fff; border-radius:24px; padding:10px; }
 .qr .n { font-family:var(--math); font-size:120px; line-height:1; color:var(--ink); }
 .qr .l { font-size:24px; color:var(--ink3); }
 .addr { margin-top:14px; font-size:18px; color:var(--ink3); font-family:ui-monospace,Menlo,monospace; }
@@ -67,10 +69,10 @@ html,body { margin:0; height:100%; background:var(--bg); overflow:hidden; }
 
 /* 原题（纸面，内容由 items.json 原样提供） */
 .paper { position:absolute; left:120px; top:150px; width:1060px; background:var(--paper); color:var(--paperink);
-  border-radius:6px; padding:44px 56px 40px; border:1px solid var(--tint); box-shadow:0 18px 50px rgba(46,21,25,.12);
+  border-radius:9px; padding:44px 56px 40px; border:1px solid var(--tint); box-shadow:0 18px 50px rgba(46,21,25,.12);
   font-family:var(--serif); font-size:30px; line-height:1.75; }
 .paper .lab { display:inline-block; background:var(--accent); color:#fff; font-family:var(--sans); font-size:22px;
-  padding:2px 14px; border-radius:4px; margin-right:12px; vertical-align:3px; }
+  padding:2px 14px; border-radius:6px; margin-right:12px; vertical-align:3px; }
 .paper .body { text-align:justify; }
 .paper .opts { display:flex; flex-wrap:wrap; gap:8px 64px; margin-top:16px; }
 .paper .opts.col { flex-direction:column; }
@@ -78,7 +80,7 @@ html,body { margin:0; height:100%; background:var(--bg); overflow:hidden; }
 .paper .ansbox { white-space:nowrap; }
 .paper .katex { font-size:1em; }
 .paper .figs { position:absolute; left:calc(100% + 32px); top:30px; display:flex; flex-direction:column; gap:20px; }
-.paper .figs img { display:block; background:#fff; padding:10px; border-radius:4px; border:1px solid var(--tint); }
+.paper .figs img { display:block; background:#fff; padding:10px; border-radius:6px; border:1px solid var(--tint); }
 .paper .from { position:absolute; right:56px; bottom:-40px; font-family:var(--sans); font-size:18px; color:var(--ink3); }
 
 /* 讲解（原题右侧） */
@@ -98,7 +100,7 @@ html,body { margin:0; height:100%; background:var(--bg); overflow:hidden; }
 /* 选择题统计柱 */
 .chart { display:flex; gap:44px; align-items:flex-end; height:380px; margin-top:40px; }
 .chart .col { width:110px; display:flex; flex-direction:column; align-items:center; gap:14px; height:100%; justify-content:flex-end; }
-.chart .barv { width:100%; background:var(--blue); border-radius:8px 8px 0 0; transition:height .8s cubic-bezier(.22,.61,.36,1); }
+.chart .barv { width:100%; background:var(--blue); border-radius:12px 12px 0 0; transition:height .8s cubic-bezier(.22,.61,.36,1); }
 .chart .col.right .barv { background:var(--gold); }
 .chart .num { font-family:var(--math); font-size:44px; }
 .chart .key { font-family:var(--math); font-size:36px; color:var(--ink2); }

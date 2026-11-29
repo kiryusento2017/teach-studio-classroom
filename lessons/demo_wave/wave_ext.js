@@ -2,6 +2,7 @@
 //   幕 0：起振方向与双向波（中间红球波源向上一拉 → 向左右对称传开 → 标出波前起振方向）
 //   幕 1：四种方法判方向 · ±T/4 波形（带动法 / 同侧法 / 上下坡法 / 拖动平移画 ±T/4 虚线波）
 //   幕 2：波的多解问题（上半：实线拖向右 1/4λ、向左 3/4λ、切 n=0,1,2 与 T>Δt 开关；下半：P、Q 锁死挤压空间波数 n）
+import { squirclePath } from '../../player/squircle.js';
 import { TWO_PI, multiSolTime, multiSolSpace } from './wave_math.js';
 
 const PI = Math.PI;
@@ -495,12 +496,6 @@ export function waveExtBoard({ part = 'all' } = {}) {
     }
     ctx.lineTo(x1 - ux * lead, y1 - uy * lead); ctx.stroke();
   }
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-  }
   function drawArrow(ctx, x1, y1, x2, y2, color, lw = 4, dashed = false) {
     const ang = Math.atan2(y2 - y1, x2 - x1), hl = 15;
     ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
@@ -516,7 +511,7 @@ export function waveExtBoard({ part = 'all' } = {}) {
   }
   function drawPill(ctx, r, active, disabled = false) {
     ctx.save();
-    roundRect(ctx, r.x, r.y, r.w, r.h, r.h / 2);
+    squirclePath(ctx, r.x, r.y, r.w, r.h, r.h / 2);
     ctx.fillStyle = disabled ? 'rgba(151,129,124,.12)' : (active ? C.accent : '#fff');
     ctx.fill();
     ctx.lineWidth = 2;
@@ -597,7 +592,7 @@ export function waveExtBoard({ part = 'all' } = {}) {
     // 顶部时停状态徽章 / 重放慢动作按钮
     if (pullE && slowK > 0.05) {
       ctx.save();
-      roundRect(ctx, 450, 200, 580, 48, 24);
+      squirclePath(ctx, 450, 200, 580, 48, 36);
       ctx.fillStyle = `rgba(59,7,100,${0.88 * slowK})`; ctx.fill();
       ctx.strokeStyle = `rgba(242,184,75,${0.9 * slowK})`; ctx.lineWidth = 2.5; ctx.stroke();
       ctx.fillStyle = '#FEF08A'; ctx.font = `800 21px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -705,7 +700,7 @@ export function waveExtBoard({ part = 'all' } = {}) {
     if (pullE) {
       const cardAlpha = sp(slowAge - 0.25, 0.6);
       ctx.save(); ctx.globalAlpha *= cardAlpha;
-      roundRect(ctx, 180, 745, 1120, 124, 18);
+      squirclePath(ctx, 180, 745, 1120, 124, 28);
       ctx.fillStyle = 'rgba(255,255,255,.90)'; ctx.fill();
       ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke();
       ctx.restore();
@@ -809,18 +804,18 @@ export function waveExtBoard({ part = 'all' } = {}) {
     ctx.save();
     ctx.fillStyle = 'rgba(255,255,255,.78)';
     ctx.strokeStyle = C.line; ctx.lineWidth = 2;
-    roundRect(ctx, 110, 76, 1690, 166, 18);
+    squirclePath(ctx, 110, 76, 1690, 166, 28);
     ctx.fill(); ctx.stroke();
     // 左侧深红强调条
     ctx.fillStyle = C.accent;
-    roundRect(ctx, 110, 76, 10, 166, 5);
+    squirclePath(ctx, 110, 76, 10, 166, 5);
     ctx.fill();
     ctx.restore();
 
     // 徽章 + 题干
     ctx.save();
     ctx.fillStyle = C.accent;
-    roundRect(ctx, 138, 94, 240, 38, 19);
+    squirclePath(ctx, 138, 94, 240, 38, 19);
     ctx.fill();
     ctx.restore();
     api.tex(ctx, '例题 1 · 双波形图多解', 258, 121, { size: 20, weight: 700, color: '#fff', align: 'center' });
@@ -957,10 +952,10 @@ export function waveExtBoard({ part = 'all' } = {}) {
       ctx.globalAlpha *= ansK;
       ctx.fillStyle = 'rgba(255,255,255,.92)';
       ctx.strokeStyle = 'rgba(21,128,61,.38)'; ctx.lineWidth = 2.4;
-      roundRect(ctx, 110, ay, 1690, 296, 18);
+      squirclePath(ctx, 110, ay, 1690, 296, 28);
       ctx.fill(); ctx.stroke();
       ctx.fillStyle = C.green;
-      roundRect(ctx, 110, ay, 10, 296, 5);
+      squirclePath(ctx, 110, ay, 10, 296, 5);
       ctx.fill();
       ctx.restore();
 
@@ -988,16 +983,16 @@ export function waveExtBoard({ part = 'all' } = {}) {
     ctx.save();
     ctx.fillStyle = 'rgba(255,255,255,.78)';
     ctx.strokeStyle = C.line; ctx.lineWidth = 2;
-    roundRect(ctx, 110, 76, 1690, 166, 18);
+    squirclePath(ctx, 110, 76, 1690, 166, 28);
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = C.accent;
-    roundRect(ctx, 110, 76, 10, 166, 5);
+    squirclePath(ctx, 110, 76, 10, 166, 5);
     ctx.fill();
     ctx.restore();
 
     ctx.save();
     ctx.fillStyle = C.accent;
-    roundRect(ctx, 138, 94, 240, 38, 19);
+    squirclePath(ctx, 138, 94, 240, 38, 19);
     ctx.fill();
     ctx.restore();
     api.tex(ctx, '例题 2 · 双振动图多解', 258, 121, { size: 20, weight: 700, color: '#fff', align: 'center' });
@@ -1120,10 +1115,10 @@ export function waveExtBoard({ part = 'all' } = {}) {
       ctx.globalAlpha *= ansK;
       ctx.fillStyle = 'rgba(255,255,255,.92)';
       ctx.strokeStyle = 'rgba(21,128,61,.38)'; ctx.lineWidth = 2.4;
-      roundRect(ctx, 110, ay, 1690, 296, 18);
+      squirclePath(ctx, 110, ay, 1690, 296, 28);
       ctx.fill(); ctx.stroke();
       ctx.fillStyle = C.green;
-      roundRect(ctx, 110, ay, 10, 296, 5);
+      squirclePath(ctx, 110, ay, 10, 296, 5);
       ctx.fill();
       ctx.restore();
 
@@ -1168,7 +1163,7 @@ export function waveExtBoard({ part = 'all' } = {}) {
       ctx.lineWidth = 4;
       ctx.setLineDash([10, 8]);
       ctx.lineDashOffset = -T * 38;
-      roundRect(ctx, r.x - 6, r.y - 6, r.w + 12, r.h + 12, (r.h + 12) / 2);
+      squirclePath(ctx, r.x - 6, r.y - 6, r.w + 12, r.h + 12, (r.h + 12) / 2);
       ctx.stroke();
       ctx.restore();
     };

@@ -2,6 +2,7 @@
 // 「直接状态」接法：本模块自己管换幕（next/back/seek），翻页笔、目录、粉笔、板擦、倒带都用框架现成的。
 // 小蔡 11-11 定：一进某一幕，这一幕的知识点在右侧板书栏全部显示，换幕清空；题目幕整屏只放题目。
 // 舞台上的振子、曲线、圆是一个持续存在的「世界」，换幕时平滑变形，不重建。
+import { squirclePath } from '../../player/squircle.js';
 import { SCENES } from './content.js';
 import * as P from './physics.js';
 import * as SND from './audio.js';
@@ -267,7 +268,7 @@ export function lec7Board() {
   }
   function drawS1Extras(c) {
     if (W.swing > 0.01 && swing.complete && swing.naturalWidth) {
-      c.save(); c.globalAlpha = W.swing; c.beginPath(); c.roundRect(110, 400, 390, 260, 12); c.clip(); c.drawImage(swing, 0, 40, 960, 640, 110, 400, 390, 260); c.restore();
+      c.save(); c.globalAlpha = W.swing; squirclePath(c, 110, 400, 390, 260, 20); c.clip(); c.drawImage(swing, 0, 40, 960, 640, 110, 400, 390, 260); c.restore();
     }
     const p = W.pend; if (p.alpha < 0.01) return;
     const qx = 1170, qy = 290, len = 360, th = 0.3 * Math.sin(2 * Math.PI * p.t / 2.0);
@@ -438,7 +439,7 @@ export function lec7Board() {
       const sc = SCENES[cur];
       if (sc.kind === 'title') {
         api.tex(c, '机械振动', 960, 520, { size: 150, color: COL.ink, weight: 600, align: 'center', font: '"Songti SC","Source Han Serif SC",serif' });
-        api.tex(c, '高二精创 · 第 7 讲', 960, 640, { size: 30, color: COL.ink3, align: 'center' });
+        api.tex(c, '高二精创 · 第 11 讲', 960, 640, { size: 30, color: COL.ink3, align: 'center' });
         return;
       }
       if (sc.kind === 'problem') return;

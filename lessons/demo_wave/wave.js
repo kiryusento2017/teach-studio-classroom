@@ -10,6 +10,7 @@
 // 每一幕结束，老师点右侧板书区，结论一字一字写出来（引擎负责）。
 // 画面 = 时间 T 的函数：运动按时间记下来，倒带就是把时间往回拨，擦除就是退回到那样东西画出来之前。
 // 波用「延迟」模型：位置 x 处重复波源 x/v 秒之前的动作——后面的点重复前面的点，只是晚一点。
+import { squirclePath } from '../../player/squircle.js';
 const PI = Math.PI;
 const C = { accent: '#B81D2C', deep: '#8C2A2C', soft: '#D9635C', ink: '#2E1519', ink2: '#5E4A47', ink3: '#97817C', tint: '#F5DCC4', line: '#EFC0B8', bg: '#FDF6F0', gold: '#C27C0E', blue: '#2563eb' };
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
@@ -415,7 +416,7 @@ export function waveBoard({ part = 'all' } = {}) {
     for (let k = 1; k <= n; k++) { const q = lead + (L - 2 * lead) * (k - 0.5) / n, s = k % 2 ? 5 : -5; ctx.lineTo(x0 + ux * q + nx * s, y0 + uy * q + ny * s); }
     ctx.lineTo(x1 - ux * lead, y1 - uy * lead); ctx.stroke();
   }
-  const card = (ctx, x, y, w, h, alpha = 1) => { if (alpha <= 0.01) return; ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.strokeStyle = C.tint; ctx.lineWidth = 2; ctx.shadowColor = 'rgba(46,21,25,.08)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; ctx.beginPath(); ctx.roundRect(x, y, w, h, 20); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.stroke(); ctx.restore(); };   // 和例题同一种卡片材质
+  const card = (ctx, x, y, w, h, alpha = 1) => { if (alpha <= 0.01) return; ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.strokeStyle = C.tint; ctx.lineWidth = 2; ctx.shadowColor = 'rgba(46,21,25,.08)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; squirclePath(ctx, x, y, w, h, 30); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.stroke(); ctx.restore(); };   // 和例题同一种卡片材质
   function curvePath(ctx, f, x0, x1, step = 3) { ctx.beginPath(); for (let x = x0; x <= x1; x += step) { const y = f(x); x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } }
 
   function drawBeam(ctx, x0, x1, y, alpha, col = C.ink2) {
@@ -551,7 +552,7 @@ export function waveBoard({ part = 'all' } = {}) {
 
   // 声音从空气传入水中
   function drawSound(ctx, T) {
-    ctx.save(); ctx.beginPath(); ctx.roundRect(SX0 - 10, 330, SX1 - SX0 + 20, 460, 26); ctx.shadowColor = 'rgba(46,21,25,.08)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.clip();
+    ctx.save(); squirclePath(ctx, SX0 - 10, 330, SX1 - SX0 + 20, 460, 40); ctx.shadowColor = 'rgba(46,21,25,.08)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.clip();
     ctx.fillStyle = 'rgba(214,232,244,.9)'; ctx.fillRect(SB, 330, SX1 - SB + 20, 460); ctx.restore();
     ctx.strokeStyle = 'rgba(110,155,184,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(SB, 330); ctx.lineTo(SB, 790); ctx.stroke();
     text(ctx, '空气', SX0 + 20, 380, { size: 32, color: C.ink, weight: 800 }); text(ctx, '约 $340\\,\\mathrm{m/s}$', SX0 + 96, 380, { size: 26, color: C.ink2 });
@@ -666,7 +667,7 @@ export function waveBoard({ part = 'all' } = {}) {
       ctx.fillStyle = isRow ? 'rgba(184,29,44,.07)' : 'rgba(255,255,255,.88)';
       ctx.strokeStyle = isRow ? C.accent : 'rgba(239,192,184,.9)';
       ctx.lineWidth = isRow ? 2.5 : 1.5;
-      ctx.beginPath(); ctx.roundRect(80, cy - 38, 1344, 76, 14); ctx.fill(); ctx.stroke();
+      squirclePath(ctx, 80, cy - 38, 1344, 76, 22); ctx.fill(); ctx.stroke();
       // 平衡位置参考虚线
       ctx.strokeStyle = 'rgba(151,129,124,.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.moveTo(RX0, cy); ctx.lineTo(XR - 8, cy); ctx.stroke(); ctx.setLineDash([]);

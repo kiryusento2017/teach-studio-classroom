@@ -19,17 +19,17 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
   transform:scale(var(--s)); transform-origin:0 0; }
 .bd-chip { font:500 22px var(--sans); color:var(--ink3); pointer-events:none; }
 .bd-chip b { color:var(--accent); font-weight:700; }
-.bd-menu { position:absolute; left:calc(18px * var(--s)); top:calc(84px * var(--s)); width:440px; max-height:calc((100vh - 110px) / var(--s)); overflow-y:auto; overscroll-behavior:contain; padding:14px; border-radius:20px;
+.bd-menu { position:absolute; left:calc(18px * var(--s)); top:calc(84px * var(--s)); width:440px; max-height:calc((100vh - 110px) / var(--s)); overflow-y:auto; overscroll-behavior:contain; padding:14px; border-radius:30px;
   background:rgba(255,255,255,.92); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:0 24px 60px rgba(46,21,25,.18);
   display:flex; flex-direction:column; gap:6px; transform:scale(var(--s)); transform-origin:0 0; transition:opacity .2s, translate .2s; }
 .bd-menu.off { opacity:0; translate:-14px 0; pointer-events:none; }
-.bd-menu button, .bd-menu a { text-align:left; border:none; background:none; padding:14px 16px; border-radius:12px; font:500 24px var(--sans); color:var(--ink); cursor:pointer; text-decoration:none; }
+.bd-menu button, .bd-menu a { text-align:left; border:none; background:none; padding:14px 16px; border-radius:18px; font:500 24px var(--sans); color:var(--ink); cursor:pointer; text-decoration:none; }
 .bd-menu button:hover, .bd-menu a:hover { background:var(--bg); }
 .bd-menu .bd-home { color:var(--ink3); font-size:20px; }
 
 /* 左下角：倒带、板擦，竖着贴住屏幕左边缘（像一个拉手） */
 .bd-dock { position:absolute; left:0; bottom:calc(14px * var(--s)); display:flex; flex-direction:column; gap:3px; padding:5px 6px 5px 0;
-  border-radius:0 18px 18px 0; background:rgba(255,255,255,.72); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  border-radius:0 27px 27px 0; background:rgba(255,255,255,.72); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
   box-shadow:0 8px 28px rgba(46,21,25,.10); transform:scale(var(--s)); transform-origin:0 100%; opacity:.88; transition:opacity .2s; }
 .bd-dock:hover { opacity:1; }
 /* 粉笔层：盖在公式上面，不接手指 */
@@ -39,9 +39,9 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
   background:rgba(255,255,255,.75); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 8px 28px rgba(46,21,25,.12);
   transform:scale(var(--s)); transform-origin:0 100%; opacity:0; pointer-events:none !important; transition:opacity .18s; }
 .bd-colors.on { opacity:1; pointer-events:auto !important; }
-.bd-colors button { width:34px; height:34px; border-radius:50%; border:3px solid #fff; background:var(--c); box-shadow:0 0 0 1px rgba(46,21,25,.15); cursor:pointer; padding:0; }
+.bd-colors button { width:34px; height:34px; border-radius:50%; corner-shape:round; border:3px solid #fff; background:var(--c); box-shadow:0 0 0 1px rgba(46,21,25,.15); cursor:pointer; padding:0; }
 .bd-colors button.sel { box-shadow:0 0 0 3px var(--c); }
-.bd-dock .bd-btn { flex-direction:column; gap:2px; width:62px; height:54px; padding:0; border-radius:0 14px 14px 0; font-size:14px; }
+.bd-dock .bd-btn { flex-direction:column; gap:2px; width:62px; height:54px; padding:0; border-radius:0 21px 21px 0; font-size:14px; }
 .bd-dock .bd-btn.bd-next-hint {
   border:2.5px dashed var(--accent); color:var(--accent); background:rgba(184,29,44,.10);
   animation:bdNextPulse 1.3s ease-in-out infinite;
@@ -51,14 +51,14 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
   50% { box-shadow:0 0 0 6px rgba(184,29,44,.28); }
 }
 
-.bd-btn { min-width:52px; height:52px; padding:0 14px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px; font:600 20px var(--sans);
+.bd-btn { min-width:52px; height:52px; padding:0 14px; border-radius:21px; display:flex; align-items:center; justify-content:center; gap:8px; font:600 20px var(--sans);
   color:var(--ink2); cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none; transition:transform .16s, background .2s, color .2s; }
 .bd-btn:hover { background:rgba(46,21,25,.06); } .bd-btn:active { transform:scale(.95); }
 .bd-btn.on { background:var(--accent); color:#fff; }
 .bd-menu-btn { padding:0; background:rgba(255,255,255,.6); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
 
 /* 练习模式提示卡（P 键）：顶部正中一条细条，不压黑板内容 */
-.bd-note { position:absolute; left:50%; top:calc(8px * var(--s)); max-width:980px; padding:8px 20px; border-radius:14px;
+.bd-note { position:absolute; left:50%; top:calc(8px * var(--s)); max-width:980px; padding:8px 20px; border-radius:21px;
   display:flex; align-items:baseline; gap:14px; white-space:nowrap; overflow:hidden;
   background:rgba(46,21,25,.86); color:#fff; box-shadow:0 10px 30px rgba(46,21,25,.25); opacity:0; transform:translateX(-50%) scale(var(--s)); transform-origin:50% 0;
   transition:opacity .25s; pointer-events:none !important; }
@@ -76,8 +76,8 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
 
 /* 工具栏换边：屏幕左右边缘下半段各一条感应带，双击哪边工具栏就贴到哪边（镜像） */
 .bd-dock { z-index:2; }
-.bd-dock.right { left:auto; right:0; padding:6px 0 6px 6px; border-radius:18px 0 0 18px; transform-origin:100% 100%; }
-.bd-dock.right .bd-btn { border-radius:14px 0 0 14px; }
+.bd-dock.right { left:auto; right:0; padding:6px 0 6px 6px; border-radius:27px 0 0 27px; transform-origin:100% 100%; }
+.bd-dock.right .bd-btn { border-radius:21px 0 0 21px; }
 .bd-colors.right { left:auto; right:calc(84px * var(--s)); transform-origin:100% 100%; }
 .bd-edge { position:absolute; top:40%; bottom:0; width:calc(44px * var(--s)); z-index:0; touch-action:none; }
 .bd-edge-left { left:0; } .bd-edge-right { right:0; }

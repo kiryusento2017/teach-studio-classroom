@@ -13,7 +13,7 @@
 import { studyImageButton } from './study_screen.js';
 export const W = 1920, H = 1080;
 
-export function board({ root, content, title = '', hintDelay = 6, manualActNav = false }) {
+export function board({ root, content, title = '', hintDelay = 6, manualActNav = false, showAllNotes = false }) {
   // ── 舞台：画布铺满整块屏幕（任何分辨率、任何长宽比都没有空条），黑板内容按 1920×1080 等比放在正中 ──
   const stage = document.createElement('div');
   stage.className = 'bd-stage'; root.appendChild(stage);
@@ -110,11 +110,20 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
   let rew = null;                                              // 倒带动画：{ from, to, t }
   let wipe = null, dust = [], queue = [], flashes = [];
   const cur = () => acts[a]?.steps[s];
+  const isStaticNotes = (actIdx = a) => showAllNotes && !acts[actIdx]?.progressiveNotes;
+  function skipWriteSteps() {
+    if (!isStaticNotes()) return;
+    while (cur() && cur().kind === 'write') {
+      if (s + 1 < acts[a].steps.length) s++;
+      else { s = acts[a].steps.length; break; }
+    }
+  }
   function done(id) {                                          // 内容报告：某一步完成
     if (!cur() || cur().id !== id) return;
     if (s + 1 < acts[a].steps.length) s++;
     else if (!manualActNav && a + 1 < acts.length) { a++; s = 0; }
     else { s = acts[a].steps.length; }
+    skipWriteSteps();
     stepT = T; lastAction = T;
     stepLog.push({ T, a, s });
     content.onStep?.(a, s, T);
@@ -153,10 +162,12 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     stepLog = stepLog.filter(e => e.T <= t + 1e-9);
     if (!stepLog.length) stepLog = [{ T: 0, a: 0, s: 0 }];
     const e = stepLog[stepLog.length - 1]; a = e.a; s = e.s;
+    skipWriteSteps();
     T = t; stepT = e.T; lastAction = t; queue = [];
     lastNotePage = notePageOfAct(a);
     notesPageAlpha = 1;
-    notesPanelAlpha = (content.notes !== false && !acts[a]?.hideNotes) ? 1 : 0;
+    fillStaticNotes(a);
+    notesPanelAlpha = panelVisible(a) ? 1 : 0;
     content.onStep?.(a, s, T, true);
     refreshUI();
   }
@@ -196,7 +207,14 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
   let notes = [];                                              // { T, a, page, text, n, el }
   let notePages = [];                                          // 兼容字段
   let lastNotePage = 0, notesPageAlpha = 1;
-  let notesPanelAlpha = (content.notes !== false && !acts[0]?.hideNotes) ? 1 : 0;
+  function panelVisible(actIdx = a) {
+    const act = acts[actIdx];
+    if (content.notes === false || act?.hideNotes) return false;
+    if (isStaticNotes(actIdx) || !act?.blankNotesUntilWrite) return true;
+    const pg = notePageOfAct(actIdx);
+    return notes.some(nt => nt.page === pg) || (actIdx === a && cur()?.kind === 'write');
+  }
+  let notesPanelAlpha = panelVisible(0) ? 1 : 0;
   const notesEl = document.createElement('div'); notesEl.className = 'bd-notes'; notesEl.style.width = NW + 'px'; notesEl.style.fontFamily = NFONT; mathLayer.appendChild(notesEl);
   // 预计算每一页板书满载时的固定字号：同一页从第 ① 条写到最后一条字号全程恒定，不忽大忽小
   const pageFontCache = new Map();
@@ -225,6 +243,20 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     pageFontCache.set(ps, sz);
     return sz;
   }
+  function fillStaticNotes(actIdx) {
+    if (!isStaticNotes(actIdx) || content.notes === false || acts[actIdx]?.hideNotes) return;
+    const pg = notePageOfAct(actIdx);
+    const list = [];
+    for (let i = pg; i < acts.length; i++) {
+      if (i > pg && acts[i].newNotes) break;
+      for (const st of (acts[i].steps ?? [])) if (st.kind === 'write' && st.write) list.push(st.write);
+    }
+    notes = list.map((text, idx) => ({ T: -1, a: pg, page: pg, text, n: idx + 1, instant: true }));
+  }
+  fillStaticNotes(a);
+  skipWriteSteps();
+  notesPanelAlpha = panelVisible(a) ? 1 : 0;
+  refreshUI();
   function writeNote() {
     const st = cur(); if (!st || st.kind !== 'write') return;
     const pg = notePageOfAct(a);
@@ -232,9 +264,10 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     lastAction = T; done(st.id);
   }
   function drawNotes(dt = 0.016) {
-    const wantPanel = content.notes !== false && !acts[a]?.hideNotes;
+    const wantPanel = panelVisible(a);
     const curPage = notePageOfAct(a);
-    if (curPage !== lastNotePage) { lastNotePage = curPage; notesPageAlpha = 0; }
+    if (curPage !== lastNotePage) { lastNotePage = curPage; notesPageAlpha = 0; fillStaticNotes(a); }
+    if (isStaticNotes(a) && wantPanel && !notes.some(nt => nt.page === curPage)) fillStaticNotes(a);
     const stepK = Math.min(1, dt * 9);
     notesPanelAlpha += ((wantPanel ? 1 : 0) - notesPanelAlpha) * stepK;
     if (Math.abs((wantPanel ? 1 : 0) - notesPanelAlpha) < 0.008) notesPanelAlpha = wantPanel ? 1 : 0;
@@ -268,7 +301,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
       if (vis && nt.el.parentNode !== notesEl) notesEl.appendChild(nt.el);
       if (!vis && nt.el.parentNode) { nt.el.remove(); nt.shown = -1; }
       if (!vis) continue;
-      let budget = Math.floor((T - nt.T) / 0.055), k = 0;
+      let budget = nt.instant ? 1e9 : Math.floor((T - nt.T) / 0.055), k = 0;
       while (k < nt.spans.length && budget >= nt.cost[k]) { budget -= nt.cost[k]; k++; }
       if (k !== nt.shown) { nt.spans.forEach((sp, i) => sp.style.visibility = i < k ? 'visible' : 'hidden'); nt.shown = k; }
     }
@@ -450,12 +483,15 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     k = Math.max(0, Math.min(acts.length - 1, k));
     content.truncate(0);
     notes = []; notePages = [];
+    notesEl.innerHTML = '';
     T = 0; a = k; s = 0; stepT = 0; lastAction = 0; queue = []; rew = null; wipe = null;
     stepLog = [{ T: 0, a: k, s: 0 }];
     lastNotePage = notePageOfAct(k);
     notesPageAlpha = 1;
-    notesPanelAlpha = (content.notes !== false && !acts[k]?.hideNotes) ? 1 : 0;
-    content.onStep?.(k, 0, 0);
+    fillStaticNotes(k);
+    skipWriteSteps();
+    notesPanelAlpha = panelVisible(k) ? 1 : 0;
+    content.onStep?.(k, s, 0);
     refreshUI();
     say(acts[k].name);
   }

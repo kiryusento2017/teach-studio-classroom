@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-subject="physics">
+<head>
+<meta charset="UTF-8">
+<title>第 13 讲 波的反射、折射、衍射、干涉与多普勒效应 · 手势黑板</title>
+<link rel="stylesheet" href="../../player/deck.css">
+<link rel="stylesheet" href="../../player/board.css">
+<link rel="stylesheet" href="lec13.css">
+<link rel="stylesheet" href="../../player/vendor/katex/katex.min.css">
+<script src="../../player/vendor/katex/katex.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { board } from '../../player/board.js';
+import { compose } from '../../player/compose.js';
+import { lec13SuperposeBoard } from './lec13_superpose.js';
+import { lec13InterfBoard } from './lec13_interf.js';
+import { lec13HuygensBoard } from './lec13_huygens.js';
+import { lec13ReflDiffBoard } from './lec13_refl_diff.js';
+import { lec13DopplerBoard } from './lec13_doppler.js';
+import { lec13ProblemsBoard } from './lec13_problems.js';
+import { lec13SummaryBoard } from './lec13_summary.js';
+
+// 从第 12 讲绳波平稳切入（共 14 幕）：
+// 叠加与死活结（1–3 幕）→ 稳定干涉条件与经典 2D 干涉神图（4–6 幕）→ 惠更斯、反射折射、衍射、多普勒与总表（7–14 幕）
+const content = compose([
+  lec13SuperposeBoard({ part: 'superpose' }),  // 1. 模块一：波的叠加原理（初始空白手画引入）
+  lec13SuperposeBoard({ part: 'boundary' }),   // 2. 模块二：绳端反射 · 死结与活结
+  lec13ProblemsBoard({ groups: [2] }),         // 3. 题型03：波的叠加问题（例3 → 练3-1 → 练3-2）
+  lec13InterfBoard({ part: 'cond' }),          // 4. 模块三：稳定干涉的条件（1D 双轨质点链对照）
+  lec13InterfBoard({ part: 'pattern' }),       // 5. 模块四：波的干涉图样与加强减弱判断（2D 经典同心圆动态神图）
+  lec13ProblemsBoard({ groups: [3] }),         // 6. 题型04 & 05：稳定干涉条件与干涉图样（例4～练5-1）
+  lec13HuygensBoard(),                         // 7. 模块五：惠更斯原理（1D→2D 四圈水波 · 互相抚平）
+  lec13ReflDiffBoard({ part: 'm1' }),          // 8. 模块六：波的反射与折射（惠更斯几何推导）
+  lec13ProblemsBoard({ groups: [0] }),         // 9. 题型01：波的反射与折射（例1～练1-2）
+  lec13ReflDiffBoard({ part: 'm2' }),          // 10. 模块七：波的衍射（阴影区 Δr 探针 + 5G 穿墙）
+  lec13ProblemsBoard({ groups: [1] }),         // 11. 题型02：波的衍射与明显衍射条件（例2～练2-4）
+  lec13DopplerBoard(),                         // 12. 模块八：多普勒效应（波前发射台 + 马赫锥）
+  lec13ProblemsBoard({ groups: [4] }),         // 13. 题型06：多普勒效应及其应用（例6～练6-2）
+  lec13SummaryBoard(),                         // 14. 全讲总表：五大波现象横向速查
+]);
+
+const b = board({
+  root: document.getElementById('root'),
+  content,
+  title: '第 13 讲 波的反射、折射、衍射、干涉与多普勒效应',
+  hintDelay: 0,
+  manualActNav: true,
+  showAllNotes: true,
+});
+window.__board = b;
+</script>
+</body>
+</html>
