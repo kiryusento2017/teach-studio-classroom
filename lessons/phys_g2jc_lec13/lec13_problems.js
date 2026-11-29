@@ -8,8 +8,22 @@ const GROUPS = [
   { title: '题型01 · 波的反射与折射',         keys: ['li1', 'l1_1', 'l1_2'] },
   { title: '题型02 · 波的衍射与条件',         keys: ['li2', 'l2_1', 'l2_2', 'l2_3', 'l2_4'] },
   { title: '题型03 · 波的叠加问题',           keys: ['li3', 'l3_1', 'l3_2'] },
-  { title: '题型04 & 05 · 波的干涉与图样',    keys: ['li4', 'l4_1', 'l4_2', 'li5', 'l5_1'] },
+  { title: '题型04 & 05 · 波的干涉与图样',    keys: ['li4_extra', 'li4', 'l4_1', 'l4_2', 'li5', 'l5_1'] },
   { title: '题型06 · 多普勒效应及其应用',     keys: ['li6', 'l6_1', 'l6_2'] },
+];
+
+// 课堂补充经典例题（独立维护，避免重跑 extract_lec13_problems.py 时覆盖）
+const EXTRA_PROBLEMS = [
+  {
+    key: 'li4_extra',
+    label: '补例',
+    group: '题型04 & 05 · 波的干涉与图样',
+    stem: '如图所示，在同一均匀介质中有 $S_1$ 和 $S_2$ 两个波源，这两个波源的频率、振动方向均相同，且振动的步调完全相同，$S_1$ 和 $S_2$ 之间相距两个波长，$B$ 点为 $S_1$ 和 $S_2$ 连线的中点，今以 $B$ 点为圆心，以 $R=BS_1$ 为半径画圆，在该圆周的上半圆部分（$S_1$ 和 $S_2$ 两波源除外）共有几个振动加强的点（ ）',
+    options: ['A．2个', 'B．3个', 'C．4个', 'D．5个'],
+    images: ['img/li4_extra.svg'],
+    answer: 'B',
+    explain: '两波源振动步调完全相同，加强条件为波程差 $\\Delta r=|PS_1-PS_2|=k\\lambda$（$k=0,1,2\\dots$）。因 $S_1S_2=2\\lambda$，对上半圆上任意点 $P$（不含 $S_1,S_2$），由三角形两边之差小于第三边知 $0\\le\\Delta r<2\\lambda$：故可取 $k=0$（正上方中垂线顶点，1 个）与 $k=1$（左右对称各 1 个，共 2 个）；$k=2$ 恰落在 $S_1、S_2$ 处（题意除外）。因此上半圆共有 $1+2=3$ 个振动加强的点，选 B。',
+  },
 ];
 
 // 强化班（第13讲 2.pdf）共 15 道共选题，题号后标「强」（仅缺精创拔高题 l2_3/l2_4/l3_2/l4_2）
@@ -21,8 +35,8 @@ const QH_KEYS = new Set([
   'li6', 'l6_1', 'l6_2',
 ]);
 
-const BY_KEY = Object.fromEntries(PROBLEMS.map(p => [p.key, p]));
-const SIM_KEYS = new Set(['l3_1', 'l3_2', 'l6_2']);
+const BY_KEY = Object.fromEntries([...PROBLEMS, ...EXTRA_PROBLEMS].map(p => [p.key, p]));
+const SIM_KEYS = new Set(['l3_1', 'l3_2', 'li4_extra', 'l6_2']);
 const C = { accent: '#B81D2C', ink: '#2E1519', ink3: '#97817C', blue: '#2563eb', gold: '#C27C0E', green: '#15803d', line: '#EFC0B8' };
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
 
@@ -35,6 +49,7 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
   const simState = {
     l3_1: { t: 0, playing: false },
     l3_2: { t: 0, once: false, playing: false },
+    li4_extra: { deg: 62, dLam: 2, showLines: false, fullCircle: false },
     l6_2: { deg: 90, playing: false },
   };
 
@@ -81,6 +96,31 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
     simTitle = simBox.querySelector('.lec13-sim-title');
     simCv = simBox.querySelector('canvas');
     simCtx = simCv.getContext('2d');
+    // 支持在圆周互动台直接拖动点 P（li4_extra）
+    let dragP = false;
+    const updatePFromPointer = e => {
+      if (curKey !== 'li4_extra') return;
+      const rc = simCv.getBoundingClientRect();
+      const x = ((e.clientX - rc.left) / rc.width) * simCv.width;
+      const y = ((e.clientY - rc.top) / rc.height) * simCv.height;
+      const cx = 708, cy = 445;
+      let deg = (Math.atan2(cy - y, x - cx) * 180) / Math.PI;
+      if (deg < 0) deg += 360;
+      const st = simState.li4_extra;
+      if (!st.fullCircle) deg = Math.max(4, Math.min(176, deg > 180 ? (deg > 270 ? 4 : 176) : deg));
+      else if (Math.abs(deg) < 3 || Math.abs(deg - 360) < 3) deg = 3;
+      else if (Math.abs(deg - 180) < 3) deg = 177;
+      st.deg = deg;
+      const sl = simCtrl.querySelector('.lec13-slider'); if (sl) sl.value = st.deg;
+      drawSim();
+    };
+    simCv.addEventListener('pointerdown', e => {
+      if (curKey !== 'li4_extra') return;
+      dragP = true; simCv.setPointerCapture(e.pointerId); updatePFromPointer(e);
+    });
+    simCv.addEventListener('pointermove', e => { if (dragP) updatePFromPointer(e); });
+    simCv.addEventListener('pointerup', () => { dragP = false; });
+    simCv.addEventListener('pointercancel', () => { dragP = false; });
     simCtrl = simBox.querySelector('.lec13-sim-ctrl');
     simRead = simBox.querySelector('.lec13-sim-readout');
     ansBtn = layer.querySelector('.lec13-ans-btn');
@@ -171,6 +211,27 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
       simCtrl.querySelector('[data-once]').onclick = () => { st.once = !st.once; buildSimControls('l3_2'); drawSim(); };
       simCtrl.querySelector('[data-play]').onclick = () => { st.playing = !st.playing; buildSimControls('l3_2'); };
       simCtrl.querySelector('.lec13-slider').oninput = e => { st.playing = false; st.t = parseFloat(e.target.value); drawSim(); };
+    } else if (key === 'li4_extra') {
+      simTitle.textContent = '互动验证台：圆周上拖动点 P 测波程差 Δr · 双曲线数加强点';
+      const st = simState.li4_extra;
+      const maxDeg = st.fullCircle ? 356 : 176;
+      simCtrl.innerHTML = `
+        <button type="button" class="lec13-chip ${st.showLines ? 'sel' : ''}" data-lines="1">显示加强线与交点</button>
+        <button type="button" class="lec13-chip ${st.dLam === 2 ? 'sel' : ''}" data-dlam="2">$S_1S_2=2\\lambda$</button>
+        <button type="button" class="lec13-chip ${st.dLam === 2.5 ? 'sel' : ''}" data-dlam="2.5">$2.5\\lambda$</button>
+        <button type="button" class="lec13-chip ${st.dLam === 3 ? 'sel' : ''}" data-dlam="3">$3\\lambda$</button>
+        <button type="button" class="lec13-chip ${st.fullCircle ? 'sel' : ''}" data-full="1">${st.fullCircle ? '整圆（拓展）' : '仅上半圆'}</button>
+        <input class="lec13-slider" type="range" min="4" max="${maxDeg}" step="0.5" value="${Math.min(maxDeg, st.deg)}">`;
+      simCtrl.querySelector('[data-lines]').onclick = () => { st.showLines = !st.showLines; buildSimControls('li4_extra'); drawSim(); };
+      simCtrl.querySelectorAll('[data-dlam]').forEach(b => {
+        b.onclick = () => { st.dLam = parseFloat(b.dataset.dlam); buildSimControls('li4_extra'); drawSim(); };
+      });
+      simCtrl.querySelector('[data-full]').onclick = () => {
+        st.fullCircle = !st.fullCircle;
+        if (!st.fullCircle && st.deg > 176) st.deg = 62;
+        buildSimControls('li4_extra'); drawSim();
+      };
+      simCtrl.querySelector('.lec13-slider').oninput = e => { st.deg = parseFloat(e.target.value); drawSim(); };
     } else if (key === 'l6_2') {
       simTitle.textContent = '互动验证台：逆时针圆周运动声源沿 OP 径向分速度';
       const st = simState.l6_2;
@@ -290,6 +351,165 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
       c.font = `700 28px ${FONT}`; c.textAlign = 'left'; c.fillStyle = C.ink;
       c.fillText(`t = ${t.toFixed(2)} s · ${once ? '单周期脉冲' : '连续波源'}`, 72, 68);
       simRead.innerHTML = texHTML(`波速 $v=0.4\\,\\mathrm{m/s},\\ \\lambda=0.4\\,\\mathrm{m},\\ T=1\\,\\mathrm{s}$；$M(0.5\\,\\mathrm{m})$ 距两波源等距 $\\Delta r=0$ 且均向下起振，为加强点（振幅 $4\\,\\mathrm{cm}$）；$Q(0.8\\,\\mathrm{m})$ 的 $\\Delta r=0.6\\,\\mathrm{m}=1.5\\lambda$ 为减弱点。`);
+    } else if (curKey === 'li4_extra') {
+      const st = simState.li4_extra;
+      const cx = 708, cy = 445, R = 290;
+      const s1x = cx - R, s2x = cx + R;
+      const lamPx = (2 * R) / st.dLam;
+
+      // 1. 加强双曲线（开启「显示加强线与交点」时绘制）
+      const maxK = Math.ceil(st.dLam) - 1; // 严格小于 dLam（不含 S1, S2）
+      if (st.showLines) {
+        c.save();
+        c.strokeStyle = 'rgba(184,29,44,0.48)';
+        c.lineWidth = 3.2;
+        // k = 0 中垂线
+        c.beginPath(); c.moveTo(cx, cy - R - 72); c.lineTo(cx, cy + R + 72); c.stroke();
+        // k = 1 .. maxK 双曲线左右两支
+        for (let k = 1; k <= maxK; k++) {
+          const a = (k * lamPx) / 2;
+          if (a >= R - 2) continue;
+          const b = Math.sqrt(R * R - a * a);
+          for (const sgn of [-1, 1]) {
+            c.beginPath();
+            let started = false;
+            for (let u = -1.75; u <= 1.75; u += 0.04) {
+              const x = cx + sgn * a * Math.cosh(u);
+              const y = cy - b * Math.sinh(u);
+              if (x < 40 || x > W - 40 || y < 86 || y > H - 28) { started = false; continue; }
+              if (!started) { c.moveTo(x, y); started = true; } else c.lineTo(x, y);
+            }
+            c.stroke();
+          }
+        }
+        c.restore();
+      }
+
+      // 2. 圆周（仅上半圆时下半圆淡虚线，上半圆实线高亮）
+      c.save();
+      if (!st.fullCircle) {
+        c.strokeStyle = 'rgba(94,74,71,0.28)'; c.lineWidth = 3.5; c.setLineDash([10, 8]);
+        c.beginPath(); c.arc(cx, cy, R, 0, Math.PI); c.stroke();
+        c.setLineDash([]);
+        c.strokeStyle = C.ink; c.lineWidth = 5;
+        c.beginPath(); c.arc(cx, cy, R, Math.PI, TWO_PI); c.stroke();
+      } else {
+        c.strokeStyle = C.ink; c.lineWidth = 5;
+        c.beginPath(); c.arc(cx, cy, R, 0, TWO_PI); c.stroke();
+      }
+      // 直径 S1 S2 与圆心 B
+      c.strokeStyle = 'rgba(46,21,25,0.68)'; c.lineWidth = 3.4;
+      c.beginPath(); c.moveTo(s1x, cy); c.lineTo(s2x, cy); c.stroke();
+      c.fillStyle = C.ink; c.beginPath(); c.arc(cx, cy, 8, 0, TWO_PI); c.fill();
+      c.font = `700 30px ${FONT}`; c.textAlign = 'center';
+      c.fillText('B', cx, cy + 40);
+      c.restore();
+
+      // 3. 精确计算全部加强点角度：sin θ = 1 - (k / dLam)^2
+      const strongPts = [];
+      strongPts.push({ k: 0, deg: 90 });
+      if (st.fullCircle) strongPts.push({ k: 0, deg: 270 });
+      for (let k = 1; k <= maxK; k++) {
+        const sVal = 1 - (k / st.dLam) * (k / st.dLam);
+        if (sVal <= 1e-6) continue;
+        const aDeg = (Math.asin(sVal) * 180) / Math.PI;
+        strongPts.push({ k, deg: aDeg });
+        strongPts.push({ k, deg: 180 - aDeg });
+        if (st.fullCircle) {
+          strongPts.push({ k, deg: 180 + aDeg });
+          strongPts.push({ k, deg: 360 - aDeg });
+        }
+      }
+      strongPts.sort((p, q) => q.deg - p.deg); // 上半圆从左到右编号
+
+      // 4. 点 P 位置与 PS1 / PS2 连线 + 直角符号
+      const rad = (st.deg * Math.PI) / 180;
+      const px = cx + R * Math.cos(rad), py = cy - R * Math.sin(rad);
+      const r1Lam = st.dLam * Math.abs(Math.cos(rad / 2));
+      const r2Lam = st.dLam * Math.abs(Math.sin(rad / 2));
+      const drLam = Math.abs(r1Lam - r2Lam);
+      const nearK = Math.round(drLam);
+      const isStrongNow = nearK <= maxK && Math.abs(drLam - nearK) < 0.045;
+
+      c.save();
+      c.strokeStyle = C.blue; c.lineWidth = 4.2;
+      c.beginPath(); c.moveTo(s1x, cy); c.lineTo(px, py); c.stroke();
+      c.strokeStyle = C.gold; c.lineWidth = 4.2;
+      c.beginPath(); c.moveTo(s2x, cy); c.lineTo(px, py); c.stroke();
+      // 直径所对圆周角 90° 小直角符号
+      const d1 = Math.hypot(s1x - px, cy - py), d2 = Math.hypot(s2x - px, cy - py);
+      if (d1 > 45 && d2 > 45) {
+        const u1x = (s1x - px) / d1, u1y = (cy - py) / d1;
+        const u2x = (s2x - px) / d2, u2y = (cy - py) / d2;
+        const sz = 22;
+        c.strokeStyle = 'rgba(46,21,25,0.48)'; c.lineWidth = 2.6;
+        c.beginPath();
+        c.moveTo(px + u1x * sz, py + u1y * sz);
+        c.lineTo(px + (u1x + u2x) * sz, py + (u1y + u2y) * sz);
+        c.lineTo(px + u2x * sz, py + u2y * sz);
+        c.stroke();
+      }
+      c.restore();
+
+      // 5. 若开启加强线，在圆周上逐一点亮并编号所有加强点
+      if (st.showLines) {
+        let num = 1;
+        for (const pt of strongPts) {
+          const a = (pt.deg * Math.PI) / 180;
+          const qx = cx + R * Math.cos(a), qy = cy - R * Math.sin(a);
+          c.save();
+          c.fillStyle = C.accent;
+          c.beginPath(); c.arc(qx, qy, 13, 0, TWO_PI); c.fill();
+          c.strokeStyle = '#fff'; c.lineWidth = 3.2; c.stroke();
+          // 编号与 Δr 标签放在圆外侧，防挡线
+          const lx = cx + (R + 42) * Math.cos(a), ly = cy - (R + 42) * Math.sin(a);
+          c.font = `800 24px ${FONT}`; c.textAlign = 'center'; c.fillStyle = C.accent;
+          c.fillText(`${String.fromCharCode(0x2460 + (num - 1))} Δr=${pt.k}λ`, lx, ly + 8);
+          c.restore();
+          num++;
+        }
+      }
+
+      // 6. 波源 S1 / S2（空心圈提示“波源除外”）
+      for (const [sx, lbl, ox] of [[s1x, 'S₁（除外）', -78], [s2x, 'S₂（除外）', 82]]) {
+        c.save();
+        c.fillStyle = '#FDF6F0'; c.strokeStyle = C.accent; c.lineWidth = 4.5;
+        c.beginPath(); c.arc(sx, cy, 13, 0, TWO_PI); c.fill(); c.stroke();
+        c.font = `700 26px ${FONT}`; c.textAlign = 'center'; c.fillStyle = C.ink;
+        c.fillText(lbl, sx + ox, cy + 9);
+        c.restore();
+      }
+
+      // 7. 可拖动的点 P（靠近加强点时变醒目翠绿光环）
+      c.save();
+      if (isStrongNow) {
+        c.strokeStyle = 'rgba(21,128,61,0.32)'; c.lineWidth = 10;
+        c.beginPath(); c.arc(px, py, 24, 0, TWO_PI); c.stroke();
+      }
+      c.fillStyle = isStrongNow ? C.green : C.accent;
+      c.beginPath(); c.arc(px, py, 16, 0, TWO_PI); c.fill();
+      c.strokeStyle = '#fff'; c.lineWidth = 3.5; c.stroke();
+      const plx = cx + (R - 44) * Math.cos(rad), ply = cy - (R - 44) * Math.sin(rad);
+      c.font = `800 28px ${FONT}`; c.textAlign = 'center'; c.fillStyle = isStrongNow ? C.green : C.ink;
+      c.fillText('P', plx, ply + 10);
+      c.restore();
+
+      // 顶部状态栏（纯 Canvas 文字）
+      c.font = `700 28px ${FONT}`; c.textAlign = 'left'; c.fillStyle = C.ink;
+      c.fillText(`可直接在圆周上拖动 P 点 · S₁S₂ = ${st.dLam}λ`, 64, 58);
+      c.textAlign = 'right';
+      c.fillStyle = isStrongNow ? C.green : C.accent;
+      c.fillText(isStrongNow ? `★ 恰为加强点（Δr ≈ ${nearK}λ）` : `Δr = |PS₁ − PS₂| = ${drLam.toFixed(2)} λ`, W - 64, 58);
+
+      const scopeTxt = st.fullCircle ? '整个圆周（不含两波源）' : '上半圆（不含两波源）';
+      const kList = Array.from({ length: maxK + 1 }, (_, i) => i).join(',\\,');
+      const baseRead = texHTML(
+        `$PS_1=${r1Lam.toFixed(2)}\\lambda,\\ PS_2=${r2Lam.toFixed(2)}\\lambda \\Rightarrow \\Delta r=|PS_1-PS_2|=${drLam.toFixed(2)}\\lambda$；` +
+        `${scopeTxt}满足 $0\\le\\Delta r<${st.dLam}\\lambda$`
+      );
+      simRead.innerHTML = st.showLines
+        ? `${baseRead}，${texHTML(`取 $k=${kList}$`)}，共有 <b>${strongPts.length} 个</b>振动加强点。`
+        : `${baseRead}（点「显示加强线与交点」揭晓全部加强点）。`;
     } else if (curKey === 'l6_2') {
       const deg = simState.l6_2.deg;
       const cx = 920, cy = 420, R = 220, px = 220;

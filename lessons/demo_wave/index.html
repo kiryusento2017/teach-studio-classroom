@@ -14,13 +14,15 @@
 <script type="module">
 import { board } from '../../player/board.js';
 import { compose } from '../../player/compose.js';
+import { coverBoard } from '../../player/cover.js';
 import { waveBoard } from './wave.js';
 import { waveExtBoard } from './wave_ext.js';
 import { lec12ProblemsBoard } from './lec12_problems.js';
 
-// 讲练结合：5 大知识点模块各紧跟对应题型（模块五拆为全屏独立两道母题：例题1 + 例题2，共 12 幕）
+// 讲练结合：封面 + 5 大知识点模块各紧跟对应题型（共 13 幕）
 const content = compose([
-  waveBoard({ part: 'm1' }),                // 1. 模块一：波的形成、条件与横纵波
+  coverBoard({ title: '波的形成与描述', subtitle: '高二精创 · 第 12 讲' }), // 1. 封面
+  waveBoard({ part: 'm1' }),                // 2. 模块一：波的形成、条件与横纵波
   lec12ProblemsBoard({ groups: [0] }),      // 2. 题型01：波的形成和传播
   waveExtBoard({ part: 'm2' }),             // 3. 模块二：起振方向与判向（平移法·同侧法）
   lec12ProblemsBoard({ groups: [1] }),      // 4. 题型02：质点振动的特点

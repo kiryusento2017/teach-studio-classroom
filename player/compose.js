@@ -13,13 +13,14 @@ export function compose(parts, { prefixes = [] } = {}) {
   function sub(i) {                                            // 给每一段的 api：幕号换成这一段自己的
     return {
       done: id => api.done(id), say: t => api.say(t), tex: (...x) => api.tex(...x), texHTML: x => api.texHTML(x),
+      nextAct: () => { if (api.act + 1 < acts.length) api.goAct(api.act + 1); },
       setHold: v => api.setHold(v), get held() { return api.held; }, view: () => api.view(), flash: (x, y) => api.flash(x, y),
       get stepId() { return api.stepId; }, get T() { return api.T; }, get act() { return api.act - offs[i]; }, get step() { return api.step; },
     };
   }
   const local = (a, k) => a - offs[k];
   return {
-    acts, notesX: parts[0].notesX,
+    acts, notesX: parts.find(p => p.notesX != null)?.notesX,
     mount(x) { parts.forEach(p => p.mount?.(x)); },
     attach(x) { api = x; parts.forEach((p, i) => p.attach?.(sub(i))); },
     sim(dt, T) { parts.forEach(p => p.sim?.(dt, T)); },

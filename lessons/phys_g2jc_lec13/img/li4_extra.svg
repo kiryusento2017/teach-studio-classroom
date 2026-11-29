@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220">
+  <circle cx="160" cy="110" r="88" fill="none" stroke="#2E1519" stroke-width="2.4"/>
+  <line x1="72" y1="110" x2="248" y2="110" stroke="#2E1519" stroke-width="2.2"/>
+  <circle cx="160" cy="110" r="4.2" fill="#2E1519"/>
+  <text x="58" y="117" text-anchor="end" font-family="Times New Roman, Songti SC, serif" font-style="italic" font-size="26" fill="#2E1519">S<tspan dy="6" font-size="17" font-style="normal">1</tspan></text>
+  <text x="262" y="117" text-anchor="start" font-family="Times New Roman, Songti SC, serif" font-style="italic" font-size="26" fill="#2E1519">S<tspan dy="6" font-size="17" font-style="normal">2</tspan></text>
+  <text x="160" y="142" text-anchor="middle" font-family="Times New Roman, Songti SC, serif" font-style="italic" font-size="25" fill="#2E1519">B</text>
+</svg>
