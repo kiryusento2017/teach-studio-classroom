@@ -127,12 +127,13 @@
 .lec12-sim {
   position: absolute; left: 1052px; top: 152px;
   width: 772px; height: 790px;
-  padding: 24px 26px; border-radius: 39px;
+  padding: 20px 24px; border-radius: 39px;
   background: rgba(255,255,255,.94);
   border: 1.5px solid #EFC0B8;
   box-shadow: 0 14px 38px rgba(94,27,34,.08);
-  display: none; flex-direction: column; gap: 14px;
+  display: none; flex-direction: column; gap: 12px;
   pointer-events: auto;
+  overflow: hidden;
   box-sizing: border-box;
 }
 .lec12-sim.on { display: flex; }
@@ -140,11 +141,17 @@
 .lec12-sim canvas {
   position: static !important;
   display: block;
-  width: 720px; height: 428px; flex: none;
+  flex: 1 1 0;
+  min-height: 0;
+  width: auto; max-width: 100%; max-height: 428px;
+  aspect-ratio: 1416 / 840;
+  align-self: center;
   border-radius: 24px;
   background: #FDF6F0; border: 1px solid #F0DFD8;
+  box-sizing: border-box;
 }
 .lec12-sim-ctrl {
+  flex: none;
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
 }
 .lec12-chip {
@@ -153,8 +160,11 @@
   border-radius: 999px; cursor: pointer;
 }
 .lec12-chip.sel { background: #B81D2C; border-color: #B81D2C; color: #fff; }
-.lec12-slider { width: 100%; accent-color: #B81D2C; height: 30px; cursor: pointer; }
+.lec12-slider { flex: none; width: 100%; accent-color: #B81D2C; height: 26px; margin: 0; cursor: pointer; }
 .lec12-sim-readout {
-  font-size: 21px; line-height: 1.5; color: #2E1519;
-  padding: 12px 16px; border-radius: 21px; background: #FDF6F0;
+  flex: none;
+  font-size: 19.5px; line-height: 1.48; color: #2E1519;
+  padding: 10px 15px; border-radius: 21px; background: #FDF6F0;
+  max-height: 190px; overflow-y: auto;
+  box-sizing: border-box;
 }

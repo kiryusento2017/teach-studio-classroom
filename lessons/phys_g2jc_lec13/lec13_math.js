@@ -87,6 +87,42 @@ export function diffractionField(x, y, xWall, cy, width, lambda, phaseOffset = 0
 }
 
 /**
+ * 严格二维惠更斯-菲涅耳（瑞利-索末菲）衍射积分 + 精确巴比涅原理
+ * - 小孔 (slit)：按 Δy <= λ/3.6 自适应密采样求和，含倾斜因子 (1+cosθ)/2 与二维 -π/4 菲涅耳相移；
+ *   宽孔短波 (d >> λ) 时阴影区子波自动峰谷相消归零，窄孔长波 (d <= λ) 时同相绕满阴影。
+ * - 障碍物 (obstacle)：精确巴比涅原理 ψ_obs = ψ_plane - ψ_slit，零人为衰减系数。
+ */
+export function diffractionRayleighField(x, y, xWall, cy, width, lambda, phaseOffset = 0, mode = 'slit') {
+  const lam = Math.max(4, lambda);
+  const k = TWO_PI / lam;
+  if (x <= xWall) {
+    return Math.cos(k * x - phaseOffset);
+  }
+  const dx = x - xWall;
+  const w = Math.max(1, width);
+  const n = Math.min(96, Math.max(20, Math.ceil((3.6 * w) / lam)));
+  const dy = w / n;
+  const y0 = cy - w * 0.5;
+  const invSqrtLam = 1 / Math.sqrt(lam);
+  const dxEff = Math.max(dx, dy * 0.55);
+  let sum = 0;
+  for (let m = 0; m < n; m++) {
+    const sy = y0 + (m + 0.5) * dy;
+    const dY = y - sy;
+    const r = Math.hypot(dx, dY);
+    const rAmp = Math.hypot(dxEff, dY);
+    const obliquity = 0.5 * (1 + dx / Math.max(0.5, r));
+    const ph = k * (xWall + r) - phaseOffset - Math.PI * 0.25;
+    sum += (obliquity * invSqrtLam / Math.sqrt(rAmp)) * Math.cos(ph) * dy;
+  }
+  if (mode === 'slit') {
+    return Math.max(-1.4, Math.min(1.4, sum));
+  }
+  const obs = Math.cos(k * x - phaseOffset) - sum;
+  return Math.max(-1.4, Math.min(1.4, obs));
+}
+
+/**
  * 1D 高斯/钟形单脉冲位移 y(x)
  */
 export function pulseValue(x, center, amp, halfW) {
@@ -339,6 +375,106 @@ export function diffractionShadowProbe(px, py, xWall, cy, width, lambda, mode = 
   const inShadow = mode === 'slit' ? Math.abs(py - cy) > half : Math.abs(py - cy) < half;
   const canCancel = mode === 'slit' ? drMax >= lambda * 0.5 : width >= lambda * 1.1;
   return { rTop, rBot, drMax, drPair, halfLamCount, canCancel, inShadow, sTop, sBot, sU, sL };
+}
+
+/**
+ * 单次振动子波脉冲核：u ∈ (0, 1) 内先出波峰 (+, 0 < u < 0.5) 再出波谷 (-, 0.5 < u < 1)，严格零均值
+ */
+export function huygensPulseWavelet(u) {
+  if (u <= 0 || u >= 1) return 0;
+  return Math.sin(TWO_PI * u) * Math.pow(Math.sin(Math.PI * u), 0.35);
+}
+
+/**
+ * 2D 惠更斯环形单脉冲子波叠加场（带惠更斯-菲涅耳倾斜因子 (1+cosθ)/2）：
+ *   - nSrc 较小时（如 6）：外沿可切出包络，但内部子波圆无法互消、起伏明显
+ *   - nSrc 较大时（如 72）：外沿同相峰峰加强，内部峰谷积分互消抚平近 0
+ */
+export function huygensPulseRingNorm(ringR, subR, nSrc, lam) {
+  if (subR <= 0 || nSrc <= 0) return 1;
+  const invLam = 1 / lam;
+  const r0 = lam * 0.9;
+  const refR = ringR + subR - 0.25 * lam;
+  let ref = 0;
+  for (let m = 0; m < nSrc; m++) {
+    const a = (TWO_PI * m) / nSrc;
+    const nx = Math.cos(a), ny = Math.sin(a);
+    const sx = ringR * nx, sy = ringR * ny;
+    const dx = refR - sx, dy = -sy;
+    const d = Math.hypot(dx, dy);
+    const u = (subR - d) * invLam;
+    if (u <= 0 || u >= 1) continue;
+    const cosT = d > 1e-6 ? (dx * nx + dy * ny) / d : 1;
+    ref += 0.5 * (1 + cosT) * huygensPulseWavelet(u) / Math.sqrt(1 + d / r0);
+  }
+  return Math.max(0.18, Math.abs(ref));
+}
+
+export function huygensPulseRingField(x, y, cx, cy, ringR, subR, nSrc, lam, preNorm = 0) {
+  if (subR <= 0 || nSrc <= 0) return 0;
+  let sum = 0;
+  const invLam = 1 / lam;
+  const r0 = lam * 0.9;
+  for (let m = 0; m < nSrc; m++) {
+    const a = (TWO_PI * m) / nSrc;
+    const nx = Math.cos(a), ny = Math.sin(a);
+    const sx = cx + ringR * nx, sy = cy + ringR * ny;
+    const dx = x - sx, dy = y - sy;
+    const d = Math.hypot(dx, dy);
+    const u = (subR - d) * invLam;
+    if (u <= 0 || u >= 1) continue;
+    const cosT = d > 1e-6 ? (dx * nx + dy * ny) / d : 1;
+    const obliq = 0.5 * (1 + cosT);
+    if (obliq <= 1e-4) continue;
+    sum += obliq * huygensPulseWavelet(u) / Math.sqrt(1 + d / r0);
+  }
+  const norm = preNorm > 0 ? preNorm : huygensPulseRingNorm(ringR, subR, nSrc, lam);
+  return Math.max(-1.25, Math.min(1.25, sum / norm));
+}
+
+/**
+ * 2D 惠更斯平面波单脉冲子波叠加场（竖排 nSrc 颗子波源，向右外法线 (+1, 0) 推进 subR）
+ */
+export function huygensPulsePlaneNorm(yMin, yMax, subR, nSrc, lam) {
+  if (subR <= 0 || nSrc <= 0) return 1;
+  const invLam = 1 / lam;
+  const r0 = lam * 0.9;
+  const span = yMax - yMin;
+  const yMid = 0.5 * (yMin + yMax);
+  const refDx = subR - 0.25 * lam;
+  let ref = 0;
+  for (let m = 0; m < nSrc; m++) {
+    const sy = nSrc === 1 ? yMid : yMin + (m / (nSrc - 1)) * span;
+    const dy = yMid - sy;
+    const d = Math.hypot(refDx, dy);
+    const u = (subR - d) * invLam;
+    if (u <= 0 || u >= 1) continue;
+    const cosT = d > 1e-6 ? refDx / d : 1;
+    ref += 0.5 * (1 + cosT) * huygensPulseWavelet(u) / Math.sqrt(1 + d / r0);
+  }
+  return Math.max(0.18, Math.abs(ref));
+}
+
+export function huygensPulsePlaneField(x, y, xSrc, yMin, yMax, subR, nSrc, lam, preNorm = 0) {
+  if (subR <= 0 || nSrc <= 0) return 0;
+  let sum = 0;
+  const invLam = 1 / lam;
+  const r0 = lam * 0.9;
+  const span = yMax - yMin;
+  const yMid = 0.5 * (yMin + yMax);
+  for (let m = 0; m < nSrc; m++) {
+    const sy = nSrc === 1 ? yMid : yMin + (m / (nSrc - 1)) * span;
+    const dx = x - xSrc, dy = y - sy;
+    const d = Math.hypot(dx, dy);
+    const u = (subR - d) * invLam;
+    if (u <= 0 || u >= 1) continue;
+    const cosT = d > 1e-6 ? dx / d : 1;
+    const obliq = 0.5 * (1 + cosT);
+    if (obliq <= 1e-4) continue;
+    sum += obliq * huygensPulseWavelet(u) / Math.sqrt(1 + d / r0);
+  }
+  const norm = preNorm > 0 ? preNorm : huygensPulsePlaneNorm(yMin, yMax, subR, nSrc, lam);
+  return Math.max(-1.25, Math.min(1.25, sum / norm));
 }
 
 /**

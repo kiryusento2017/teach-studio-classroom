@@ -15,32 +15,42 @@ const C = {
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
 const L = String.raw;
 
-// 第 1 幕：常规独立胶囊按钮（x: 148..1002）
+// 第 1 幕：按功效靠颜色与位置分三组（左：一次性发波 ｜ 中：单波/连续波 ｜ 右：定格/标尺，x: 148..1332）
 const RX0 = 148, RX1 = 1332, RY = 468, V1 = 360, AMP_MAX1 = 138;
 const S1_WAVE_BTNS = [
-  { id: 'diff',   label: '一大一小', x: 148, y: 916, w: 122, h: 50 },
-  { id: 'same',   label: '峰+峰',    x: 284, y: 916, w: 108, h: 50 },
-  { id: 'valley', label: '谷+谷',    x: 406, y: 916, w: 108, h: 50 },
-  { id: 'opp',    label: '峰+谷',    x: 528, y: 916, w: 108, h: 50 },
+  { id: 'diff',   label: '一大一小', x: 148, y: 916, w: 118, h: 50 },
+  { id: 'same',   label: '峰+峰',    x: 278, y: 916, w: 100, h: 50 },
+  { id: 'valley', label: '谷+谷',    x: 390, y: 916, w: 100, h: 50 },
+  { id: 'opp',    label: '峰+谷',    x: 502, y: 916, w: 100, h: 50 },
 ];
-const S1_CONT_BTN  = { id: 'cont',  x: 650, y: 916, w: 112, h: 50 };
-const S1_PAUSE_BTN = { id: 'pause', x: 776, y: 916, w: 118, h: 50 };
-const S1_SLICE_BTN = { id: 'slice', x: 908, y: 916, w: 94,  h: 50 };
-
-// 第 2 幕：仅 5 个底部控件组（x: 148..1088）
-const BX0 = 148, XWALL = 930, BMIR_R = 1348, V2 = 340, AMP_MAX2 = 98;
-const Y_SINGLE = 468, Y_FIXED = 290, Y_FREE = 670;
-const B_WAVE_SEG = {
-  x: 148, y: 916, h: 50,
+const S1_MODE_SEG = {
+  x: 656, y: 916, h: 50,
   items: [
-    { id: 'asym', label: '非对称波',       w: 132 },
-    { id: 'exam', label: '考察(大峰小谷)', w: 180 },
+    { id: 'single', label: '单波',   w: 88,  color: '#3B5270' },
+    { id: 'cont',   label: '连续波', w: 102, color: C.blue },
   ],
 };
-const B_VIEW_BTN  = { id: 'view',    x: 480, y: 916, w: 146, h: 50 };
-const B_PAUSE_BTN = { id: 'pause',   x: 642, y: 916, w: 124, h: 50 };
-const B_SLOW_BTN  = { id: 'slow',    x: 782, y: 916, w: 124, h: 50 };
-const B_INSP_BTN  = { id: 'inspect', x: 922, y: 916, w: 166, h: 50 };
+const S1_PAUSE_BTN = { id: 'pause', x: 1094, y: 916, w: 120, h: 50 };
+const S1_SLICE_BTN = { id: 'slice', x: 1228, y: 916, w: 104, h: 50 };
+
+// 第 2 幕：按功效靠颜色与位置分三组（左：一次性发波 ｜ 中：死结/活结/双轨 ｜ 右：定格/慢放/透视，x: 148..1332）
+const BX0 = 148, XWALL = 930, BMIR_R = 1348, V2 = 340, AMP_MAX2 = 98;
+const Y_SINGLE = 468, Y_FIXED = 290, Y_FREE = 670;
+const B_WAVE_BTNS = [
+  { id: 'asym', label: '非对称波',       x: 148, y: 916, w: 126, h: 50 },
+  { id: 'exam', label: '考察(大峰小谷)', x: 286, y: 916, w: 176, h: 50 },
+];
+const B_VIEW_SEG = {
+  x: 516, y: 916, h: 50,
+  items: [
+    { id: 'fixed', label: '死结', w: 82, color: '#3B5270' },
+    { id: 'free',  label: '活结', w: 82, color: C.blue },
+    { id: 'dual',  label: '双轨', w: 82, color: C.accent },
+  ],
+};
+const B_PAUSE_BTN = { id: 'pause',   x: 902,  y: 916, w: 120, h: 50 };
+const B_SLOW_BTN  = { id: 'slow',    x: 1034, y: 916, w: 124, h: 50 };
+const B_INSP_BTN  = { id: 'inspect', x: 1170, y: 916, w: 162, h: 50 };
 
 export function lec13SuperposeBoard({ part = 'superpose' } = {}) {
   let api = null;
@@ -96,42 +106,66 @@ export function lec13SuperposeBoard({ part = 'superpose' } = {}) {
     ctx.save(); ctx.translate(0, -2.5); ctx.strokeStyle = 'rgba(245,226,200,.72)'; ctx.lineWidth = 2.2; ctx.stroke(p); ctx.restore();
     ctx.restore();
   }
-  function drawPill(ctx, x, y, w, h, label, active = false, color = C.accent, fz = 19) {
+  function drawBtnLabel(ctx, text, cx, cy, fz, color) {
+    ctx.save();
+    ctx.font = `700 ${fz}px ${FONT}`;
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    const m = ctx.measureText(text);
+    const by = (m.actualBoundingBoxAscent !== undefined && m.actualBoundingBoxDescent !== undefined)
+      ? cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
+      : cy + fz * 0.35;
+    ctx.fillText(text, cx, by);
+    ctx.restore();
+  }
+  // ① 一次性发波胶囊：浅暖红底 + 柔红边，点按触发瞬间实心红回弹
+  function drawActionBtn(ctx, x, y, w, h, label, active = false, color = C.accent, fz = 18.5) {
     ctx.save();
     squirclePath(ctx, x, y, w, h, 999);
-    ctx.fillStyle = active ? color : 'rgba(255,255,255,.92)';
+    ctx.fillStyle = active ? color : '#FCECE7';
     ctx.fill();
-    ctx.lineWidth = 2.2; ctx.strokeStyle = active ? color : C.line; ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = active ? color : '#E4A39A';
+    ctx.stroke();
     ctx.restore();
-    api.tex(ctx, label, x + w / 2, y + h * 0.65, { size: fz, weight: 700, align: 'center', color: active ? '#fff' : C.ink });
+    drawBtnLabel(ctx, label, x + w / 2, y + h / 2, fz, active ? '#fff' : C.deep);
   }
-  function drawSegGroup(ctx, seg, activeIds = null, fz = 19, labels = null) {
+  // ② 多状态模式分段条：清冷蓝灰槽底，选中项实心高亮
+  function drawSegGroup(ctx, seg, activeIds = null, fz = 18.5, labels = null) {
     const isOn = id => Array.isArray(activeIds) ? activeIds.includes(id) : activeIds === id;
     const totalW = seg.items.reduce((s, it) => s + it.w, 0);
     ctx.save();
     squirclePath(ctx, seg.x, seg.y, totalW, seg.h, 999);
-    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill();
-    ctx.lineWidth = 2.2; ctx.strokeStyle = C.line; ctx.stroke();
+    ctx.fillStyle = '#EAF0F7'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#C5D4E8'; ctx.stroke();
     ctx.restore();
     let cx = seg.x;
     for (let i = 0; i < seg.items.length; i++) {
       const it = seg.items[i];
       const on = isOn(it.id);
-      if (i > 0 && !on && !isOn(seg.items[i - 1].id)) {
-        ctx.save(); ctx.strokeStyle = 'rgba(239,192,184,.75)'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(cx, seg.y + 11); ctx.lineTo(cx, seg.y + seg.h - 11); ctx.stroke();
-        ctx.restore();
-      }
       if (on) {
         ctx.save();
-        squirclePath(ctx, cx + 3, seg.y + 3, it.w - 6, seg.h - 6, 999);
-        ctx.fillStyle = it.color || seg.color || C.accent; ctx.fill();
+        squirclePath(ctx, cx + 3.5, seg.y + 3.5, it.w - 7, seg.h - 7, 999);
+        ctx.fillStyle = it.color || seg.color || C.blue; ctx.fill();
         ctx.restore();
       }
       const txt = labels?.[it.id] ?? it.label;
-      api.tex(ctx, txt, cx + it.w / 2, seg.y + seg.h * 0.65, { size: fz, weight: 700, align: 'center', color: on ? '#fff' : C.ink });
+      drawBtnLabel(ctx, txt, cx + it.w / 2, seg.y + seg.h / 2, fz, on ? '#fff' : '#3B5270');
       cx += it.w;
     }
+  }
+  // ③ 播放 / 观测辅助开关胶囊：纯洁白底 + 中性灰边，开启时亮语义色
+  function drawTogglePill(ctx, x, y, w, h, label, active = false, color = C.gold, fz = 18.5) {
+    ctx.save();
+    squirclePath(ctx, x, y, w, h, 999);
+    ctx.fillStyle = active ? color : 'rgba(255,255,255,.92)';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = active ? color : '#CEC5C0';
+    ctx.stroke();
+    ctx.restore();
+    drawBtnLabel(ctx, label, x + w / 2, y + h / 2, fz, active ? '#fff' : C.ink2);
   }
   function drawArrow(ctx, x0, y0, x1, y1, color, lw = 4, head = 11) {
     const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
@@ -320,12 +354,12 @@ export function lec13SuperposeBoard({ part = 'superpose' } = {}) {
       ctx.fillStyle = C.accent; ctx.fillText(`y = y₁+y₂ = ${(y / 108).toFixed(2)} A`, lx, 266);
     }
 
-    // 常规独立胶囊按钮
-    const activeWave = s1.motorL ? s1.lastWave : (T - s1.lastWaveT < 0.85 ? s1.lastWave : null);
-    for (const b of S1_WAVE_BTNS) drawPill(ctx, b.x, b.y, b.w, b.h, b.label, activeWave === b.id, C.accent, 19);
-    drawPill(ctx, S1_CONT_BTN.x, S1_CONT_BTN.y, S1_CONT_BTN.w, S1_CONT_BTN.h, s1.cont ? '连续波' : '单波', s1.cont, C.blue, 19);
-    drawPill(ctx, S1_PAUSE_BTN.x, S1_PAUSE_BTN.y, S1_PAUSE_BTN.w, S1_PAUSE_BTN.h, s1.pause ? '▶ 继续' : '⏸ 定格', s1.pause, C.gold, 19);
-    drawPill(ctx, S1_SLICE_BTN.x, S1_SLICE_BTN.y, S1_SLICE_BTN.w, S1_SLICE_BTN.h, '标尺', s1.sliceOn, C.accent, 19);
+    // 按功效分三组：左暖红发波 ｜ 中蓝灰模式分段条 ｜ 右中性开关
+    const activeWave = s1.motorL ? s1.lastWave : (T - s1.lastWaveT < 0.55 ? s1.lastWave : null);
+    for (const b of S1_WAVE_BTNS) drawActionBtn(ctx, b.x, b.y, b.w, b.h, b.label, activeWave === b.id, C.accent, 18.5);
+    drawSegGroup(ctx, S1_MODE_SEG, s1.cont ? 'cont' : 'single', 18.5);
+    drawTogglePill(ctx, S1_PAUSE_BTN.x, S1_PAUSE_BTN.y, S1_PAUSE_BTN.w, S1_PAUSE_BTN.h, s1.pause ? '▶ 继续' : '⏸ 定格', s1.pause, C.gold, 18.5);
+    drawTogglePill(ctx, S1_SLICE_BTN.x, S1_SLICE_BTN.y, S1_SLICE_BTN.w, S1_SLICE_BTN.h, '标尺', s1.sliceOn, C.green, 18.5);
   }
 
   // ════════════════════════════════════════════════════════════════════════
@@ -334,7 +368,7 @@ export function lec13SuperposeBoard({ part = 'superpose' } = {}) {
   const bState = {
     view: 'fixed',       // 'fixed' | 'free' | 'dual'
     inspect: 'off',      // 'off' | 'mirror' | 'both'
-    lastWave: null,
+    lastWave: null, lastWaveT: -9,
     pause: false, slow: false,
     simT: 0,
   };
@@ -351,17 +385,17 @@ export function lec13SuperposeBoard({ part = 'superpose' } = {}) {
     } else {
       Object.assign(bState, {
         view: 'fixed', inspect: 'off',
-        lastWave: null, pause: false, slow: false,
+        lastWave: null, lastWaveT: -9, pause: false, slow: false,
       });
     }
   }
   function injectAsymB(T) {
-    bState.pause = false; bState.lastWave = 'asym';
+    bState.pause = false; bState.lastWave = 'asym'; bState.lastWaveT = T;
     impB.push({ t: T, st0: bState.simT, amp: 96, dur: 1.05, shape: 'asym' });
     pushB(T);
   }
   function injectExamB(T) {
-    bState.pause = false; bState.lastWave = 'exam';
+    bState.pause = false; bState.lastWave = 'exam'; bState.lastWaveT = T;
     impB.push({ t: T, st0: bState.simT, amp: 96, dur: 1.24, shape: 'exam_big_small' });
     pushB(T);
   }
@@ -478,16 +512,15 @@ export function lec13SuperposeBoard({ part = 'superpose' } = {}) {
       drawBoundaryTrack(ctx, Y_SINGLE, bState.view, st, 1);
     }
 
-    // 精简 5 组底部控件
-    drawSegGroup(ctx, B_WAVE_SEG, bState.lastWave, 18.5);
-    const viewMap = { fixed: ['死结 ↻', C.ink], free: ['活结 ↻', C.blue], dual: ['双轨 ↻', C.accent] };
-    const [vLbl, vCol] = viewMap[bState.view];
-    drawPill(ctx, B_VIEW_BTN.x, B_VIEW_BTN.y, B_VIEW_BTN.w, B_VIEW_BTN.h, vLbl, true, vCol, 18.5);
-    drawPill(ctx, B_PAUSE_BTN.x, B_PAUSE_BTN.y, B_PAUSE_BTN.w, B_PAUSE_BTN.h, bState.pause ? '▶ 继续' : '⏸ 定格', bState.pause, C.gold, 18.5);
-    drawPill(ctx, B_SLOW_BTN.x, B_SLOW_BTN.y, B_SLOW_BTN.w, B_SLOW_BTN.h, '0.4× 慢放', bState.slow, C.ink2, 18.5);
+    // 按功效分三组：左暖红发波 ｜ 中蓝灰模式分段条 ｜ 右中性开关
+    const activeBWave = T - bState.lastWaveT < 0.55 ? bState.lastWave : null;
+    for (const b of B_WAVE_BTNS) drawActionBtn(ctx, b.x, b.y, b.w, b.h, b.label, activeBWave === b.id, C.accent, 18.5);
+    drawSegGroup(ctx, B_VIEW_SEG, bState.view, 18.5);
+    drawTogglePill(ctx, B_PAUSE_BTN.x, B_PAUSE_BTN.y, B_PAUSE_BTN.w, B_PAUSE_BTN.h, bState.pause ? '▶ 继续' : '⏸ 定格', bState.pause, C.gold, 18.5);
+    drawTogglePill(ctx, B_SLOW_BTN.x, B_SLOW_BTN.y, B_SLOW_BTN.w, B_SLOW_BTN.h, '0.4× 慢放', bState.slow, C.ink2, 18.5);
     const inspMap = { off: ['透视：关', false, C.ink2], mirror: ['镜像虚波', true, C.blue], both: ['镜像 + 受力', true, C.green] };
     const [iLbl, iOn, iCol] = inspMap[bState.inspect];
-    drawPill(ctx, B_INSP_BTN.x, B_INSP_BTN.y, B_INSP_BTN.w, B_INSP_BTN.h, iLbl, iOn, iCol, 18.5);
+    drawTogglePill(ctx, B_INSP_BTN.x, B_INSP_BTN.y, B_INSP_BTN.w, B_INSP_BTN.h, iLbl, iOn, iCol, 18.5);
   }
 
   // ════════════════════════════════════════════════════════════════════════
@@ -603,10 +636,14 @@ export function lec13SuperposeBoard({ part = 'superpose' } = {}) {
       for (const b of S1_WAVE_BTNS) {
         if (hitRect(x, y, b)) { injectS1(T, b.id); return; }
       }
-      if (hitRect(x, y, S1_CONT_BTN)) {
-        s1.cont = !s1.cont;
-        if (!s1.cont) { s1.motorL = null; s1.motorR = null; }
-        pushS1(T);
+      const modeId = segHit(x, y, S1_MODE_SEG);
+      if (modeId) {
+        const nextCont = modeId === 'cont';
+        if (s1.cont !== nextCont) {
+          s1.cont = nextCont;
+          if (!s1.cont) { s1.motorL = null; s1.motorR = null; }
+          pushS1(T);
+        }
         return;
       }
       if (hitRect(x, y, S1_PAUSE_BTN)) { s1.pause = !s1.pause; pushS1(T); return; }
@@ -621,15 +658,16 @@ export function lec13SuperposeBoard({ part = 'superpose' } = {}) {
       pushB(T);
       return;
     }
-    const bwid = segHit(x, y, B_WAVE_SEG);
-    if (bwid) {
-      if (bwid === 'asym') injectAsymB(T);
-      else injectExamB(T);
-      return;
+    for (const b of B_WAVE_BTNS) {
+      if (hitRect(x, y, b)) {
+        if (b.id === 'asym') injectAsymB(T);
+        else injectExamB(T);
+        return;
+      }
     }
-    if (hitRect(x, y, B_VIEW_BTN)) {
-      bState.view = bState.view === 'fixed' ? 'free' : bState.view === 'free' ? 'dual' : 'fixed';
-      pushB(T);
+    const viewId = segHit(x, y, B_VIEW_SEG);
+    if (viewId) {
+      if (bState.view !== viewId) { bState.view = viewId; pushB(T); }
       return;
     }
     if (hitRect(x, y, B_PAUSE_BTN)) { bState.pause = !bState.pause; pushB(T); return; }
@@ -657,29 +695,22 @@ export function lec13SuperposeBoard({ part = 'superpose' } = {}) {
 
   const actsSuperpose = [{
     name: '模块一：波的叠加原理',
-    progressiveNotes: true,
-    blankNotesUntilWrite: true,
     steps: [
-      Wr('sp_n1', L`独立传播：几列波相遇后彼此穿过，保持各自的运动特征——各自波长 $\lambda$、频率 $f$、波速 $v$、振幅 $A$、波形及传播方向均不变，互不干扰`),
-      Wr('sp_n2', L`叠加普遍性：任意多列同性质波（绳波、水波、声波、光波）在同介质相遇均可叠加，不要求同频；但一般叠加图样不稳定`),
-      Wr('sp_n3', L`矢量叠加：重叠区内质点同时参与几列波的振动，合位移 $\vec{y}=\vec{y}_1+\vec{y}_2$；质点速度 $\vec{v}=\vec{v}_1+\vec{v}_2$、加速度 $\vec{a}=\vec{a}_1+\vec{a}_2$ 同样满足矢量叠加`),
-      Wr('sp_n4', L`加强与减弱：波峰+波峰（$A_1+A_2$）、波谷+波谷（$-(A_1+A_2)$）均使振动加强；波峰+波谷（$|A_1-A_2|$）使振动减弱`),
-      Wr('sp_n5', L`易错①（谷谷与加强点）：谷+谷合位移为负仅表方向向下，仍属加强；加强指振幅最大，质点仍在平衡位置两侧振动，并非始终停在最大位移处`),
-      Wr('sp_n6', L`易错②（抵消瞬间与能量）：等大反相波完全抵消、绳拉直（$y=0$）瞬间，势能为 $0$，但质点仍有振动速度，能量并未消失`),
-      Wr('sp_n7', L`解题三步法（波形平移）：①算 $\Delta x=v\Delta t$（同介质两波 $v$ 同）→ ②各自独立平移画虚线（有限长波后方平直）→ ③竖直切片求 $y_1+y_2$，用同侧法分别判 $v_1、v_2$ 再合成`),
+      Wr('sp_n1', L`独立传播：相遇后彼此穿过**互不干扰**，各自 $\lambda、f、v、A$ 与波形**均不变**`),
+      Wr('sp_n2', L`矢量叠加：重叠区合位移 **$\vec{y}=\vec{y}_1+\vec{y}_2$**（$\vec{v}、\vec{a}$ 同样矢量相加）`),
+      Wr('sp_n3', L`强弱判定：**峰+峰 / 谷+谷**均加强（$A_1+A_2$）；**峰+谷**减弱（$|A_1-A_2|$）`),
+      Wr('sp_n4', L`两大易错：加强指**振幅最大**（非恒在波峰）；抵消拉直瞬间 $y=0$ 但**速度不为零**`),
+      Wr('sp_n5', L`解题三步：算 **$\Delta x=v\Delta t$** → 各自平移画虚线 → 竖直切片相加`),
     ],
   }];
 
   const actsBoundary = [{
     name: '模块二：绳端反射 · 死结与活结',
-    progressiveNotes: true,
-    blankNotesUntilWrite: true,
     steps: [
-      Wr('bd_n1', L`死结（固定端）：边界 $y_{\text{端}}\equiv 0$；反射波上下倒立（反相，相位突变 $\pi$ / 半波损失）+ 左右翻转（波头在前）`),
-      Wr('bd_n2', L`活结（自由端）：套光滑竖杆可自由滑动（端点切线水平）；撞击瞬间端点冲至 $2A$；反射波上下正立（同相，无相位突变）+ 左右翻转（波头在前）`),
-      Wr('bd_n3', L`镜像虚波叠加法：实绳波形 = 入射波 + 墙后镜像虚波的实时叠加（死结叠反相倒置虚波，活结叠同相正立虚波）`),
-      Wr('bd_n4', L`受力直觉（牛三）：死结处绳拉墙向上→墙向下扯绳甩出倒立波；活结轻环无竖直束缚→冲过头达 $2A$ 回落送出正立波`),
-      Wr('bd_n5', L`不变量与易错：同介质反射前后 $v、f、\lambda$ 与波形大小均不变；无论死结活结，先撞墙的波头反射后仍在最前`),
+      Wr('bd_n1', L`死结（固定端）：$y_{\text{端}}\equiv 0$，反射波**上下倒立（反相）** + 左右翻转`),
+      Wr('bd_n2', L`活结（自由端）：端点冲至 **$2A$**，反射波**上下正立（同相）** + 左右翻转`),
+      Wr('bd_n3', L`镜像叠加法：实波 = 入射波 + **墙后镜像虚波**；先撞墙的**波头仍在最前**`),
+      Wr('bd_n4', L`物理量不变：同介质反射前后 **$v、f、\lambda$** 与波形大小均不变`),
     ],
   }];
 

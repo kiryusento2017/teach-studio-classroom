@@ -18,11 +18,9 @@ const C_TOP = { x: 142, y: 112, w: 1226, h: 374, yc: 299, scaleY: 22.5 };
 const C_BOT = { x: 142, y: 506, w: 1226, h: 374, yc: 693, scaleY: 20.5 };
 const CX0 = 188, CX1 = 1326, X_MIN = -20, X_MAX = 20, N_BEADS = 81;
 const COND_BTNS = [
-  { id: 'play',  x: 148, y: 916, w: 128, h: 50 },
-  { id: 'reset', x: 290, y: 916, w: 126, h: 50 },
-  { id: 'env',   x: 430, y: 916, w: 114, h: 50 },
-  { id: 'drift', x: 558, y: 916, w: 126, h: 50 },
-  { id: 'slow',  x: 698, y: 916, w: 126, h: 50 },
+  { id: 'reset', x: 148,  y: 916, w: 126, h: 50 },
+  { id: 'slow',  x: 1056, y: 916, w: 132, h: 50 },
+  { id: 'play',  x: 1200, y: 916, w: 132, h: 50 },
 ];
 
 // ── 第 5 幕（无框羽化干涉图 + 手拨 3D 剖面）几何与极简 3 颗按钮 ──
@@ -73,13 +71,41 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     api.tex(ctx, label, x + w / 2, y + h * 0.65, { size: fz, weight: 700, align: 'center', color: active ? '#fff' : C.ink });
   }
 
+  function drawBtnLabel(ctx, text, cx, cy, fz, color) {
+    ctx.save();
+    ctx.font = `700 ${fz}px ${FONT}`;
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    const m = ctx.measureText(text);
+    const by = (m.actualBoundingBoxAscent !== undefined && m.actualBoundingBoxDescent !== undefined)
+      ? cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
+      : cy + fz * 0.35;
+    ctx.fillText(text, cx, by);
+    ctx.restore();
+  }
+  function drawActionPill(ctx, b, label, fz = 18.5) {
+    ctx.save();
+    squirclePath(ctx, b.x, b.y, b.w, b.h, 999);
+    ctx.fillStyle = '#FCECE7'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#E4A39A'; ctx.stroke();
+    ctx.restore();
+    drawBtnLabel(ctx, label, b.x + b.w / 2, b.y + b.h / 2, fz, C.deep);
+  }
+  function drawTogglePill(ctx, b, label, active = false, color = C.accent, fz = 18.5) {
+    ctx.save();
+    squirclePath(ctx, b.x, b.y, b.w, b.h, 999);
+    ctx.fillStyle = active ? color : 'rgba(255,255,255,.92)'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = active ? color : '#CEC5C0'; ctx.stroke();
+    ctx.restore();
+    drawBtnLabel(ctx, label, b.x + b.w / 2, b.y + b.h / 2, fz, active ? '#fff' : C.ink2);
+  }
+
   // ════════════════════════════════════════════════════════════════════════
-  // 第 4 幕：稳定干涉的条件（1D 上下双轨质点链对照，进幕直出）
+  // 第 4 幕：稳定干涉的条件（1D 无框开放上下双轨对照 · 进幕静止待点相遇）
   // ════════════════════════════════════════════════════════════════════════
   const cState = {
-    playing: true,
-    showEnv: false,
-    drift: false,
+    playing: false,
     slow: false,
     trackIdx: -1,
     simT: 0,
@@ -97,12 +123,11 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
       const { t: _t, type: _tp, simT: _st, ...rest } = e;
       Object.assign(cState, rest);
     } else {
-      Object.assign(cState, { playing: true, showEnv: false, drift: false, slow: false, trackIdx: -1 });
+      Object.assign(cState, { playing: false, slow: false, trackIdx: -1 });
     }
   }
   function sampleTop(x, st) {
-    const phaseR = cState.drift ? 1.55 * st : 0;
-    return cond1DWave(x, st, { lamL: 8, lamR: 8, ampL: 3, ampR: 3, v: 4, xL0: 0, xR0: 8, phaseR });
+    return cond1DWave(x, st, { lamL: 8, lamR: 8, ampL: 3, ampR: 3, v: 4, xL0: 0, xR0: 8, phaseR: 0 });
   }
   function sampleBot(x, st) {
     return cond1DWave(x, st, { lamL: 10, lamR: 8, ampL: 4, ampR: 3, v: 4, xL0: 0, xR0: 8, phaseR: 0 });
@@ -119,9 +144,6 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
 
   function drawCondTrack(ctx, box, title, tagColor, sampleFn, envArr, yTicks, st) {
     ctx.save();
-    squirclePath(ctx, box.x, box.y, box.w, box.h, 32);
-    ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = C.line; ctx.stroke();
 
     const x0px = xToPx(0);
     ctx.strokeStyle = 'rgba(46,21,25,.42)'; ctx.lineWidth = 1.8;
@@ -150,29 +172,7 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     }
 
     ctx.textAlign = 'left'; ctx.font = `700 19px ${FONT}`; ctx.fillStyle = tagColor;
-    ctx.fillText(title, box.x + 26, box.y + 34);
-
-    if (cState.showEnv) {
-      let hasAny = false;
-      for (let i = 0; i < N_BEADS; i++) if (envArr[i] > 0.05) { hasAny = true; break; }
-      if (hasAny) {
-        const drawEnvCurve = sign => {
-          ctx.beginPath();
-          let started = false;
-          for (let i = 0; i < N_BEADS; i++) {
-            if (envArr[i] <= 0.02) { started = false; continue; }
-            const px = xToPx(beadX(i)), py = box.yc - sign * envArr[i] * box.scaleY;
-            if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
-          }
-          ctx.stroke();
-        };
-        ctx.save();
-        ctx.strokeStyle = 'rgba(184,29,44,.62)'; ctx.lineWidth = 2.4; ctx.setLineDash([8, 6]);
-        drawEnvCurve(1);
-        drawEnvCurve(-1);
-        ctx.restore();
-      }
-    }
+    ctx.fillText(title, box.x + 12, box.y + 34);
 
     const sprNormal = sphereSprite(6.5, '#B86B35', '#4E2209');
     const sprTrack  = sphereSprite(9.5, '#F43F5E', '#8C101E');
@@ -205,15 +205,24 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
 
   function renderCond(ctx, T) {
     applyC(T);
-    const topLabel = cState.drift ? '同频 · 相位差持续漂移（不恒定）' : '同频 · 相位差恒定（f₁ = f₂，λ₁ = λ₂）';
-    drawCondTrack(ctx, C_TOP, topLabel, cState.drift ? C.gold : C.blue, sampleTop, envTop, [-6, -3, 3, 6], cState.simT);
+    drawCondTrack(ctx, C_TOP, '同频 · 相位差恒定（f₁ = f₂，λ₁ = λ₂）', C.blue, sampleTop, envTop, [-6, -3, 3, 6], cState.simT);
+
+    // 上下双轨间极淡自然渐变分隔线（无硬边框）
+    ctx.save();
+    const divG = ctx.createLinearGradient(148, 0, 1332, 0);
+    divG.addColorStop(0, 'rgba(94,74,71,0)');
+    divG.addColorStop(0.1, 'rgba(94,74,71,.16)');
+    divG.addColorStop(0.9, 'rgba(94,74,71,.16)');
+    divG.addColorStop(1, 'rgba(94,74,71,0)');
+    ctx.strokeStyle = divG; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(148, 496); ctx.lineTo(1332, 496); ctx.stroke();
+    ctx.restore();
+
     drawCondTrack(ctx, C_BOT, '异频（f₁ ≠ f₂，λ₁ ≠ λ₂，同介质波速同）', C.accent, sampleBot, envBot, [-7, -4, 4, 7], cState.simT);
 
-    drawPill(ctx, COND_BTNS[0].x, COND_BTNS[0].y, COND_BTNS[0].w, COND_BTNS[0].h, cState.playing ? '⏸ 定格' : '▶ 相遇', cState.playing, C.accent, 19);
-    drawPill(ctx, COND_BTNS[1].x, COND_BTNS[1].y, COND_BTNS[1].w, COND_BTNS[1].h, '重置分离', false, C.ink, 19);
-    drawPill(ctx, COND_BTNS[2].x, COND_BTNS[2].y, COND_BTNS[2].w, COND_BTNS[2].h, '包络线', cState.showEnv, C.blue, 19);
-    drawPill(ctx, COND_BTNS[3].x, COND_BTNS[3].y, COND_BTNS[3].w, COND_BTNS[3].h, '相位漂移', cState.drift, C.gold, 19);
-    drawPill(ctx, COND_BTNS[4].x, COND_BTNS[4].y, COND_BTNS[4].w, COND_BTNS[4].h, '0.4× 慢放', cState.slow, C.ink, 19);
+    drawActionPill(ctx, COND_BTNS[0], '重置分离');
+    drawTogglePill(ctx, COND_BTNS[1], '0.4× 慢放', cState.slow, C.ink2);
+    drawTogglePill(ctx, COND_BTNS[2], cState.playing ? '⏸ 定格' : '▶ 相遇', cState.playing, C.accent);
   }
 
   // ════════════════════════════════════════════════════════════════════════
@@ -332,21 +341,22 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     return h < 2 ? [[x, 0]] : [[x, h], [x, -h]];
   }
 
-  // ── 绘制双曲线（加强=朱红实线，减弱=青蓝虚线），支持 2D 离屏或 3D 基底投影 ──
+  // ── 绘制双曲线（加强 = λ/2 偶数倍朱红实线，减弱 = λ/2 奇数倍青蓝虚线），支持 2D 离屏或 3D 基底投影 ──
+  // 严格双曲线方程：|r₁ - r₂| = 2a = |halfK|·(λ/2) ⇒ a = |halfK|·(λ/4)
   function drawHyperbolas(g, projFn, alpha) {
     if (alpha <= 0.01) return;
     const c = SRC_HALF_D;
-    const maxN = Math.floor((2 * c) / LAM);
+    const maxHalfK = Math.floor((2 * c) / (LAM / 2));
     g.save();
     g.globalAlpha *= alpha;
     const drawCurve = (halfK, isConstructive) => {
-      const a = Math.abs(halfK) * (LAM / 2);
+      const a = Math.abs(halfK) * (LAM / 4);
       if (a >= c - 2) return;
-      g.strokeStyle = isConstructive ? 'rgba(184,29,44,0.68)' : 'rgba(37,99,235,0.58)';
-      g.lineWidth = isConstructive ? 2.6 : 2.1;
-      g.setLineDash(isConstructive ? [] : [9, 7]);
+      g.strokeStyle = isConstructive ? 'rgba(184,29,44,0.86)' : 'rgba(37,99,235,0.80)';
+      g.lineWidth = isConstructive ? 3.0 : 2.5;
+      g.setLineDash(isConstructive ? [] : [9, 6]);
       if (a < 1) {
-        // 中垂线 x = 0（k = 0 加强线）
+        // 中垂线 x = 0（Δr = 0，λ/2 的 0 偶数倍加强线）
         g.beginPath();
         for (let wy = -FIELD_RY; wy <= FIELD_RY; wy += 12) {
           const p = projFn(0, wy, 0);
@@ -359,18 +369,20 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
       const sgn = halfK > 0 ? 1 : -1;
       g.beginPath();
       let started = false;
-      for (let t = -2.35; t <= 2.35; t += 0.06) {
+      for (let t = -2.8; t <= 2.8; t += 0.04) {
         const wx = sgn * a * Math.cosh(t);
         const wy = b * Math.sinh(t);
-        if (Math.hypot(wx / FIELD_RX, wy / FIELD_RY) > 1.05) { started = false; continue; }
+        if (Math.hypot(wx / FIELD_RX, wy / FIELD_RY) > 1.04) { started = false; continue; }
         const p = projFn(wx, wy, 0);
         if (!started) { g.moveTo(p.sx, p.sy); started = true; } else g.lineTo(p.sx, p.sy);
       }
       g.stroke();
     };
-    for (let k = -maxN; k <= maxN; k++) drawCurve(k * 2, true);
-    for (let k = -maxN; k <= maxN; k++) {
-      drawCurve(2 * k + 1, false);
+    for (let m = -maxHalfK; m <= maxHalfK; m++) {
+      if (m % 2 === 0) drawCurve(m, true);
+    }
+    for (let m = -maxHalfK; m <= maxHalfK; m++) {
+      if (Math.abs(m) % 2 === 1) drawCurve(m, false);
     }
     g.setLineDash([]);
     g.restore();
@@ -385,12 +397,7 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     const ox = WF_W / 2, oy = WF_H / 2;
     const toLocal = (wx, wy) => ({ sx: ox + wx, sy: oy + wy });
 
-    // 1. 若开启强弱线，先铺底双曲线
-    if (pState.showLines) {
-      drawHyperbolas(g, (wx, wy) => toLocal(wx, wy), 0.92);
-    }
-
-    // 2. 两列相干同心圆（实线 = 波峰，虚线 = 波谷）
+    // 1. 两列相干同心圆（实线 = 波峰，虚线 = 波谷）
     const maxR = Math.hypot(FIELD_RX + SRC_HALF_D, FIELD_RY) + LAM;
     const peaks = [], troughs = [];
     for (let n = 0; n < 10; n++) {
@@ -403,7 +410,7 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     const drawSourceRings = sx => {
       // 虚线波谷
       g.save();
-      g.strokeStyle = 'rgba(94,74,71,0.48)';
+      g.strokeStyle = pState.showLines ? 'rgba(94,74,71,0.34)' : 'rgba(94,74,71,0.48)';
       g.lineWidth = 1.9;
       g.setLineDash([8, 7]);
       for (const r of troughs) {
@@ -411,7 +418,7 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
       }
       g.setLineDash([]);
       // 实线波峰
-      g.strokeStyle = 'rgba(46,21,25,0.78)';
+      g.strokeStyle = pState.showLines ? 'rgba(46,21,25,0.52)' : 'rgba(46,21,25,0.78)';
       g.lineWidth = 2.4;
       for (const r of peaks) {
         g.beginPath(); g.arc(ox + sx, oy, r, 0, TWO_PI); g.stroke();
@@ -420,6 +427,11 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     };
     drawSourceRings(-SRC_HALF_D);
     drawSourceRings(+SRC_HALF_D);
+
+    // 2. 若开启强弱线，在同心圆之上、交点之下画出醒目的双曲线族（加强实线 + 减弱虚线）
+    if (pState.showLines) {
+      drawHyperbolas(g, (wx, wy) => toLocal(wx, wy), 0.96);
+    }
 
     // 3. 标出加强点（峰+峰实心朱红点、谷+谷空心朱红环）与减弱点（峰+谷青蓝 ×）
     // 峰+峰（实心红点）
@@ -501,22 +513,33 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     ctx.drawImage(wfCv, STAGE_CX - WF_W / 2, STAGE_CY - WF_H / 2);
     ctx.restore();
 
-    // 6. 极简外围标注（若开启强弱线，在清晰处带暖纸描边标注「加强」「减弱」）
+    // 6. 极简外围标注（开启强弱线时，精准落在各双曲线分支上方标注「加强 / 减弱」）
     if (pState.showLines && alpha > 0.35) {
       const haloText = (txt, tx, ty, col) => {
-        ctx.lineWidth = 4.5; ctx.strokeStyle = 'rgba(253,246,240,0.94)'; ctx.lineJoin = 'round';
+        ctx.lineWidth = 4.5; ctx.strokeStyle = 'rgba(253,246,240,0.95)'; ctx.lineJoin = 'round';
         ctx.strokeText(txt, tx, ty);
         ctx.fillStyle = col;
         ctx.fillText(txt, tx, ty);
       };
+      const c = SRC_HALF_D;
+      const hypX = (halfK, wy) => {
+        const a = Math.abs(halfK) * (LAM / 4);
+        if (a < 0.5) return 0;
+        const b = Math.sqrt(c * c - a * a);
+        return Math.sign(halfK) * a * Math.sqrt(1 + (wy * wy) / (b * b));
+      };
       ctx.save();
       ctx.globalAlpha *= alpha;
-      ctx.font = `700 16px ${FONT}`; ctx.textAlign = 'center';
-      haloText('加强', STAGE_CX, STAGE_CY - 278, C.accent);
-      haloText('加强', STAGE_CX - 196, STAGE_CY - 252, C.accent);
-      haloText('加强', STAGE_CX + 196, STAGE_CY - 252, C.accent);
-      haloText('减弱', STAGE_CX - 94, STAGE_CY - 270, C.blue);
-      haloText('减弱', STAGE_CX + 94, STAGE_CY - 270, C.blue);
+      ctx.font = `700 15.5px ${FONT}`; ctx.textAlign = 'center';
+      haloText('加强', STAGE_CX, STAGE_CY - 296, C.accent);
+      haloText('减弱', STAGE_CX + hypX(-1, -280), STAGE_CY - 280, C.blue);
+      haloText('减弱', STAGE_CX + hypX(+1, -280), STAGE_CY - 280, C.blue);
+      haloText('加强', STAGE_CX + hypX(-2, -264), STAGE_CY - 264, C.accent);
+      haloText('加强', STAGE_CX + hypX(+2, -264), STAGE_CY - 264, C.accent);
+      haloText('减弱', STAGE_CX + hypX(-3, -242), STAGE_CY - 242, C.blue);
+      haloText('减弱', STAGE_CX + hypX(+3, -242), STAGE_CY - 242, C.blue);
+      haloText('加强', STAGE_CX + hypX(-4, -214), STAGE_CY - 214, C.accent);
+      haloText('加强', STAGE_CX + hypX(+4, -214), STAGE_CY - 214, C.accent);
       ctx.restore();
     }
   }
@@ -662,7 +685,7 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
 
       const c = SRC_HALF_D;
       const findCutX = halfK => {
-        const a = Math.abs(halfK) * (LAM / 2);
+        const a = Math.abs(halfK) * (LAM / 4);
         if (a < 0.5) return 0;
         if (a >= c - 2) return null;
         const b = Math.sqrt(c * c - a * a);
@@ -862,11 +885,9 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
   function tap(x, y, T) {
     if (part === 'cond') {
       applyC(T);
-      if (hitRect(x, y, COND_BTNS[0])) { cState.playing = !cState.playing; pushC(T); return; }
-      if (hitRect(x, y, COND_BTNS[1])) { cState.simT = 0; cState.playing = true; clearEnv(); pushC(T); return; }
-      if (hitRect(x, y, COND_BTNS[2])) { cState.showEnv = !cState.showEnv; pushC(T); return; }
-      if (hitRect(x, y, COND_BTNS[3])) { cState.drift = !cState.drift; cState.simT = 0; clearEnv(); pushC(T); return; }
-      if (hitRect(x, y, COND_BTNS[4])) { cState.slow = !cState.slow; pushC(T); return; }
+      if (hitRect(x, y, COND_BTNS[0])) { cState.simT = 0; cState.playing = false; clearEnv(); pushC(T); return; }
+      if (hitRect(x, y, COND_BTNS[1])) { cState.slow = !cState.slow; pushC(T); return; }
+      if (hitRect(x, y, COND_BTNS[2])) { cState.playing = !cState.playing; pushC(T); return; }
 
       if (x >= CX0 - 16 && x <= CX1 + 16 && ((y >= C_TOP.y && y <= C_TOP.y + C_TOP.h) || (y >= C_BOT.y && y <= C_BOT.y + C_BOT.h))) {
         const xv = X_MIN + ((x - CX0) / (CX1 - CX0)) * (X_MAX - X_MIN);
@@ -893,28 +914,23 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
   const Wr = (id, write) => ({ id, kind: 'write', write, hint: '点右侧板书区（或按 →）写下这一条' });
 
   const actsCond = [{
-    name: '模块三：稳定干涉的条件',
-    progressiveNotes: true,
-    blankNotesUntilWrite: true,
+    name: '模块六：稳定干涉的条件',
     steps: [
-      Wr('ic_n1', L`叠加 vs 干涉：任意两列波相遇都能叠加，但只有满足相干条件，才能形成振动加强区与减弱区位置长期不变的**稳定干涉图样**`),
-      Wr('ic_n2', L`相干条件（三要素）：①频率相同（$f_1 = f_2$）　②相位差恒定（$\Delta\varphi$ 恒定）　③振动方向相同`),
-      Wr('ic_n3', L`对比现象：同频同相叠加 → 加强点与减弱点空间位置固定，振幅不随时间变化；异频叠加 → 波形持续漂移，振幅不断变化，无法稳定干涉`),
-      Wr('ic_n4', L`常见误区：两列波**振幅不要求相等**（$A_1 \neq A_2$ 也能干涉，只是减弱点振幅为 $|A_1-A_2| \neq 0$）；同介质波速相同，故 $f_1=f_2 \Leftrightarrow \lambda_1=\lambda_2$`),
+      Wr('ic_n1', L`叠加 vs 干涉：任意波都能叠加；满足相干条件才有**稳定强弱图样**`),
+      Wr('ic_n2', L`相干三条件：**①频率相同**（$f_1=f_2$）　**②相位差恒定**　**③振动方向相同**`),
+      Wr('ic_n3', L`同频 vs 异频：同频 $\Rightarrow$ 强弱点**位置固定**；异频 $\Rightarrow$ 波形**持续漂移**`),
+      Wr('ic_n4', L`易错辨析：**不要求振幅相等**（$A_1\ne A_2$ 也能干涉，减弱点 $A=|A_1-A_2|$）`),
     ],
   }];
 
   const actsPattern = [{
-    name: '模块四：波的干涉图样',
-    progressiveNotes: true,
-    blankNotesUntilWrite: true,
+    name: '模块七：波的干涉图样',
     steps: [
-      Wr('ip_n1', L`瞬时图样判点：实线=波峰、虚线=波谷；峰+峰、谷+谷均为**振动加强点**（$A = A_1+A_2$），峰+谷为**振动减弱点**（$A = |A_1-A_2|$）`),
-      Wr('ip_n2', L`动态与稳定：随波前传播，交点沿固定双曲线移动，但加强区与减弱区空间位置永远固定、相间分布（连线上相邻加强与减弱间距 $\lambda/4$）`),
-      Wr('ip_n3', L`加强点易错辨析：加强是指**振幅最大**，质点仍在平衡位置两侧上下振动（半周期后峰变谷），并非始终停在波峰，某时刻位移也可为 $0$`),
-      Wr('ip_n4', L`波程差定量判据（$\Delta r = |r_1 - r_2|$，两源振动步调**相同**）：$\Delta r = k\lambda$（$k=0,1,2\dots$）加强；$\Delta r = (2k+1)\frac{\lambda}{2}$ 减弱`),
-      Wr('ip_n5', L`反相波源规律倒置（两源振动步调**相反**）：$\Delta r = (2k+1)\frac{\lambda}{2}$ 加强；$\Delta r = k\lambda$ 减弱（如 $S_1S_2$ 中垂线 $\Delta r=0$ 反为减弱线）`),
-      Wr('ip_n6', L`能量守恒：干涉只是能量的空间**重新分布**（加强区能量集中，减弱区能量减少），总机械能守恒，绝非凭空增减`),
+      Wr('ip_n1', L`图样判点：**峰+峰 / 谷+谷**加强（$A_1+A_2$）；**峰+谷**减弱（$|A_1-A_2|$）`),
+      Wr('ip_n2', L`双曲线分布：强弱区构成**固定双曲线族**、相间分布（连线上相邻强弱距 **$\lambda/4$**）`),
+      Wr('ip_n3', L`同相波源：$\Delta r=|r_1-r_2|$ 为 **$\frac{\lambda}{2}$ 偶数倍**（$2k\cdot\frac{\lambda}{2}$）加强；**奇数倍**减弱`),
+      Wr('ip_n4', L`反相波源：规律倒置——**$\frac{\lambda}{2}$ 奇数倍**加强；**偶数倍**减弱（中垂线减弱）`),
+      Wr('ip_n5', L`易错与能量：加强点**仍在上下振动**（非恒在波峰）；干涉是**能量重分布**，总能量守恒`),
     ],
   }];
 

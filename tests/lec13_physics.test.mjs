@@ -5,7 +5,10 @@ import {
   huygensRefractGeom,
   huygensRingField,
   huygensProbeSample,
+  huygensPulseRingField,
+  huygensPulsePlaneField,
   diffractionField,
+  diffractionRayleighField,
   diffractionShadowProbe,
   superposePulses,
   superposePulsesWithVel,
@@ -38,6 +41,37 @@ test('衍射场：窄缝/长波比大缝/短波更容易绕射进阴影区', () 
   const narrow = Math.abs(diffractionField(320, 310, 150, 200, 40, 60, 0, 'slit'));
   const wide = Math.abs(diffractionField(320, 310, 150, 200, 220, 25, 0, 'slit'));
   assert.ok(narrow > wide, `expected narrow=${narrow} > wide=${wide}`);
+});
+
+test('真实瑞利-索末菲与巴比涅衍射：宽障/宽孔深阴影区自动抵消趋近 0，窄障/窄孔绕入显著', () => {
+  const rms = (fn) => {
+    let s = 0;
+    const N = 16;
+    for (let p = 0; p < N; p++) {
+      const v = fn((p / N) * Math.PI * 2);
+      s += v * v;
+    }
+    return Math.sqrt(s / N);
+  };
+  const lam = 8;
+  // 1. 障碍物正后方中心 (dx=32, y=cy)：满振幅平面波 RMS = 1/√2 ≈ 0.707；
+  //    宽障碍物 d=56 (7λ) 阴影深处振幅远小于窄障碍物 d=7 (<λ)
+  const obsWide = rms(ph => diffractionRayleighField(82, 60, 50, 60, 56, lam, ph, 'obstacle'));
+  const obsNarrow = rms(ph => diffractionRayleighField(82, 60, 50, 60, 7, lam, ph, 'obstacle'));
+  assert.ok(obsWide < 0.22, `expected wide obstacle shadow rms=${obsWide} < 0.22`);
+  assert.ok(obsNarrow > 0.48, `expected narrow obstacle shadow rms=${obsNarrow} > 0.48`);
+  assert.ok(obsNarrow > obsWide * 2.5, `expected obsNarrow=${obsNarrow} > 2.5 * obsWide=${obsWide}`);
+
+  // 2. 小孔：同一大偏角阴影点 (dx=40, dy=48, θ≈50°)，宽孔 d=56 (7λ) 阴影/主轴比极低，窄孔 d=4 (0.5λ) 绕射显著
+  const slitWideAxis = rms(ph => diffractionRayleighField(90, 60, 50, 60, 56, lam, ph, 'slit'));
+  const slitWideShadow = rms(ph => diffractionRayleighField(90, 108, 50, 60, 56, lam, ph, 'slit'));
+  const slitNarrowAxis = rms(ph => diffractionRayleighField(90, 60, 50, 60, 4, lam, ph, 'slit'));
+  const slitNarrowShadow = rms(ph => diffractionRayleighField(90, 108, 50, 60, 4, lam, ph, 'slit'));
+  const wideRatio = slitWideShadow / slitWideAxis;
+  const narrowRatio = slitNarrowShadow / slitNarrowAxis;
+  assert.ok(wideRatio < 0.15, `wide ratio=${wideRatio}`);
+  assert.ok(narrowRatio > 0.45, `narrow ratio=${narrowRatio}`);
+  assert.ok(narrowRatio > wideRatio * 3.5, `expected narrowRatio=${narrowRatio} > 3.5 * wideRatio=${wideRatio}`);
 });
 
 test('波的叠加：满足矢量叠加与独立性，主动降噪 Δφ=π 归零而延迟偏离时放大', () => {
@@ -204,4 +238,38 @@ test('1D 稳定干涉条件对照：同频形成固定波腹(2A)与波节(0)，�
     diffNodeMax = Math.max(diffNodeMax, Math.abs(cond1DWave(4, t, { lamL: 10, lamR: 8, ampL: 4, ampR: 3 }).y));
   }
   assert.ok(diffNodeMax > 5.0, `diff-freq at x=4 should fluctuate wildly, got ${diffNodeMax}`);
+});
+
+test('惠更斯单脉冲子波叠加：稀疏 6 点内部起伏剧烈，加密至 72/48 点后内部峰谷互消抚平、仅外沿包络显著', () => {
+  const ringR = 68, subR = 175, lam = 64;
+  const scanRing = nSrc => {
+    let envPeak = 0, envTrough = 0, innerMax = 0;
+    for (let r = 0; r <= 270; r += 6) {
+      const z = huygensPulseRingField(r, 0, 0, 0, ringR, subR, nSrc, lam);
+      if (r >= ringR + subR - lam && r <= ringR + subR) {
+        envPeak = Math.max(envPeak, z);
+        envTrough = Math.min(envTrough, z);
+      } else if (r >= ringR + 10 && r <= ringR + subR - lam - 12) {
+        innerMax = Math.max(innerMax, Math.abs(z));
+      }
+    }
+    return { envPeak, envTrough, innerMax };
+  };
+  const sparse = scanRing(6);
+  const dense = scanRing(72);
+  assert.ok(sparse.innerMax > 0.7, `sparse n=6 innerMax=${sparse.innerMax} should remain bumpy`);
+  assert.ok(dense.envPeak > 0.9 && dense.envTrough < -0.6, `dense outer envelope should keep clear crest & trough`);
+  assert.ok(dense.innerMax < sparse.innerMax * 0.35 && dense.innerMax < 0.3, `dense n=72 innerMax=${dense.innerMax} should flatten`);
+
+  let pSparseIn = 0, pDenseIn = 0, pDenseEnv = 0;
+  for (let x = 20; x <= 200; x += 6) {
+    const zs = huygensPulsePlaneField(x, 0, 0, -240, 240, 180, 6, lam);
+    const zd = huygensPulsePlaneField(x, 0, 0, -240, 240, 180, 48, lam);
+    if (x >= 180 - lam && x <= 180) pDenseEnv = Math.max(pDenseEnv, Math.abs(zd));
+    else if (x <= 180 - lam - 12) {
+      pSparseIn = Math.max(pSparseIn, Math.abs(zs));
+      pDenseIn = Math.max(pDenseIn, Math.abs(zd));
+    }
+  }
+  assert.ok(pSparseIn > 0.7 && pDenseEnv > 0.9 && pDenseIn < 0.25);
 });

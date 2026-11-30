@@ -13,7 +13,7 @@
 import { studyImageButton } from './study_screen.js';
 export const W = 1920, H = 1080;
 
-export function board({ root, content, title = '', hintDelay = 6, manualActNav = false, showAllNotes = false }) {
+export function board({ root, content, title = '', hintDelay = 6, manualActNav = false, showAllNotes = true }) {
   // ── 舞台：画布铺满整块屏幕（任何分辨率、任何长宽比都没有空条），黑板内容按 1920×1080 等比放在正中 ──
   const stage = document.createElement('div');
   stage.className = 'bd-stage'; root.appendChild(stage);
@@ -111,6 +111,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
   let wipe = null, dust = [], queue = [], flashes = [];
   const cur = () => acts[a]?.steps[s];
   const isStaticNotes = (actIdx = a) => showAllNotes && !acts[actIdx]?.progressiveNotes;
+  const hasInteractiveStep = (actIdx = a) => (acts[actIdx]?.steps ?? []).some(st => st.kind !== 'write');
   function skipWriteSteps() {
     if (!isStaticNotes()) return;
     while (cur() && cur().kind === 'write') {
@@ -135,7 +136,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     const st = cur();
     note.innerHTML = st ? `<small>第 ${a + 1} 幕 · 第 ${s + 1} 步</small><b>${texHTML(st.hint)}</b>${st.note ? `<p>${texHTML(st.note)}</p>` : ''}<i>忘了就按翻页笔「下一步」，黑板替你做</i>` : '<b>这一段讲完了</b>';
     note.classList.toggle('on', practice);
-    nextActBtn.classList.toggle('bd-next-hint', manualActNav && ended() && a + 1 < acts.length);
+    nextActBtn.classList.toggle('bd-next-hint', manualActNav && ended() && a + 1 < acts.length && (!isStaticNotes() || hasInteractiveStep()));
   }
   refreshUI();
 
@@ -216,9 +217,34 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
   }
   let notesPanelAlpha = panelVisible(0) ? 1 : 0;
   const notesEl = document.createElement('div'); notesEl.className = 'bd-notes'; notesEl.style.width = NW + 'px'; notesEl.style.fontFamily = NFONT; mathLayer.appendChild(notesEl);
-  // 预计算每一页板书满载时的固定字号：同一页从第 ① 条写到最后一条字号全程恒定，不忽大忽小
+  // 预计算每一页板书满载时的固定字号：同一页从第 ① 条写到最后一条字号全程恒定，能填满尽量大字号填满
+  const NOTE_AVAIL_H = 886;
   const pageFontCache = new Map();
   function notePageOfAct(actIdx) { let ps = 0; for (let i = 0; i <= actIdx && i < acts.length; i++) if (acts[i].newNotes) ps = i; return ps; }
+  function splitNoteTitle(text) {
+    const s = String(text);
+    const idx = s.indexOf('：');
+    if (idx > 0 && idx <= 14 && !s.slice(0, idx).includes('$')) {
+      return { head: s.slice(0, idx).trim(), body: s.slice(idx + 1).trim() };
+    }
+    return { head: '', body: s };
+  }
+  function noteInlineHTML(str) {
+    return String(str).split(/(\*\*[^*]+\*\*)/).map(part => {
+      if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) {
+        return `<strong class="bd-kw">${texHTML(part.slice(2, -2))}</strong>`;
+      }
+      return texHTML(part);
+    }).join('');
+  }
+  function formatNoteHTML(idx, txt) {
+    const num = String.fromCharCode(0x2460 + idx);
+    const { head, body } = splitNoteTitle(txt);
+    if (head) {
+      return `<div class="bd-note-head"><span class="bd-note-num">${num}</span>${noteInlineHTML(head)}</div><div class="bd-note-body">${noteInlineHTML(body)}</div>`;
+    }
+    return `<div class="bd-note-body"><span class="bd-note-num">${num}</span>${noteInlineHTML(body)}</div>`;
+  }
   function getPageFontSize(ps) {
     if (pageFontCache.has(ps)) return pageFontCache.get(ps);
     const allTexts = [];
@@ -226,17 +252,16 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
       if (i > ps && acts[i].newNotes) break;
       for (const st of (acts[i].steps ?? [])) if (st.kind === 'write' && st.write) allTexts.push(st.write);
     }
-    if (!allTexts.length) { pageFontCache.set(ps, 28); return 28; }
-    const avail = 1000 - 150 - 75;
+    if (!allTexts.length) { pageFontCache.set(ps, 34); return 34; }
     const probe = document.createElement('div');
     probe.className = 'bd-notes';
     probe.style.cssText = `position:fixed;left:-9999px;top:0;visibility:hidden;width:${NW}px;font-family:${NFONT};`;
-    probe.innerHTML = allTexts.map((txt, idx) => `<div class="bd-note-line">${String.fromCharCode(0x2460 + idx)} ${texHTML(txt)}</div>`).join('');
+    probe.innerHTML = allTexts.map((txt, idx) => `<div class="bd-note-line">${formatNoteHTML(idx, txt)}</div>`).join('');
     document.body.appendChild(probe);
-    let sz = 28;
-    for (let s = 28; s >= 16; s -= 0.5) {
+    let sz = 36;
+    for (let s = 36; s >= 17; s -= 0.5) {
       probe.style.fontSize = s + 'px';
-      if (probe.offsetHeight <= avail) { sz = s; break; }
+      if (probe.offsetHeight <= NOTE_AVAIL_H) { sz = s; break; }
       sz = s;
     }
     probe.remove();
@@ -291,17 +316,35 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     notesEl.style.transform = `translate(${ox + NX * scale}px,${oy + 122 * scale}px) scale(${scale})`;
     for (const nt of notes) {
       if (!nt.el) {
-        const head = String.fromCharCode(0x2460 + nt.n - 1) + ' ';
-        const toks = [head, ...String(nt.text).split(/(\$[^$]+\$)/).flatMap(seg => seg.length > 2 && seg[0] === '$' && seg.at(-1) === '$' ? [seg] : [...seg])];
         nt.el = document.createElement('div'); nt.el.className = 'bd-note-line';
-        nt.el.innerHTML = toks.map(t => `<span>${texHTML(t)}</span>`).join('');
-        nt.spans = [...nt.el.children]; nt.cost = toks.map(t => t[0] === '$' ? Math.ceil(t.length / 4) : 1); nt.shown = -1;
+        if (nt.instant) {
+          nt.el.innerHTML = formatNoteHTML(nt.n - 1, nt.text);
+          nt.spans = []; nt.cost = []; nt.shown = 0;
+        } else {
+          const num = String.fromCharCode(0x2460 + nt.n - 1);
+          const { head, body } = splitNoteTitle(nt.text);
+          const bodyToks = body.split(/(\*\*[^*]+\*\*|\$[^$]+\$)/).flatMap(seg =>
+            (seg.length > 4 && seg.startsWith('**') && seg.endsWith('**')) || (seg.length > 2 && seg[0] === '$' && seg.at(-1) === '$')
+              ? [seg] : [...seg]
+          );
+          if (head) {
+            nt.el.innerHTML = `<div class="bd-note-head"><span><span class="bd-note-num">${num}</span>${noteInlineHTML(head)}</span></div><div class="bd-note-body">${bodyToks.map(t => `<span>${noteInlineHTML(t)}</span>`).join('')}</div>`;
+            nt.spans = [nt.el.firstChild.firstChild, ...nt.el.lastChild.children];
+            nt.cost = [2, ...bodyToks.map(t => t[0] === '$' || t.startsWith('**') ? Math.ceil(t.length / 4) : 1)];
+          } else {
+            const toks = [num + ' ', ...bodyToks];
+            nt.el.innerHTML = `<div class="bd-note-body">${toks.map(t => `<span>${noteInlineHTML(t)}</span>`).join('')}</div>`;
+            nt.spans = [...nt.el.firstChild.children];
+            nt.cost = toks.map(t => t[0] === '$' || t.startsWith('**') ? Math.ceil(t.length / 4) : 1);
+          }
+          nt.shown = -1;
+        }
       }
       const vis = nt.T <= T && nt.page === curPage;
       if (vis && nt.el.parentNode !== notesEl) notesEl.appendChild(nt.el);
       if (!vis && nt.el.parentNode) { nt.el.remove(); nt.shown = -1; }
-      if (!vis) continue;
-      let budget = nt.instant ? 1e9 : Math.floor((T - nt.T) / 0.055), k = 0;
+      if (!vis || nt.instant) continue;
+      let budget = Math.floor((T - nt.T) / 0.055), k = 0;
       while (k < nt.spans.length && budget >= nt.cost[k]) { budget -= nt.cost[k]; k++; }
       if (k !== nt.shown) { nt.spans.forEach((sp, i) => sp.style.visibility = i < k ? 'visible' : 'hidden'); nt.shown = k; }
     }
@@ -309,8 +352,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     // 字号按当前板书页满载时的固定字号锁死，整页恒定不跳动
     let fz = getPageFontSize(curPage);
     notesEl.style.fontSize = fz.toFixed(1) + 'px';
-    const availH = 1000 - 150 - 75;
-    if (notesEl.offsetHeight > availH) notesEl.style.fontSize = Math.max(15, fz * (availH / notesEl.offsetHeight)).toFixed(1) + 'px';
+    if (notesEl.offsetHeight > NOTE_AVAIL_H) notesEl.style.fontSize = Math.max(16, fz * (NOTE_AVAIL_H / notesEl.offsetHeight)).toFixed(1) + 'px';
     let y = 122 + notesEl.offsetHeight + 36;
     // 下一行要写的位置：一支淡淡的笔在等老师点
     const st = cur();
@@ -319,7 +361,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
       ctx.strokeStyle = `rgba(184,29,44,${0.45 + 0.35 * pulse})`; ctx.setLineDash([8, 8]); ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(NX, y - 8); ctx.lineTo(NX + NW - 16, y - 8); ctx.stroke(); ctx.setLineDash([]);
       ctx.font = `600 20px ${NFONT}`; ctx.fillStyle = `rgba(184,29,44,${0.55 + 0.35 * pulse})`; ctx.fillText('✎ 点这里写板书', NX, y + 22);
-    } else if (manualActNav && ended() && a + 1 < acts.length) {
+    } else if (manualActNav && ended() && a + 1 < acts.length && (!isStaticNotes() || hasInteractiveStep())) {
       const pulse = 0.5 + 0.5 * Math.sin(T * 3.5);
       ctx.font = `600 20px ${NFONT}`; ctx.fillStyle = `rgba(184,29,44,${0.55 + 0.35 * pulse})`;
       ctx.fillText('✓ 本幕已讲完 → 点左下「下一幕」', NX, y + 18);

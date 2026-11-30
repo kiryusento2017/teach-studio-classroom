@@ -10,8 +10,13 @@ html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); }
 .bd-math { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
 .bd-tex { position:absolute; left:0; top:0; transform-origin:0 0; white-space:nowrap; line-height:1.2; }
 .bd-tex .katex, .bd-notes .katex { font-size:1.08em; }
-.bd-notes { position:absolute; left:0; top:0; transform-origin:0 0; color:#2E1519; font-weight:600; line-height:1.42; }
-.bd-note-line { margin-bottom:0.43em; }
+.bd-notes { position:absolute; left:0; top:0; transform-origin:0 0; color:var(--ink, #2E1519); font-weight:600; line-height:1.38; }
+.bd-note-line { margin-bottom:0.56em; }
+.bd-note-line:last-child { margin-bottom:0; }
+.bd-note-head { color:var(--accent, #B81D2C); font-weight:800; line-height:1.22; margin-bottom:0.14em; font-size:1.02em; }
+.bd-note-num { margin-right:0.22em; }
+.bd-note-body { color:var(--ink, #2E1519); font-weight:600; }
+.bd-note-body .bd-kw { color:var(--accent-deep, #8C2A2C); font-weight:800; background:color-mix(in srgb, var(--accent, #B81D2C) 10%, transparent); padding:0 0.14em; border-radius:0.18em; }
 .bd-note .katex { font-size:1em; }
 
 /* 左上角：目录按钮 + 课名 */

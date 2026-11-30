@@ -23,7 +23,7 @@ import { lec13DopplerBoard } from './lec13_doppler.js';
 import { lec13ProblemsBoard } from './lec13_problems.js';
 import { lec13SummaryBoard } from './lec13_summary.js';
 
-// 封面 + 叠加与死活结 → 稳定干涉条件与 2D/3D 干涉图样 → 惠更斯、反射折射、衍射、多普勒与总表（共 15 幕）
+// 封面 + 波的叠加与死活结 → 一维引入与惠更斯原理 → 按讲义从头到尾（反射折射 → 衍射 → 稳定干涉与图样 → 多普勒）→ 全讲总表（共 16 幕）
 const content = compose([
   coverBoard({
     lines: ['波的反射、折射、衍射、', '干涉与多普勒效应'],
@@ -32,17 +32,18 @@ const content = compose([
   lec13SuperposeBoard({ part: 'superpose' }),  // 2. 模块一：波的叠加原理
   lec13SuperposeBoard({ part: 'boundary' }),   // 3. 模块二：绳端反射 · 死结与活结
   lec13ProblemsBoard({ groups: [2] }),         // 4. 题型03：波的叠加问题（例3 → 练3-1 → 练3-2）
-  lec13InterfBoard({ part: 'cond' }),          // 5. 模块三：稳定干涉的条件（1D 双轨质点链对照）
-  lec13InterfBoard({ part: 'pattern' }),       // 6. 模块四：波的干涉图样（俯视经典图 ↔ 手拨 3D 剖面）
-  lec13ProblemsBoard({ groups: [3] }),         // 7. 题型04 & 05：稳定干涉条件与干涉图样（例4～练5-1）
-  lec13HuygensBoard(),                         // 8. 模块五：惠更斯原理（1D→2D 四圈水波 · 互相抚平）
-  lec13ReflDiffBoard({ part: 'm1' }),          // 9. 模块六：波的反射与折射（惠更斯几何推导）
-  lec13ProblemsBoard({ groups: [0] }),         // 10. 题型01：波的反射与折射（例1～练1-2）
-  lec13ReflDiffBoard({ part: 'm2' }),          // 11. 模块七：波的衍射（阴影区 Δr 探针 + 5G 穿墙）
-  lec13ProblemsBoard({ groups: [1] }),         // 12. 题型02：波的衍射与明显衍射条件（例2～练2-4）
-  lec13DopplerBoard(),                         // 13. 模块八：多普勒效应（波前发射台 + 马赫锥）
-  lec13ProblemsBoard({ groups: [4] }),         // 14. 题型06：多普勒效应及其应用（例6～练6-2）
-  lec13SummaryBoard(),                         // 15. 全讲总表：五大波现象横向速查
+  lec13HuygensBoard({ part: '1d' }),           // 5. 模块三（引入）：一维绳波（只拉左右两个邻居）
+  lec13HuygensBoard({ part: 'huygens' }),      // 6. 模块三：惠更斯原理（四圈慢动作 · 稀疏看包络 · 密集抚平 · 3D与横截面 · 平面波）
+  lec13ReflDiffBoard({ part: 'm1' }),          // 7. 模块四：波的反射与折射（惠更斯几何推导）
+  lec13ProblemsBoard({ groups: [0] }),         // 8. 题型01：波的反射与折射（例1～练1-2）
+  lec13ReflDiffBoard({ part: 'm2' }),          // 9. 模块五：波的衍射（阴影区 Δr 探针 + 5G 穿墙）
+  lec13ProblemsBoard({ groups: [1] }),         // 10. 题型02：波的衍射与明显衍射条件（例2～练2-4）
+  lec13InterfBoard({ part: 'cond' }),          // 11. 模块六：稳定干涉的条件（1D 双轨质点链对照）
+  lec13InterfBoard({ part: 'pattern' }),       // 12. 模块七：波的干涉图样（俯视经典图 ↔ 手拨 3D 剖面）
+  lec13ProblemsBoard({ groups: [3] }),         // 13. 题型04 & 05：稳定干涉条件与干涉图样（例4～练5-1）
+  lec13DopplerBoard(),                         // 14. 模块八：多普勒效应（波前发射台 + 马赫锥）
+  lec13ProblemsBoard({ groups: [4] }),         // 15. 题型06：多普勒效应及其应用（例6～练6-2）
+  lec13SummaryBoard(),                         // 16. 全讲总表：五大波现象横向速查
 ]);
 
 const b = board({
