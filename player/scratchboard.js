@@ -1,4 +1,5 @@
 // 随堂黑板属于播放器；任何课件引入此模块即可使用，不依赖学科或分镜。
+import { bindHighFreqPointerMove, unpackPointerEvents, appendInkPoints, drawSmoothPath, drawSmoothSegment, drawSmoothTail } from './pointer_input.js';
 const WIDTH = 1600, HEIGHT = 1200;
 export function inkView(width, height) {
   const scale = Math.min(width / WIDTH, height / HEIGHT);
@@ -49,7 +50,7 @@ function mount() {
   const panel = find('.panel'), shield = find('.shield'), launcher = find('.launcher');
   const canvas = find('canvas'), ctx = canvas.getContext('2d'), storageKey = 'classroom.scratchboard.v1';
   let strokes = [], undo = [], opened = false, full = false, color = '#f4f3e9', tool = 'pen';
-  let active = null, previous = null, savedFocus = null, blocked = [], view;
+  let active = null, previous = null, savedFocus = null, blocked = [], view, canvasRect = null, dpr = 1;
   try { strokes = JSON.parse(sessionStorage.getItem(storageKey) || '[]'); } catch { strokes = []; }
   let pages = [{ id: 1, strokes }], pageIndex = 0, database = null, loaded = false;
   const undoPages = new Map();
@@ -99,10 +100,15 @@ function mount() {
     };
   };
   pageControls();
+  function syncStrokeCtx(strokeColor) {
+    ctx.setTransform(dpr * view.scale, 0, 0, dpr * view.scale, dpr * view.x, dpr * view.y);
+    ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = strokeColor;
+  }
   function paint() {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    canvasRect = rect;
+    dpr = Math.min(2, devicePixelRatio || 1);
     const w = Math.round(rect.width * dpr), h = Math.round(rect.height * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, rect.width, rect.height);
@@ -111,15 +117,24 @@ function mount() {
     ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 5;
     for (const stroke of strokes) {
       ctx.strokeStyle = stroke.color;
-      ctx.beginPath(); ctx.moveTo(...stroke.points[0]);
-      for (const p of stroke.points.slice(1)) ctx.lineTo(...p);
-      if (stroke.points.length === 1) ctx.lineTo(stroke.points[0][0] + .2, stroke.points[0][1] + .2);
-      ctx.stroke();
+      drawSmoothPath(ctx, stroke.points);
     }
     find('[data-do="undo"]').disabled = !undo.length;
   }
-  function checkpoint() { undo.push(structuredClone(strokes)); if (undo.length > 30) undo.shift(); }
-  function finish() { if (active !== null) save(); active = null; previous = null; }
+  function checkpoint() {
+    undo.push(structuredClone(strokes)); if (undo.length > 30) undo.shift();
+    find('[data-do="undo"]').disabled = !undo.length;
+  }
+  function finish() {
+    if (active !== null) {
+      if (canvas.dataset.erasing !== 'true') {
+        const curStroke = strokes.at(-1);
+        if (curStroke && view) { syncStrokeCtx(curStroke.color); drawSmoothTail(ctx, curStroke.points); }
+      }
+      save();
+    }
+    active = null; previous = null;
+  }
   function toggle(value) {
     finish(); opened = value;
     if (opened) {
@@ -174,27 +189,64 @@ function mount() {
     save(removed.id); paint();
   };
   const point = e => {
-    const r = canvas.getBoundingClientRect();
+    const r = canvasRect || canvas.getBoundingClientRect();
     return [(e.clientX - r.left - view.x) / view.scale, (e.clientY - r.top - view.y) / view.scale];
+  };
+  const handleScratchBatch = events => {
+    if (!events.length) return;
+    if (canvas.dataset.erasing === 'true') {
+      const before = strokes.length;
+      for (const ev of events) {
+        const p = point(ev);
+        strokes = eraseInk(strokes, previous, p, 24 / view.scale);
+        previous = p;
+      }
+      if (strokes.length !== before) paint();
+      return;
+    }
+    const stroke = strokes.at(-1);
+    if (!stroke) return;
+    const prevLen = stroke.points.length;
+    for (const ev of events) {
+      const p = point(ev);
+      if (appendInkPoints(stroke.points, p[0], p[1], 1.0, 0)) previous = p;
+    }
+    if (stroke.points.length > prevLen) {
+      syncStrokeCtx(stroke.color);
+      drawSmoothSegment(ctx, stroke.points, prevLen);
+    }
   };
   canvas.onpointerdown = e => {
     if (!loaded || active !== null) return;
-    e.preventDefault(); canvas.setPointerCapture(e.pointerId); checkpoint();
+    e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    canvasRect = rect;
+    if (!view) paint();
+    checkpoint();
     active = e.pointerId; previous = point(e);
     const eraser = tool === 'eraser' || e.button === 2 || e.button === 5 || (e.buttons & 32);
     canvas.dataset.erasing = String(!!eraser);
-    if (eraser) strokes = eraseInk(strokes, previous, previous, 24 / view.scale);
-    else strokes.push({ color, points: [previous] });
-    paint();
+    if (eraser) {
+      const before = strokes.length;
+      strokes = eraseInk(strokes, previous, previous, 24 / view.scale);
+      if (strokes.length !== before) paint();
+    } else {
+      const stroke = { color, points: [previous] };
+      strokes.push(stroke);
+      syncStrokeCtx(color);
+      drawSmoothPath(ctx, stroke.points);
+    }
   };
-  canvas.onpointermove = e => {
+  bindHighFreqPointerMove(canvas, (events, rawEv) => {
+    rawEv.preventDefault();
+    handleScratchBatch(events);
+  }, e => e.pointerId === active);
+  canvas.onpointerup = e => {
     if (e.pointerId !== active) return;
-    e.preventDefault(); const p = point(e);
-    if (canvas.dataset.erasing === 'true') strokes = eraseInk(strokes, previous, p, 24 / view.scale);
-    else strokes.at(-1).points.push(p);
-    previous = p; paint();
+    handleScratchBatch(unpackPointerEvents(e));
+    finish();
   };
-  canvas.onpointerup = e => { if (e.pointerId === active) { canvas.onpointermove(e); finish(); } };
   canvas.onpointercancel = finish; canvas.onlostpointercapture = finish;
   canvas.oncontextmenu = e => e.preventDefault();
   new ResizeObserver(() => { if (opened) paint(); }).observe(find('.paper'));

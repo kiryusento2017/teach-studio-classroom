@@ -3,6 +3,7 @@
 // 答案默认隐藏，老师点击「显示答案与解析」才揭晓；打开左下粉笔即可直接在题图上圈画演算。
 import { PROBLEMS } from './problems_docx.js';
 import { TWO_PI, circularDoppler } from './lec13_math.js';
+import { bindHighFreqPointerMove } from '../../player/pointer_input.js';
 
 const GROUPS = [
   { title: '题型01 · 波的反射与折射',         keys: ['li1', 'l1_1', 'l1_2'] },
@@ -95,14 +96,16 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
     simBox = layer.querySelector('.lec13-sim');
     simTitle = simBox.querySelector('.lec13-sim-title');
     simCv = simBox.querySelector('canvas');
+    simCv.style.touchAction = 'none';
     simCtx = simCv.getContext('2d');
-    // 支持在圆周互动台直接拖动点 P（li4_extra）
-    let dragP = false;
-    const updatePFromPointer = e => {
+    // 支持在圆周互动台直接拖动点 P（li4_extra），高频原始采样无重排
+    let dragP = false, dragPid = null, dragRect = null;
+    const updatePFromPointer = (e, rc) => {
       if (curKey !== 'li4_extra') return;
-      const rc = simCv.getBoundingClientRect();
-      const x = ((e.clientX - rc.left) / rc.width) * simCv.width;
-      const y = ((e.clientY - rc.top) / rc.height) * simCv.height;
+      const box = rc || simCv.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      const x = ((e.clientX - box.left) / box.width) * simCv.width;
+      const y = ((e.clientY - box.top) / box.height) * simCv.height;
       const cx = 708, cy = 445;
       let deg = (Math.atan2(cy - y, x - cx) * 180) / Math.PI;
       if (deg < 0) deg += 360;
@@ -114,13 +117,20 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
       const sl = simCtrl.querySelector('.lec13-slider'); if (sl) sl.value = st.deg;
       drawSim();
     };
+    const endDrag = () => { dragP = false; dragPid = null; dragRect = null; };
     simCv.addEventListener('pointerdown', e => {
       if (curKey !== 'li4_extra') return;
-      dragP = true; simCv.setPointerCapture(e.pointerId); updatePFromPointer(e);
+      e.preventDefault();
+      dragP = true; dragPid = e.pointerId; dragRect = simCv.getBoundingClientRect();
+      simCv.setPointerCapture(e.pointerId);
+      updatePFromPointer(e, dragRect);
     });
-    simCv.addEventListener('pointermove', e => { if (dragP) updatePFromPointer(e); });
-    simCv.addEventListener('pointerup', () => { dragP = false; });
-    simCv.addEventListener('pointercancel', () => { dragP = false; });
+    bindHighFreqPointerMove(simCv, (events, rawEv) => {
+      rawEv.preventDefault();
+      updatePFromPointer(events[events.length - 1], dragRect);
+    }, e => dragP && e.pointerId === dragPid);
+    simCv.addEventListener('pointerup', endDrag);
+    simCv.addEventListener('pointercancel', endDrag);
     simCtrl = simBox.querySelector('.lec13-sim-ctrl');
     simRead = simBox.querySelector('.lec13-sim-readout');
     ansBtn = layer.querySelector('.lec13-ans-btn');

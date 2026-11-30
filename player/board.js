@@ -11,6 +11,7 @@
 //   翻页笔 →/PageDown：替老师做当前这一步    ←/PageUp 短按：倒带一步，长按 1 秒：整幕重来
 //   右上角连点三下：整幕重来        M：目录        E 按住 + 鼠标拖：擦粉笔字（无触屏时）
 import { studyImageButton } from './study_screen.js';
+import { bindHighFreqPointerMove, unpackPointerEvents, appendInkPoints, drawSmoothPath } from './pointer_input.js';
 export const W = 1920, H = 1080;
 
 export function board({ root, content, title = '', hintDelay = 6, manualActNav = false, showAllNotes = true }) {
@@ -411,15 +412,16 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     }
     const p = P.get(id); if (!p) return;
     if (type === 'move') {
-      p.x = x; p.y = y; p.path.push([x, y]);
-      if (p.kind === 'grab') content.drag?.(p.grab, x, y, T);
-      if (p.kind === 'erase') {                              // 擦的是上一个点到这一个点之间的整段（手快时两次报点隔得远，不能只看端点）
+      p.x = x; p.y = y;
+      if (p.kind === 'grab') { p.path.push([x, y]); content.drag?.(p.grab, x, y, T); }
+      else if (p.kind === 'erase') {                              // 擦的是上一个点到这一个点之间的整段（手快时两次报点隔得远，不能只看端点）
+        p.path.push([x, y]);
         p.r = r; const [lx, ly] = p.path[p.path.length - 2] ?? [x, y], n = Math.max(1, Math.ceil(Math.hypot(x - lx, y - ly) / (r / 2)));
         eraseAlong(Array.from({ length: n + 1 }, (_, k) => [lx + (x - lx) * k / n, ly + (y - ly) * k / n]), r);
-      }
-      if (p.kind === 'chalk') {                                // 每隔 4 像素记一个点：板擦擦过时断口才干净
-        const l = p.stroke.pts[p.stroke.pts.length - 1], d = Math.hypot(x - l[0], y - l[1]), n = Math.floor(d / 4);
-        for (let k = 1; k <= n; k++) p.stroke.pts.push([l[0] + (x - l[0]) * k / n, l[1] + (y - l[1]) * k / n]);
+      } else if (p.kind === 'chalk') {                            // 保留高频细微笔锋；长跨度按 4px 细分，板擦擦过时断口干净
+        appendInkPoints(p.stroke.pts, x, y, 1.2, 4);
+      } else {
+        appendInkPoints(p.path, x, y, 1.0, 0);
       }
       return;
     }
@@ -452,13 +454,39 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     return true;
   }
   const contactR = e => Math.min(ER_MAX, Math.max(ER, Math.max(e.width || 0, e.height || 0) / 2 / scale));   // 接触面 → 板擦半径
-  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const [x, y] = toBoard(e);
+  const handlePointerBatch = events => {
+    if (!events.length) return;
+    const pid = events[0].pointerId;
+    const p = P.get(pid);
+    if (!p) return;
+    if (p.kind === 'chalk' || p.kind === 'erase' || p.kind === 'ink') {
+      for (const ev of events) {
+        const [x, y] = toBoard(ev);
+        gest('move', pid, x, y, 1, contactR(ev));
+      }
+      return;
+    }
+    const last = events[events.length - 1];
+    const [x, y] = toBoard(last);
+    gest('move', pid, x, y, 1, contactR(last));
+  };
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    cv.setPointerCapture(e.pointerId);
+    const [x, y] = toBoard(e);
     // 当擦子的几种情况：手掌（接触面大）、笔倒过来用橡皮头、鼠标右键
     const palm = e.pointerType === 'touch' && (e.width > 70 || e.height > 70);
     const penEraser = e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32));
-    gest('down', e.pointerId, x, y, palm || penEraser || e.button === 2 ? 3 : 1, contactR(e)); });
-  cv.addEventListener('pointermove', e => { const [x, y] = toBoard(e); gest('move', e.pointerId, x, y, 1, contactR(e)); });
-  cv.addEventListener('pointerup', e => { const [x, y] = toBoard(e); gest('move', e.pointerId, x, y); gest('up', e.pointerId, x, y); });
+    gest('down', e.pointerId, x, y, palm || penEraser || e.button === 2 ? 3 : 1, contactR(e));
+  });
+  bindHighFreqPointerMove(cv, handlePointerBatch, e => P.has(e.pointerId));
+  cv.addEventListener('pointerup', e => {
+    const events = unpackPointerEvents(e);
+    handlePointerBatch(events);
+    const last = events[events.length - 1] ?? e;
+    const [x, y] = toBoard(last);
+    gest('up', e.pointerId, x, y);
+  });
   cv.addEventListener('pointercancel', e => { gest('up', e.pointerId, ...toBoard(e)); });
   cv.addEventListener('contextmenu', e => e.preventDefault());
   // 键盘 / 翻页笔
@@ -582,18 +610,14 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
   }
   function drawChalk(g) {                                     // 粉笔字：圆头圆角，用中点连二次曲线，写出来是顺的
     g.save(); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 5;
-    for (const st of chalk) {
-      const q = st.pts; g.strokeStyle = st.color; g.beginPath(); g.moveTo(q[0][0], q[0][1]);
-      for (let i = 1; i < q.length - 1; i++) g.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2);
-      g.lineTo(q[q.length - 1][0], q[q.length - 1][1]); g.stroke();
-    }
+    for (const st of chalk) { g.strokeStyle = st.color; drawSmoothPath(g, st.pts); }
     g.restore();
   }
   function drawInk(g) {                                       // 操作课件时手指划过的痕（识别后由内容决定变成什么；没识别的自己淡掉）、板擦经过的范围
     for (const p of P.values()) if (p.kind === 'ink' || p.kind === 'erase') {
       g.save(); g.lineCap = g.lineJoin = 'round';
       g.strokeStyle = p.kind === 'erase' ? 'rgba(151,129,124,.25)' : 'rgba(184,29,44,.55)'; g.lineWidth = p.kind === 'erase' ? p.r * 2 : 6;
-      g.beginPath(); p.path.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore();
+      drawSmoothPath(g, p.path); g.restore();
     }
   }
   function drawFx(dt) {
