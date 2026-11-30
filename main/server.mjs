@@ -18,16 +18,10 @@ export function toPosixRel(rel) {
   return String(rel).replaceAll('\\', '/').replace(/^\/+/, '');
 }
 
-// electron-builder 打包的 Windows 便携版运行时会自动注入 PORTABLE_EXECUTABLE_DIR / PORTABLE_EXECUTABLE_FILE，
-// 便携版屏蔽随堂黑板，仅 Mac / Windows 安装版与开发模式注入随堂黑板。
-export function isPortableEnv(env = process.env) {
-  return Boolean(env?.PORTABLE_EXECUTABLE_DIR || env?.PORTABLE_EXECUTABLE_FILE);
-}
-
-export function injectLessonHtml(rel, html, { disableScratchboard = isPortableEnv() } = {}) {
+export function injectLessonHtml(rel, html) {
   const relPosix = toPosixRel(rel);
   let out = html;
-  if (relPosix.startsWith('lessons/') && !disableScratchboard) {
+  if (relPosix.startsWith('lessons/')) {
     out = out.replace(/<\/body>/i, '<script type="module" src="/player/scratchboard.js"></script></body>');
   }
   if (relPosix.startsWith('lessons/') || relPosix === 'player/index.html') {
