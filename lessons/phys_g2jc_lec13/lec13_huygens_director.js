@@ -1383,11 +1383,22 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
     const wakeFlash = pulse(t, events.T_WAKE, 0.34);
     const dropFlash = pulse(t, events.T_DROP, 0.36);
 
+    // 新增质点（i >= 6）的确定性诞生发光脉冲：亮起约 0.65s 后平滑回落回原样
+    const invOutExpo = y => -Math.log2(Math.max(1e-4, 1 - clamp(y, 0, 0.999))) / 10;
+    const invOutCubic = y => 1 - Math.cbrt(Math.max(0, 1 - clamp(y, 0, 1)));
+    const spawnPulse = (age, life) => {
+      if (age <= 0 || age >= life) return 0;
+      const attack = smoothstep(0, 0.08, age);
+      const release = Math.pow(1 - remap(age, 0.08, life), 2.1);
+      return attack * release;
+    };
+
     if (physics.mode === 0) {
       const oHot = 0.35 + 0.55 * a.beat + 1.15 * pulse(t, 0.82, 0.35);
       const oZ = 7 + (physics.height3D > 2 ? Math.sin(t * 7.5) * 6 : 0);
       glEngine.addBead(0, 0, oZ, 14.5, 1.0, oHot, Math.max(physics.ringAlpha, physics.dockMix), 0.7);
 
+      const cSpan = Math.max(0.01, events.T_ENV_C - events.T_DROP);
       const beadDrawN = Math.min(48, Math.ceil(physics.srcFloat));
       for (let i = 0; i < beadDrawN; i++) {
         const s = CIRCLE_SOURCES[i];
@@ -1396,12 +1407,23 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
         const isOrig6 = i < 6;
         const isFocus = physics.singleFocus > 0.05 && i === physics.singleIdx;
         const dimOther = physics.singleFocus > 0.05 && i !== physics.singleIdx ? (1 - 0.72 * physics.singleFocus) : 1;
-        const r = isOrig6 ? lerp(10.5, 13.5, isFocus ? physics.singleFocus : 0) : lerp(2.5, 5.2, wt);
-        const birthHot = !isOrig6 ? (1 - wt) * 2.2 : 0;
-        const hot = (isFocus ? 1.45 + 0.45 * a.beat : 0) + (isOrig6 ? wakeFlash * 1.85 : 0) + dropFlash * 0.9 + birthHot;
-        const goldMix = isFocus ? 0.65 * physics.singleFocus : (!isOrig6 ? 0.35 : 0.0);
+        let spawnGlow = 0;
+        if (!isOrig6 && t >= events.T_DROP) {
+          const pBirth = i < 12
+            ? invOutExpo((i - 6) / 6) * 0.22
+            : i < 24
+              ? 0.22 + invOutExpo((i - 12) / 12) * 0.28
+              : 0.50 + invOutCubic((i - 24) / 24) * 0.50;
+          spawnGlow = spawnPulse(t - (events.T_DROP + pBirth * cSpan), 0.68);
+        }
+        const r = isOrig6
+          ? lerp(10.5, 13.5, isFocus ? physics.singleFocus : 0)
+          : lerp(3.2, 5.4, wt) + 2.2 * spawnGlow;
+        const hot = (isFocus ? 1.45 + 0.45 * a.beat : 0) + (isOrig6 ? wakeFlash * 1.85 : 0) + dropFlash * 0.9 + spawnGlow * 1.25;
+        const goldMix = isFocus ? 0.65 * physics.singleFocus : (!isOrig6 ? lerp(0.28, 0.88, spawnGlow) : 0.0);
+        const rimRing = isFocus ? 1.0 : (!isOrig6 ? lerp(0.25, 0.95, spawnGlow) : 0.25);
         const bz = 6.5 + (physics.height3D > 2 ? 4 * Math.sin(t * 6.0 + i * 0.5) : 0);
-        glEngine.addBead(s.x, s.y, bz, r, goldMix, hot, dimOther * wt, isFocus ? 1.0 : 0.25);
+        glEngine.addBead(s.x, s.y, bz, r, goldMix, hot, dimOther * smoothstep(0, 0.35, wt), rimRing);
       }
 
       if (physics.dockMix > 0.01) {
@@ -1413,6 +1435,8 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
         }
       }
     } else {
+      const pStart = events.T_P_DENSE + 0.42;
+      const pSpan = Math.max(0.01, events.T_P_ENV - pStart);
       const beadDrawN = Math.min(41, Math.ceil(physics.srcFloat));
       for (let i = 0; i < beadDrawN; i++) {
         const s = PLANE_SOURCES[i];
@@ -1421,11 +1445,20 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
         const isOrig6 = i < 6;
         const isFocus = physics.singleFocus > 0.05 && i === physics.singleIdx;
         const dimOther = physics.singleFocus > 0.05 && i !== physics.singleIdx ? (1 - 0.72 * physics.singleFocus) : 1;
-        const r = isOrig6 ? lerp(10.5, 13.5, isFocus ? physics.singleFocus : 0) : lerp(2.6, 5.2, wt);
-        const birthHot = !isOrig6 ? (1 - wt) * 2.1 : 0;
-        const hot = (isFocus ? 1.45 + 0.45 * a.beat : 0) + birthHot + 0.22 * a.beat;
-        const goldMix = isFocus ? 0.65 * physics.singleFocus : (!isOrig6 ? 0.32 : 0.0);
-        glEngine.addBead(s.x, s.y, 7.0, r, goldMix, hot, dimOther * wt, isFocus ? 1.0 : 0.25);
+        let spawnGlow = 0;
+        if (!isOrig6 && t >= pStart) {
+          const uBirth = i < 16
+            ? invOutExpo((i - 6) / 10) * 0.35
+            : 0.35 + invOutCubic((i - 16) / 25) * 0.65;
+          spawnGlow = spawnPulse(t - (pStart + uBirth * pSpan), 0.55);
+        }
+        const r = isOrig6
+          ? lerp(10.5, 13.5, isFocus ? physics.singleFocus : 0)
+          : lerp(3.2, 5.4, wt) + 2.2 * spawnGlow;
+        const hot = (isFocus ? 1.45 + 0.45 * a.beat : 0) + spawnGlow * 1.25 + 0.22 * a.beat;
+        const goldMix = isFocus ? 0.65 * physics.singleFocus : (!isOrig6 ? lerp(0.28, 0.88, spawnGlow) : 0.0);
+        const rimRing = isFocus ? 1.0 : (!isOrig6 ? lerp(0.25, 0.95, spawnGlow) : 0.25);
+        glEngine.addBead(s.x, s.y, 7.0, r, goldMix, hot, dimOther * smoothstep(0, 0.35, wt), rimRing);
       }
     }
 
