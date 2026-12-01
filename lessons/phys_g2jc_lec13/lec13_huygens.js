@@ -39,7 +39,6 @@ const H_DENS_SEG = {
     { id: 'dense',  label: '密集质点', w: 112, color: C.accent },
   ],
 };
-const H_SHOW_BTN  = { id: 'show',  x: 696,  y: 916, w: 160, h: 50 };
 const H_ENV_BTN   = { id: 'env',   x: 948,  y: 916, w: 116, h: 50 };
 const H_PAUSE_BTN = { id: 'pause', x: 1076, y: 916, w: 120, h: 50 };
 const H_VIEW_BTN  = { id: 'view',  x: 1208, y: 916, w: 124, h: 50 };
@@ -336,11 +335,12 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
     runR: false,
   };
   let drag3d = null;
+  let holdO = null;            // 长按左右任一中心金珠 O（0.52s 金环蓄力）无痕触发沉浸演示
   let directorChromeAlpha = 1; // 演出期间同步淡出原画布冗余文字，归位时恢复为 1
   const director = part === 'huygens' ? createHuygensDirector({
     getHostApi: () => api,
     snapshotState: () => ({ ...hSt }),
-    restoreState: (snap) => { Object.assign(hSt, snap); drag3d = null; directorChromeAlpha = 1; },
+    restoreState: (snap) => { Object.assign(hSt, snap); drag3d = null; holdO = null; directorChromeAlpha = 1; },
   }) : null;
 
   function pushH(T) {
@@ -975,31 +975,48 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
 
     const statusTxt = hSt.paused
       ? '已定格 · 可切密集质点对比或拨 3D'
-      : (hSt.shape === 'plane' ? '分别点左右波源列独立播放 · 上下拖左图拨 3D' : '分别点左右中心 O 独立播放 · 上下拖左图拨 3D');
+      : (hSt.shape === 'plane' ? '轻点波源列播放 · 长按波源沉浸演示 · 上下拖左图拨 3D' : '轻点 O 播放 · 长按 O 沉浸演示 · 上下拖左图拨 3D');
     api.tex(ctx, statusTxt, 1332, y + 2, { size: 16.5, weight: 600, align: 'right', color: C.ink3 });
     ctx.restore();
   }
 
-  function drawShowBtn(ctx) {
-    const b = H_SHOW_BTN;
+  function drawHoldChargeRing(ctx) {
+    if (!holdO || holdO.moved || holdO.t <= 0.08) return;
+    const p = clamp((holdO.t - 0.08) / 0.44, 0, 1);
+    const { cx, cy } = holdO;
+    const r = 34 + (1 - p) * 6;
     ctx.save();
-    squirclePath(ctx, b.x, b.y, b.w, b.h, 999);
-    const g = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
-    g.addColorStop(0, '#C82333');
-    g.addColorStop(1, '#9E1B28');
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-    ctx.stroke();
+    // 柔暖金蓄力光晕
+    const aura = ctx.createRadialGradient(cx, cy, 10, cx, cy, r + 16);
+    aura.addColorStop(0, `rgba(226,143,34,${(0.08 + 0.20 * p).toFixed(3)})`);
+    aura.addColorStop(1, 'rgba(226,143,34,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath(); ctx.arc(cx, cy, r + 16, 0, TWO_PI); ctx.fill();
+
+    // 细底轨
+    ctx.strokeStyle = 'rgba(194,124,14,0.22)';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TWO_PI); ctx.stroke();
+
+    // 蓄力进度金弧
+    const a0 = -Math.PI * 0.5;
+    const a1 = a0 + TWO_PI * p;
+    ctx.strokeStyle = '#D9820F';
+    ctx.lineWidth = 4.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();
+
+    // 弧头高光珠点
+    const tx = cx + Math.cos(a1) * r;
+    const ty = cy + Math.sin(a1) * r;
+    ctx.fillStyle = '#FFF6D6';
+    ctx.beginPath(); ctx.arc(tx, ty, 3.8, 0, TWO_PI); ctx.fill();
     ctx.restore();
-    drawBtnLabel(ctx, '▶ 原理大片', b.x + b.w / 2, b.y + b.h / 2, 18.5, '#FFFFFF');
   }
 
   function drawNativeControls(ctx) {
     drawSegGroup(ctx, H_SHAPE_SEG, hSt.shape, 18.5);
     drawSegGroup(ctx, H_DENS_SEG, hSt.density, 18.5);
-    drawShowBtn(ctx);
     drawTogglePill(ctx, H_ENV_BTN.x, H_ENV_BTN.y, H_ENV_BTN.w, H_ENV_BTN.h, '包络面', hSt.showEnv, C.gold, 18.5);
     drawTogglePill(ctx, H_PAUSE_BTN.x, H_PAUSE_BTN.y, H_PAUSE_BTN.w, H_PAUSE_BTN.h, hSt.paused ? '▶ 继续' : '⏸ 定格', hSt.paused, C.ink2, 18.5);
     const is3d = hSt.targetPitch < 70;
@@ -1035,6 +1052,7 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
     const evalZ = makeEvalZ(hSt.waveTL);
     renderLeftWave(ctx, evalZ);
     renderRightGeom(ctx);
+    drawHoldChargeRing(ctx);
     renderLegend(ctx);
     drawNativeControls(ctx);
   }
@@ -1062,7 +1080,7 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
   return {
     acts: part === '1d' ? acts1D : actsHuygens,
     mount(host) { director?.mount(host); },
-    hideLayer() { director?.stop(); },
+    hideLayer() { holdO = null; director?.stop(); },
     notesFade() { return director ? director.notesAlpha : 1; },
     attach(a) {
       if (part === 'huygens') {
@@ -1084,6 +1102,15 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
       if (director?.active) {
         director.tick();
         return;
+      }
+      if (holdO && !holdO.moved && !holdO.fired) {
+        holdO.t += dt;
+        if (holdO.t >= 0.52) {
+          holdO.fired = true;
+          holdO = null;
+          director?.start();
+          return;
+        }
       }
       if (!drag3d) {
         hSt.pitch += (hSt.targetPitch - hSt.pitch) * Math.min(1, dt * 10);
@@ -1118,7 +1145,15 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
       }
       if (director?.active) return null;
       applyH(T);
-      // 左图区域支持上下拖拨 3D 视角（轻点左 O 则独立触发左图振动）
+      // 命中左右任一中心金珠 O（或平面波波源列）：轻点照常单步演示，按住 0.52s 蓄力金环满圈即无痕起飞！
+      if (hSt.shape === 'circle') {
+        if (Math.hypot(x - CX_L, y - HCY) < 62) return 'holdO:L';
+        if (Math.hypot(x - CX_R, y - HCY) < 62) return 'holdO:R';
+      } else {
+        if (Math.abs(x - (CX_L + PLANE_X0)) < 68 && Math.abs(y - HCY) <= PLANE_Y_HALF + 36) return 'holdO:L';
+        if (Math.abs(x - (CX_R + PLANE_X0)) < 68 && Math.abs(y - HCY) <= PLANE_Y_HALF + 36) return 'holdO:R';
+      }
+      // 左图其余区域支持上下拖拨 3D 视角
       if (y >= 200 && y <= 840 && x >= 140 && x <= 740) return 'stage3d';
       return null;
     },
@@ -1132,6 +1167,15 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
         d1.targetU = clamp(D1.yc - y, -D1.aMax, D1.aMax);
         return;
       }
+      if (h === 'holdO:L' || h === 'holdO:R') {
+        const side = h.endsWith(':L') ? 'L' : 'R';
+        const cx = side === 'L'
+          ? (hSt.shape === 'plane' ? CX_L + PLANE_X0 : CX_L)
+          : (hSt.shape === 'plane' ? CX_R + PLANE_X0 : CX_R);
+        const cy = hSt.shape === 'plane' ? clamp(y, HCY - PLANE_Y_HALF, HCY + PLANE_Y_HALF) : HCY;
+        holdO = { side, cx, cy, x0: x, y0: y, pitch0: hSt.pitch, t: 0, moved: false, fired: false };
+        return;
+      }
       if (h === 'stage3d') {
         drag3d = { x0: x, y0: y, pitch0: hSt.pitch, moved: false };
       }
@@ -1143,6 +1187,15 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
           d1.auto = false;
           d1.paused = false;
           d1.targetU = clamp(D1.yc - y, -D1.aMax, D1.aMax);
+        }
+        return;
+      }
+      if ((h === 'holdO:L' || h === 'holdO:R') && holdO) {
+        const dy = y - holdO.y0;
+        if (Math.hypot(x - holdO.x0, dy) > 16) holdO.moved = true;
+        if (holdO.moved && holdO.side === 'L') {
+          hSt.pitch = clamp(holdO.pitch0 - dy * 0.24, 30, 90);
+          hSt.targetPitch = hSt.pitch;
         }
         return;
       }
@@ -1172,6 +1225,19 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
         }
         return;
       }
+      if (h === 'holdO:L' || h === 'holdO:R') {
+        const ho = holdO;
+        holdO = null;
+        if (!ho || ho.fired) return;
+        if (ho.moved) {
+          if (ho.side === 'L') pushH(T);
+        } else if (ho.side === 'L') {
+          triggerLeft(T);
+        } else {
+          triggerRight(T);
+        }
+        return;
+      }
       if (h === 'stage3d' && drag3d) {
         const wasMoved = drag3d.moved;
         const x0 = drag3d.x0, y0 = drag3d.y0;
@@ -1197,10 +1263,6 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
       }
       if (director?.active) return;
       applyH(T);
-      if (hitRect(x, y, H_SHOW_BTN)) {
-        director?.start();
-        return;
-      }
       const shapeId = segHit(x, y, H_SHAPE_SEG);
       if (shapeId) {
         if (hSt.shape !== shapeId) {
@@ -1258,6 +1320,7 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
         return;
       }
       if (director?.active) director.stop();
+      holdO = null;
       applyH(t);
       if (t <= 0.01) {
         hSt.pitch = hSt.targetPitch;
