@@ -300,17 +300,19 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     notesPageAlpha += (1 - notesPageAlpha) * stepK;
     if (1 - notesPageAlpha < 0.008) notesPageAlpha = 1;
 
-    if (notesPanelAlpha <= 0.008) {
+    const extNotesAlpha = content.notesFade?.() ?? 1;
+    const effPanelAlpha = notesPanelAlpha * extNotesAlpha;
+    if (effPanelAlpha <= 0.008) {
       notesEl.style.opacity = '0';
       notesEl.style.visibility = 'hidden';
       return;
     }
     notesEl.style.visibility = 'visible';
-    const contentAlpha = notesPanelAlpha * notesPageAlpha;
+    const contentAlpha = effPanelAlpha * notesPageAlpha;
     notesEl.style.opacity = contentAlpha.toFixed(3);
 
     ctx.save();
-    ctx.globalAlpha *= notesPanelAlpha;
+    ctx.globalAlpha *= effPanelAlpha;
     ctx.strokeStyle = 'rgba(184,29,44,.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(NX - 24, 70); ctx.lineTo(NX - 24, 1030); ctx.stroke();
     ctx.font = `600 22px ${NFONT}`; ctx.fillStyle = 'rgba(151,129,124,.9)'; ctx.fillText('板书', NX, 100);
     // 板书排在公式层里（汉字楷体，公式 KaTeX）：一进新幕立即切换当前板书页，绝不残留上一幕旧板书

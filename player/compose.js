@@ -21,6 +21,7 @@ export function compose(parts, { prefixes = [] } = {}) {
   const local = (a, k) => a - offs[k];
   return {
     acts, notesX: parts.find(p => p.notesX != null)?.notesX,
+    notesFade() { const k = owner(api?.act ?? 0); return parts[k]?.notesFade?.() ?? 1; },
     mount(x) { parts.forEach(p => p.mount?.(x)); },
     attach(x) { api = x; parts.forEach((p, i) => p.attach?.(sub(i))); },
     sim(dt, T) { parts.forEach(p => p.sim?.(dt, T)); },
