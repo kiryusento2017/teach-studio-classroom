@@ -34,7 +34,11 @@ const PAT_BTNS = [
   { id: 'mode3d', x: 148, y: 916, w: 156, h: 50 },
   { id: 'lines',  x: 318, y: 916, w: 124, h: 50 },
   { id: 'pause',  x: 456, y: 916, w: 124, h: 50 },
+  { id: 'screen', x: 594, y: 916, w: 136, h: 50 },
 ];
+const SCREEN_HALF_W = 470;             // 强度接收屏半宽（平行于 S1-S2，类比双缝干涉光屏）
+const SCREEN_Y_MIN = -305;             // 屏距上限（拉远，条纹变宽）
+const SCREEN_Y_MAX = -130;             // 屏距下限（拉近，条纹变密）
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const smoothstep = (e0, e1, x) => {
@@ -234,11 +238,14 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     yaw: 0,             // 水平旋转角（-65°..65°）
     targetYaw: 0,
     showLines: false,   // 强弱双曲线（默认先亮交点，一键展开整条加强/减弱线）
+    showScreen: false,  // 水波强度接收屏（类比光的双缝干涉明暗条纹光屏）
+    screenY: -268,      // 接收屏世界 Y 坐标（支持上下拖动实时改变屏距 L）
     pause: false,
     simT: 0,
     hasTilted: false,
   };
   let dragCam = null;
+  let dragScreen = null;
 
   function pushP(T) {
     ev.push({
@@ -246,6 +253,8 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
       targetPitch: pState.targetPitch,
       targetYaw: pState.targetYaw,
       showLines: pState.showLines,
+      showScreen: pState.showScreen,
+      screenY: pState.screenY,
       pause: pState.pause,
       hasTilted: pState.hasTilted,
     });
@@ -256,12 +265,16 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
       pState.targetPitch = e.targetPitch;
       pState.targetYaw = e.targetYaw;
       pState.showLines = e.showLines;
+      pState.showScreen = Boolean(e.showScreen);
+      if (!dragScreen) pState.screenY = e.screenY ?? -268;
       pState.pause = e.pause;
       pState.hasTilted = e.hasTilted;
     } else {
       pState.targetPitch = 90;
       pState.targetYaw = 0;
       pState.showLines = false;
+      pState.showScreen = false;
+      if (!dragScreen) pState.screenY = -268;
       pState.pause = false;
       pState.hasTilted = false;
     }
@@ -513,8 +526,8 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     ctx.drawImage(wfCv, STAGE_CX - WF_W / 2, STAGE_CY - WF_H / 2);
     ctx.restore();
 
-    // 6. 极简外围标注（开启强弱线时，精准落在各双曲线分支上方标注「加强 / 减弱」）
-    if (pState.showLines && alpha > 0.35) {
+    // 6. 极简外围标注（开启强弱线且未开强度屏时，精准落在各双曲线分支上方标注「加强 / 减弱」）
+    if (pState.showLines && !pState.showScreen && alpha > 0.35) {
       const haloText = (txt, tx, ty, col) => {
         ctx.lineWidth = 4.5; ctx.strokeStyle = 'rgba(253,246,240,0.95)'; ctx.lineJoin = 'round';
         ctx.strokeText(txt, tx, ty);
@@ -544,6 +557,246 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     }
   }
 
+  // ── 水波强度接收屏（风格 A · 暖纸朱红学术同源风：精确波程差 I(x) ∝ cos²(πΔr/λ)） ──
+  function screenIntensity(wx, wy) {
+    const r1 = Math.hypot(wx + SRC_HALF_D, wy);
+    const r2 = Math.hypot(wx - SRC_HALF_D, wy);
+    const dr = Math.abs(r1 - r2);
+    const c = Math.cos((Math.PI * dr) / LAM);
+    const env = 0.78 + 0.22 / (1 + (wx * wx) / (560 * 560));
+    return c * c * env;
+  }
+  function fringeRGB(v, alpha = 1) {
+    const t = Math.pow(clamp(v, 0, 1), 0.9);
+    // 暖米白 (#FAF5F0) → 柔和珊瑚粉 (#E28A88) → 课件原生朱红 (#B81D2C) → 深绯红 (#981523)
+    let r, g, b;
+    if (t < 0.45) {
+      const u = t / 0.45;
+      r = Math.round(250 - u * 22);
+      g = Math.round(245 - u * 102);
+      b = Math.round(240 - u * 102);
+    } else {
+      const u = (t - 0.45) / 0.55;
+      r = Math.round(228 - u * 66);
+      g = Math.round(143 - u * 124);
+      b = Math.round(138 - u * 103);
+    }
+    return alpha >= 0.999 ? `rgb(${r},${g},${b})` : `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+  }
+  function screenOrderX(halfK, wy) {
+    const c = SRC_HALF_D;
+    const a = Math.abs(halfK) * (LAM / 4);
+    if (a < 0.5) return 0;
+    if (a >= c - 2) return null;
+    const b = Math.sqrt(c * c - a * a);
+    return Math.sign(halfK) * a * Math.sqrt(1 + (wy * wy) / (b * b));
+  }
+
+  function drawIntensityScreen2D(ctx, alpha) {
+    if (!pState.showScreen || alpha <= 0.01) return;
+    const wy = pState.screenY;
+    const sy = STAGE_CY + wy;
+    const x0 = STAGE_CX - SCREEN_HALF_W;
+    const w = SCREEN_HALF_W * 2;
+    const frameH = 34;
+    const pad = 3;
+    const curveH = 48;
+    const N = 220;
+
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+
+    // 1. 通透无底罩的强度分布曲线 I(x)（紧贴屏顶，完全融入暖纸画布）
+    const baseY = sy - 7;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(151,129,124,0.34)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(x0 + 4, baseY); ctx.lineTo(x0 + w - 4, baseY); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const pts = [];
+    for (let i = 0; i <= N; i++) {
+      const wx = -SCREEN_HALF_W + (i / N) * w;
+      const I = screenIntensity(wx, wy);
+      pts.push([STAGE_CX + wx, baseY - I * curveH]);
+    }
+    const fg = ctx.createLinearGradient(0, baseY - curveH, 0, baseY);
+    fg.addColorStop(0, 'rgba(184,29,44,0.22)');
+    fg.addColorStop(1, 'rgba(184,29,44,0.01)');
+    ctx.beginPath();
+    ctx.moveTo(x0, baseY);
+    for (const [px, py] of pts) ctx.lineTo(px, py);
+    ctx.lineTo(x0 + w, baseY);
+    ctx.closePath();
+    ctx.fillStyle = fg;
+    ctx.fill();
+
+    ctx.strokeStyle = C.accent;
+    ctx.lineWidth = 2.3;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.stroke();
+
+    // 级次标注（带暖纸细描边，轻盈清晰）
+    ctx.font = `700 13.5px ${FONT}`;
+    ctx.textAlign = 'center';
+    for (const k of [-2, -1, 0, 1, 2]) {
+      const wx = screenOrderX(k * 2, wy);
+      if (wx == null || Math.abs(wx) > SCREEN_HALF_W - 24) continue;
+      const px = STAGE_CX + wx;
+      const py = baseY - screenIntensity(wx, wy) * curveH;
+      ctx.fillStyle = C.accent;
+      ctx.beginPath(); ctx.arc(px, py, 3.2, 0, TWO_PI); ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(253,246,240,0.96)'; ctx.lineJoin = 'round';
+      const lbl = k === 0 ? 'k=0 中央最强' : `k=${k > 0 ? '+' : ''}${k}`;
+      ctx.strokeText(lbl, px, py - 8);
+      ctx.fillText(lbl, px, py - 8);
+    }
+    ctx.restore();
+
+    // 2. 与底部按钮同款的柔白细边暖纸屏框 + 内部朱红浓淡条纹带
+    ctx.save();
+    ctx.shadowColor = 'rgba(94,27,34,0.09)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    squirclePath(ctx, x0, sy, w, frameH, 12);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    squirclePath(ctx, x0 + pad, sy + pad, w - pad * 2, frameH - pad * 2, 9);
+    ctx.clip();
+    const innerX0 = x0 + pad, innerW = w - pad * 2, innerH = frameH - pad * 2;
+    const segW = innerW / N + 0.8;
+    for (let i = 0; i < N; i++) {
+      const wx = -SCREEN_HALF_W + ((i + 0.5) / N) * w;
+      ctx.fillStyle = fringeRGB(screenIntensity(wx, wy));
+      ctx.fillRect(innerX0 + (i / N) * innerW, sy + pad, segW, innerH);
+    }
+    ctx.restore();
+
+    // 纤细暖粉灰外框（与课件胶囊同源）
+    ctx.strokeStyle = dragScreen ? C.accent : '#DFB8B0';
+    ctx.lineWidth = dragScreen ? 2.2 : 1.7;
+    squirclePath(ctx, x0, sy, w, frameH, 12);
+    ctx.stroke();
+
+    // 开启「强弱线」时在屏底缘标出红加强/蓝减弱精准对应点
+    if (pState.showLines) {
+      for (let m = -5; m <= 5; m++) {
+        const wx = screenOrderX(m, wy);
+        if (wx == null || Math.abs(wx) > SCREEN_HALF_W - 8) continue;
+        const px = STAGE_CX + wx;
+        const isBright = m % 2 === 0;
+        ctx.fillStyle = isBright ? C.accent : C.blue;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, sy + frameH, isBright ? 4.4 : 3.6, 0, TWO_PI); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    // 左右轻巧提示与实时屏距读数
+    ctx.font = `600 13.5px ${FONT}`;
+    ctx.textBaseline = 'middle';
+    const lLam = (Math.abs(wy) / LAM).toFixed(1);
+    const pill = (tx, align, txt, col) => {
+      ctx.textAlign = align;
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(253,246,240,0.95)'; ctx.lineJoin = 'round';
+      ctx.strokeText(txt, tx, sy + frameH / 2);
+      ctx.fillStyle = col;
+      ctx.fillText(txt, tx, sy + frameH / 2);
+    };
+    pill(x0 - 12, 'right', '↕ 拖屏距', C.ink2);
+    pill(x0 + w + 12, 'left', `L = ${lLam}λ`, C.deep);
+
+    ctx.restore();
+  }
+
+  function drawIntensityScreen3D(ctx, phaseRad, proj, alpha) {
+    if (!pState.showScreen || alpha <= 0.01) return;
+    const wy = pState.screenY;
+    const zBot = -46, zTop = 94;
+    const N = 136;
+    const w = SCREEN_HALF_W * 2;
+
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+
+    // 1. 暖纸柔光立体接收屏（与 3D 暖红/青蓝水波完全同源，无突兀黑块）
+    for (let i = 0; i < N; i++) {
+      const wx0 = -SCREEN_HALF_W + (i / N) * w;
+      const wx1 = -SCREEN_HALF_W + ((i + 1) / N) * w;
+      const wxM = (wx0 + wx1) * 0.5;
+      const p00 = proj(wx0, wy, zBot);
+      const p10 = proj(wx1, wy, zBot);
+      const p11 = proj(wx1, wy, zTop);
+      const p01 = proj(wx0, wy, zTop);
+      ctx.fillStyle = fringeRGB(screenIntensity(wxM, wy), 0.88);
+      ctx.beginPath();
+      ctx.moveTo(p00.sx, p00.sy);
+      ctx.lineTo(p10.sx, p10.sy);
+      ctx.lineTo(p11.sx, p11.sy);
+      ctx.lineTo(p01.sx, p01.sy);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 纤细暖灰玻璃边框
+    const cBL = proj(-SCREEN_HALF_W, wy, zBot);
+    const cBR = proj(SCREEN_HALF_W, wy, zBot);
+    const cTR = proj(SCREEN_HALF_W, wy, zTop);
+    const cTL = proj(-SCREEN_HALF_W, wy, zTop);
+    ctx.strokeStyle = 'rgba(160,118,112,0.72)';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(cBL.sx, cBL.sy); ctx.lineTo(cBR.sx, cBR.sy);
+    ctx.lineTo(cTR.sx, cTR.sy); ctx.lineTo(cTL.sx, cTL.sy);
+    ctx.closePath();
+    ctx.stroke();
+
+    // 2. 屏面水波实时拍打轮廓线（带暖白细边，加强浓红处大幅起伏、减弱浅白处稳稳不动）
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const wx = -SCREEN_HALF_W + (i / N) * w;
+      const wz = waveZ(wx, wy, phaseRad) * Math.max(0.35, radialFade(wx, wy));
+      const p = proj(wx, wy, wz);
+      i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.strokeStyle = 'rgba(255,252,248,0.92)';
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 1.9;
+    ctx.stroke();
+
+    // 3. 屏顶立体强度曲线 I(x)
+    ctx.strokeStyle = C.accent;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const wx = -SCREEN_HALF_W + (i / N) * w;
+      const I = screenIntensity(wx, wy);
+      const p = proj(wx, wy, zTop + 8 + I * 50);
+      i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.stroke();
+
+    // 屏顶标示
+    const pTopC = proj(0, wy, zTop + 70);
+    ctx.font = `700 15px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(253,246,240,0.96)'; ctx.lineJoin = 'round';
+    const title3d = `水波强度屏（L = ${(Math.abs(wy) / LAM).toFixed(1)}λ · 类比双缝干涉光屏）`;
+    ctx.strokeText(title3d, pTopC.sx, pTopC.sy);
+    ctx.fillStyle = C.deep;
+    ctx.fillText(title3d, pTopC.sx, pTopC.sy);
+
+    ctx.restore();
+  }
+
   // ── 渲染可手拨 3D 立体波面与真横截面剖面（高密丝滑网格 + 前缘切开 + 暖纸羽化） ──
   const NX3 = 68, NY3 = 44;
   const gridPts = Array.from({ length: NY3 + 1 }, () => new Array(NX3 + 1));
@@ -553,11 +806,16 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     const cutAlpha = smoothstep(74, 44, pitchDeg);
     const yCut = 152;
     const xMin = -FIELD_RX * 0.92, xMax = FIELD_RX * 0.92;
-    const yMin = -FIELD_RY * 0.88;
+    const yMin = pState.showScreen ? pState.screenY : (-FIELD_RY * 0.88);
     // 进入横截面视角时，平滑把前缘裁切到 yCut，像切开一片真实水波横断面，无前景遮挡！
     const yMax = FIELD_RY * 0.88 + (yCut - FIELD_RY * 0.88) * cutAlpha;
     const dx = (xMax - xMin) / NX3;
     const dy = (yMax - yMin) / NY3;
+
+    // 0. 若开启强度屏，先在波面后沿绘制真实竖立的 3D 光学接收屏（严格在所有水波网格后方，零遮挡穿模）
+    if (pState.showScreen) {
+      drawIntensityScreen3D(ctx, phaseRad, proj, alpha);
+    }
 
     // 1. 计算 3D 波面顶点与投影坐标
     for (let j = 0; j <= NY3; j++) {
@@ -805,7 +1063,10 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     const t3d = smoothstep(87, 60, pState.pitch);
     const a2d = 1 - t3d;
 
-    if (a2d > 0.01) renderTopDown(ctx, phaseCycles, a2d);
+    if (a2d > 0.01) {
+      renderTopDown(ctx, phaseCycles, a2d);
+      drawIntensityScreen2D(ctx, a2d);
+    }
     if (t3d > 0.01) {
       const proj = makeProjector(pState.pitch, pState.yaw);
       render3DSurface(ctx, phaseRad, proj, t3d, pState.pitch);
@@ -813,11 +1074,12 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
 
     drawMinimalLegend(ctx, t3d);
 
-    // 底部仅 3 颗清爽胶囊
+    // 底部 4 颗清爽胶囊（含双缝光屏类比「强度屏」）
     const is3d = pState.targetPitch < 70;
     drawPill(ctx, PAT_BTNS[0].x, PAT_BTNS[0].y, PAT_BTNS[0].w, PAT_BTNS[0].h, is3d ? '切回俯视' : '3D 横截面', is3d, C.accent, 19);
     drawPill(ctx, PAT_BTNS[1].x, PAT_BTNS[1].y, PAT_BTNS[1].w, PAT_BTNS[1].h, '强弱线', pState.showLines, C.blue, 19);
     drawPill(ctx, PAT_BTNS[2].x, PAT_BTNS[2].y, PAT_BTNS[2].w, PAT_BTNS[2].h, pState.pause ? '▶ 继续' : '⏸ 定格', pState.pause, C.gold, 19);
+    drawPill(ctx, PAT_BTNS[3].x, PAT_BTNS[3].y, PAT_BTNS[3].w, PAT_BTNS[3].h, '强度屏', pState.showScreen, C.deep, 19);
   }
 
   // ════════════════════════════════════════════════════════════════════════
@@ -841,11 +1103,22 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
   function hit(x, y, T) {
     if (part !== 'pattern') return null;
     applyP(T);
-    // 避开顶栏、底部 3 颗按钮区与右侧板书区，画布内任意处均可直接按住拨动 3D 视角
+    // 避开顶栏、底部 4 颗按钮区与右侧板书区
     if (y >= 900 || y < 85 || x > 1390 || x < 120) return null;
+    // 俯视且开启强度屏时，按住屏条纹带可直接上下拖动调节屏距 L
+    if (pState.showScreen && pState.pitch > 84) {
+      const sy = STAGE_CY + pState.screenY;
+      if (x >= STAGE_CX - SCREEN_HALF_W - 36 && x <= STAGE_CX + SCREEN_HALF_W + 36 && y >= sy - 22 && y <= sy + 52) {
+        return 'screenY';
+      }
+    }
     return 'cam3d';
   }
   function grab(h, x, y) {
+    if (h === 'screenY') {
+      dragScreen = { offsetY: (STAGE_CY + pState.screenY) - y };
+      return;
+    }
     if (h !== 'cam3d') return;
     dragCam = {
       x0: x, y0: y,
@@ -855,6 +1128,10 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     };
   }
   function drag(h, x, y) {
+    if (h === 'screenY' && dragScreen) {
+      pState.screenY = clamp((y + dragScreen.offsetY) - STAGE_CY, SCREEN_Y_MIN, SCREEN_Y_MAX);
+      return;
+    }
     if (h !== 'cam3d' || !dragCam) return;
     const dx = x - dragCam.x0, dy = y - dragCam.y0;
     if (Math.hypot(dx, dy) > 6) dragCam.moved = true;
@@ -871,11 +1148,17 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     }
     if (pState.pitch < 84) pState.hasTilted = true;
   }
-  function release(h, T) {
+  function release(h, T, cancelled = false) {
+    if (h === 'screenY') {
+      const was = Boolean(dragScreen);
+      dragScreen = null;
+      if (was && !cancelled) pushP(T);
+      return;
+    }
     if (h !== 'cam3d' || !dragCam) return;
     const wasMoved = dragCam.moved;
     dragCam = null;
-    if (wasMoved) {
+    if (wasMoved && !cancelled) {
       // 接近正俯视（>84°）自动磁吸回正 90°，手感更利落
       if (pState.targetPitch > 84) { pState.targetPitch = 90; pState.targetYaw = 0; }
       pushP(T);
@@ -909,6 +1192,7 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     }
     if (hitRect(x, y, PAT_BTNS[1])) { pState.showLines = !pState.showLines; pushP(T); return; }
     if (hitRect(x, y, PAT_BTNS[2])) { pState.pause = !pState.pause; pushP(T); return; }
+    if (hitRect(x, y, PAT_BTNS[3])) { pState.showScreen = !pState.showScreen; pushP(T); return; }
   }
 
   const Wr = (id, write) => ({ id, kind: 'write', write, hint: '点右侧板书区（或按 →）写下这一条' });
@@ -948,6 +1232,20 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     drag,
     release,
     tap,
+    togglePause(T) {
+      if (part === 'cond') {
+        applyC(T);
+        cState.playing = !cState.playing;
+        pushC(T);
+        api?.say(cState.playing ? '▶ 继续' : '⏸ 已定格（双指继续）');
+      } else {
+        applyP(T);
+        pState.pause = !pState.pause;
+        pushP(T);
+        api?.say(pState.pause ? '⏸ 已定格（双指继续）' : '▶ 继续');
+      }
+      return true;
+    },
     hideLayer() {},
     truncate(t) {
       ev = ev.filter(e => e.t <= t);

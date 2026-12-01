@@ -1208,13 +1208,13 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
         }
       }
     },
-    release(h, T) {
+    release(h, T, cancelled = false) {
       if (h && h.startsWith('bead:')) {
         const wasMoved = d1.grabMoved;
         const idx = d1.grabIdx;
         d1.grabIdx = -1;
         d1.grabMoved = false;
-        if (!wasMoved && idx === 0) {
+        if (!cancelled && !wasMoved && idx === 0) {
           d1.auto = !d1.auto;
           d1.paused = false;
           if (d1.auto) {
@@ -1228,7 +1228,7 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
       if (h === 'holdO:L' || h === 'holdO:R') {
         const ho = holdO;
         holdO = null;
-        if (!ho || ho.fired) return;
+        if (cancelled || !ho || ho.fired) return;
         if (ho.moved) {
           if (ho.side === 'L') pushH(T);
         } else if (ho.side === 'L') {
@@ -1242,6 +1242,7 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
         const wasMoved = drag3d.moved;
         const x0 = drag3d.x0, y0 = drag3d.y0;
         drag3d = null;
+        if (cancelled) return;
         if (wasMoved) {
           pushH(T);
         } else if (hSt.shape === 'circle' && Math.hypot(x0 - CX_L, y0 - HCY) < 62) {
@@ -1306,6 +1307,22 @@ export function lec13HuygensBoard({ part = 'huygens' } = {}) {
       } else if (hSt.shape === 'plane' && Math.abs(x - (CX_R + PLANE_X0)) < 68 && Math.abs(y - HCY) <= PLANE_Y_HALF + 36) {
         triggerRight(T);
       }
+    },
+    togglePause(T) {
+      if (part === '1d') {
+        d1.paused = !d1.paused;
+        api?.say(d1.paused ? '⏸ 已定格（双指继续）' : '▶ 继续');
+        return true;
+      }
+      if (director?.active) {
+        director.togglePause();
+        return true;
+      }
+      applyH(T);
+      hSt.paused = !hSt.paused;
+      pushH(T);
+      api?.say(hSt.paused ? '⏸ 已定格（双指继续）' : '▶ 继续');
+      return true;
     },
     truncate(t) {
       ev = ev.filter(e => e.t <= t);

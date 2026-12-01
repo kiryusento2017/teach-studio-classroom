@@ -729,6 +729,20 @@ export function lec13SuperposeBoard({ part = 'superpose' } = {}) {
     release,
     tap,
     stroke,
+    togglePause(T) {
+      if (part === 'superpose') {
+        applyS1(T);
+        s1.pause = !s1.pause;
+        pushS1(T);
+        api?.say(s1.pause ? '⏸ 已定格（双指继续）' : '▶ 继续');
+      } else {
+        applyB(T);
+        bState.pause = !bState.pause;
+        pushB(T);
+        api?.say(bState.pause ? '⏸ 已定格（双指继续）' : '▶ 继续');
+      }
+      return true;
+    },
     hideLayer() {},
     truncate(t) {
       ev = ev.filter(e => e.t <= t);

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 156" width="500" height="156">
+  <line x1="68.0" y1="38" x2="434.0" y2="38" stroke="#2E1519" stroke-width="2.2"/>
+  <circle cx="68.0" cy="38" r="4.2" fill="#2E1519"/>
+  <text x="64.0" y="27" text-anchor="middle" font-family="Times New Roman, Songti SC, serif" font-style="italic" font-size="22" fill="#2E1519">P</text>
+  <line x1="434.0" y1="14" x2="434.0" y2="62" stroke="#2E1519" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="434.0" y1="19" x2="443.0" y2="12" stroke="#2E1519" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="434.0" y1="28" x2="443.0" y2="21" stroke="#2E1519" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="434.0" y1="37" x2="443.0" y2="30" stroke="#2E1519" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="434.0" y1="46" x2="443.0" y2="39" stroke="#2E1519" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="434.0" y1="55" x2="443.0" y2="48" stroke="#2E1519" stroke-width="1.5" stroke-linecap="round"/>
+
+  <path d="M 68.00 114.00 L 69.02 115.36 L 70.03 116.72 L 71.05 118.07 L 72.07 119.41 L 73.08 120.73 L 74.10 122.03 L 75.12 123.32 L 76.13 124.58 L 77.15 125.80 L 78.17 127.00 L 79.18 128.16 L 80.20 129.28 L 81.22 130.36 L 82.23 131.40 L 83.25 132.38 L 84.27 133.32 L 85.28 134.21 L 86.30 135.03 L 87.32 135.81 L 88.33 136.52 L 89.35 137.17 L 90.37 137.75 L 91.38 138.27 L 92.40 138.73 L 93.42 139.11 L 94.43 139.43 L 95.45 139.68 L 96.47 139.86 L 97.48 139.96 L 98.50 140.00 L 99.52 139.96 L 100.53 139.86 L 101.55 139.68 L 102.57 139.43 L 103.58 139.11 L 104.60 138.73 L 105.62 138.27 L 106.63 137.75 L 107.65 137.17 L 108.67 136.52 L 109.68 135.81 L 110.70 135.03 L 111.72 134.21 L 112.73 133.32 L 113.75 132.38 L 114.77 131.40 L 115.78 130.36 L 116.80 129.28 L 117.82 128.16 L 118.83 127.00 L 119.85 125.80 L 120.87 124.58 L 121.88 123.32 L 122.90 122.03 L 123.92 120.73 L 124.93 119.41 L 125.95 118.07 L 126.97 116.72 L 127.98 115.36 L 129.00 114.00 L 130.02 112.64 L 131.03 111.28 L 132.05 109.93 L 133.07 108.59 L 134.08 107.27 L 135.10 105.97 L 136.12 104.68 L 137.13 103.42 L 138.15 102.20 L 139.17 101.00 L 140.18 99.84 L 141.20 98.72 L 142.22 97.64 L 143.23 96.60 L 144.25 95.62 L 145.27 94.68 L 146.28 93.79 L 147.30 92.97 L 148.32 92.19 L 149.33 91.48 L 150.35 90.83 L 151.37 90.25 L 152.38 89.73 L 153.40 89.27 L 154.42 88.89 L 155.43 88.57 L 156.45 88.32 L 157.47 88.14 L 158.48 88.04 L 159.50 88.00 L 160.52 88.04 L 161.53 88.14 L 162.55 88.32 L 163.57 88.57 L 164.58 88.89 L 165.60 89.27 L 166.62 89.73 L 167.63 90.25 L 168.65 90.83 L 169.67 91.48 L 170.68 92.19 L 171.70 92.97 L 172.72 93.79 L 173.73 94.68 L 174.75 95.62 L 175.77 96.60 L 176.78 97.64 L 177.80 98.72 L 178.82 99.84 L 179.83 101.00 L 180.85 102.20 L 181.87 103.42 L 182.88 104.68 L 183.90 105.97 L 184.92 107.27 L 185.93 108.59 L 186.95 109.93 L 187.97 111.28 L 188.98 112.64 L 190.00 114.00" fill="none" stroke="#2E1519" stroke-width="2.3" stroke-linejoin="round"/>
+  <line x1="190.0" y1="114.0" x2="434.0" y2="114.0" stroke="#2E1519" stroke-width="2.2"/>
+  <circle cx="68.0" cy="114.0" r="4.2" fill="#2E1519"/>
+  <text x="64.0" y="103.0" text-anchor="middle" font-family="Times New Roman, Songti SC, serif" font-style="italic" font-size="22" fill="#2E1519">P</text>
+  <text x="194.0" y="139.0" text-anchor="middle" font-family="Times New Roman, Songti SC, serif" font-style="italic" font-size="21" fill="#2E1519">M</text>
+  <line x1="434.0" y1="88" x2="434.0" y2="140" stroke="#2E1519" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="434.0" y1="93" x2="443.0" y2="86" stroke="#2E1519" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="434.0" y1="102" x2="443.0" y2="95" stroke="#2E1519" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="434.0" y1="111" x2="443.0" y2="104" stroke="#2E1519" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="434.0" y1="120" x2="443.0" y2="113" stroke="#2E1519" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="434.0" y1="129" x2="443.0" y2="122" stroke="#2E1519" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="434.0" y1="138" x2="443.0" y2="131" stroke="#2E1519" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

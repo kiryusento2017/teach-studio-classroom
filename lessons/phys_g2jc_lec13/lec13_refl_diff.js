@@ -1381,6 +1381,20 @@ export function lec13ReflDiffBoard({ part = 'm1' } = {}) {
         }
       }
     },
+    togglePause(T) {
+      if (part === 'm1') {
+        applyM1State(T);
+        m1State.paused = !m1State.paused;
+        pushM1(T);
+        api?.say(m1State.paused ? '⏸ 已定格（双指继续）' : '▶ 继续');
+      } else {
+        applyM2State(T);
+        m2State.paused = !m2State.paused;
+        pushM2(T);
+        api?.say(m2State.paused ? '⏸ 已定格（双指继续）' : '▶ 继续');
+      }
+      return true;
+    },
     truncate(t) {
       ev = ev.filter(e => e.t <= t);
       if (part === 'm1') {

@@ -50,6 +50,7 @@ export function compose(parts, { prefixes = [] } = {}) {
     release(H, T) { parts[H.k].release?.(H.h, T); },
     tap(x, y, T, a, s) { const k = owner(a); parts[k].tap?.(x, y, T, local(a, k), s); },
     stroke(path, T, a, s, dur) { const k = owner(a); parts[k].stroke?.(path, T, local(a, k), s, dur); },
-    twoFinger(pts, T, a, s) { const k = owner(a); parts[k].twoFinger?.(pts, T, local(a, k), s); },
+    twoFinger(pts, T, a, s) { const k = owner(a); return parts[k].twoFinger?.(pts, T, local(a, k), s); },
+    togglePause(T, a, s) { const k = owner(a); return parts[k].togglePause?.(T, local(a, k), s); },
   };
 }

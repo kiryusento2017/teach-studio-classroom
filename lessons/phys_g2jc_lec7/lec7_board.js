@@ -408,11 +408,24 @@ export function lec7Board() {
       const now = performance.now(), speed = Math.abs(xx - d.lastX) / Math.max(1, now - d.lastT) / 0.8;
       d.lastX = xx; d.lastT = now; SND.dragTone(Math.abs(xx) / 300, speed);
     },
-    release() {
+    release(h, T, cancelled = false) {
       if (!W.dragging) return;
       const r = P.releaseFromRest(P.position(W.A, W.theta));
-      W.A = r.A; W.theta = r.theta; W.dragging = null; W.running = true; W.showEnds = true;
-      SND.dragStop(); if (r.A > 4) SND.thump();
+      W.A = r.A; W.theta = r.theta; W.dragging = null;
+      if (!cancelled) W.running = true;
+      W.showEnds = true;
+      SND.dragStop(); if (!cancelled && r.A > 4) SND.thump();
+    },
+    togglePause() {
+      const sc = SCENES[cur];
+      if (!sc || sc.kind !== 'stage') return false;
+      record();
+      W.running = !W.running;
+      if (W.running) markAngle(null);
+      syncCtrl();
+      groups();
+      api?.say(W.running ? '▶ 继续' : '⏸ 已定格（双指继续）');
+      return true;
     },
     sim(dt) {
       lastDt = dt;

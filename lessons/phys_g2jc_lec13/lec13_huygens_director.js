@@ -277,6 +277,7 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
   let assetsLoading = null;
 
   let active = false;
+  let paused = false;
   let externalClock = false;
   let currentT = 0;
   let lastNow = 0;
@@ -1799,14 +1800,15 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
       const spFont = Math.max(16, Math.round(22 * u));
       ctx.save();
       ctx.font = `700 ${spFont}px ${DISPLAY}`;
-      const spCol = hud.speedTone === 'gold' ? PAL.gold : PAL.iceBlue;
+      const spText = paused ? '‖  已定格 · 双指继续' : hud.speedLabel;
+      const spCol = (paused || hud.speedTone === 'gold') ? PAL.gold : PAL.iceBlue;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.shadowColor = 'rgba(4,7,14,0.9)';
       ctx.shadowBlur = 12 * u;
       ctx.fillStyle = spCol;
-      ctx.fillText(hud.speedLabel, padX, topY + 2 * u);
-      const spW = ctx.measureText(hud.speedLabel).width;
+      ctx.fillText(spText, padX, topY + 2 * u);
+      const spW = ctx.measureText(spText).width;
       ctx.shadowBlur = 0;
       const spRule = ctx.createLinearGradient(padX, 0, padX + spW + 24 * u, 0);
       spRule.addColorStop(0, spCol);
@@ -2109,6 +2111,7 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
   function stopImmediate() {
     if (!active && !abortAnim) return;
     active = false;
+    paused = false;
     externalClock = false;
     abortAnim = null;
     currentT = 0;
@@ -2139,8 +2142,26 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
 
   function requestSmoothExit() {
     if (!active || abortAnim) return;
+    paused = false;
     abortAnim = { p: 0, dur: 0.42 };
     if (exitBtn) exitBtn.style.pointerEvents = 'none';
+  }
+
+  function togglePause() {
+    if (!active || abortAnim || externalClock) return false;
+    paused = !paused;
+    lastNow = performance.now();
+    if (audioEl) {
+      if (paused) {
+        try { audioEl.pause(); } catch {}
+      } else {
+        try {
+          if (Number.isFinite(currentT)) audioEl.currentTime = currentT;
+          audioEl.play().catch(() => {});
+        } catch {}
+      }
+    }
+    return paused;
   }
 
   async function start({ external = false } = {}) {
@@ -2157,6 +2178,7 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
     syncViewport();
 
     active = true;
+    paused = false;
     externalClock = Boolean(external);
     abortAnim = null;
     currentT = 0;
@@ -2190,6 +2212,8 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
       }
       return;
     }
+
+    if (paused) return;
 
     if (!externalClock) {
       if (audioEl && !audioEl.paused && Number.isFinite(audioEl.currentTime)) {
@@ -2245,6 +2269,8 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
       start: () => start({ external: false }),
       stop: stopImmediate,
       requestSmoothExit,
+      togglePause,
+      isPaused: () => paused,
       seekTo,
       getState: () => (active && audioData ? computeState(currentT, window.innerWidth, window.innerHeight) : null),
       getDuration: () => (audioData ? audioData.duration : 43.43),
@@ -2258,10 +2284,12 @@ export function createHuygensDirector({ getHostApi, snapshotState, restoreState 
     start: () => start({ external: false }),
     stop: stopImmediate,
     requestSmoothExit,
+    togglePause,
     tick,
     getFrameState,
     renderOverlay,
     get active() { return active; },
+    get paused() { return paused; },
     get notesAlpha() {
       if (!active || !audioData) return 1;
       const vw = Math.max(320, window.innerWidth || 1920);

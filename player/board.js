@@ -104,7 +104,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
 
   // ── 时间与步骤 ──
   const acts = content.acts;                                    // [{ name, steps: [{ id, hint, note, auto }] }]
-  let T = 0, a = 0, s = 0, stepT = 0, lastAction = 0, practice = false, hold = false;   // hold：老师按住画面不放 → 时间定格
+  let T = 0, a = 0, s = 0, stepT = 0, lastAction = 0, practice = false, hold = false, userPause = false;   // hold：按住定格；userPause：全软件默认双指轻点定格
   let blackboardHold = false;
   addEventListener('classroom:blackboard', e => { blackboardHold = e.detail.open; });
   let stepLog = [{ T: 0, a: 0, s: 0 }];
@@ -159,6 +159,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     say('倒带');
   }
   function truncateTo(t) {
+    userPause = false;
     content.truncate(t);
     notes = notes.filter(n => n.T <= t); notePages = notePages.filter(p => p <= t);
     stepLog = stepLog.filter(e => e.T <= t + 1e-9);
@@ -401,9 +402,9 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
       P.set(id, p);
       if (n >= 3 || eraseKey || eraseOnce) { p.kind = 'erase'; return; }
       if (chalkOn && id !== 'auto' && P.size === 1) { p.kind = 'chalk'; p.stroke = { color: chalkColor, pts: [[x, y]] }; chalk.push(p.stroke); return; }
-      if (P.size === 2 && id !== 'auto') {                     // 两指：先记下，抬起时看是「拍照」（按住）还是「倒带」（往左划）
+      if (P.size === 2 && id !== 'auto') {                     // 两指：先记下，抬起时看是「双指轻点定格」还是「左划倒带」
         multi = { t0: T, pts: [...P.values()].map(q => [q.x, q.y]) };
-        for (const q of P.values()) { if (q.grab) content.release?.(q.grab, T); if (q.stroke) chalk = chalk.filter(c => c !== q.stroke); q.grab = null; q.stroke = null; q.kind = 'multi'; }
+        for (const q of P.values()) { if (q.grab) content.release?.(q.grab, T, true); if (q.stroke) chalk = chalk.filter(c => c !== q.stroke); q.grab = null; q.stroke = null; q.kind = 'multi'; }
         return;
       }
       if (P.size >= 3) { for (const q of P.values()) { if (q.stroke) chalk = chalk.filter(c => c !== q.stroke); q.stroke = null; q.kind = 'erase'; } multi = null; return; }
@@ -442,7 +443,11 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
         } else content.stroke?.(p.path, T, a, s, dur);
       } else if (p.kind === 'multi' && multi && P.size === 0) {
         const mv = (p.x - p.x0);
-        if (mv < -120) rewindStep(); else if (T - multi.t0 > 0.25 || Math.abs(mv) < 40) content.twoFinger?.(multi.pts, T, a, s);
+        if (mv < -120) rewindStep();
+        else if (T - multi.t0 > 0.25 || Math.abs(mv) < 75) {
+          const custom = content.twoFinger?.(multi.pts, T, a, s);
+          if (!custom) toggleGlobalPause();
+        }
         multi = null;
       }
     }
@@ -550,9 +555,19 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
     lastAction = T; refreshUI(); say(acts[a].name);
   }
 
+  function toggleGlobalPause() {
+    if (content.togglePause) {
+      const res = content.togglePause(T, a, s);
+      if (res !== undefined) return;
+    }
+    userPause = !userPause;
+    say(userPause ? '⏸ 已定格（双指继续）' : '▶ 继续');
+  }
+
   // ── 主循环 ──
   function goAct(k) {
     k = Math.max(0, Math.min(acts.length - 1, k));
+    userPause = false;
     content.truncate(0);
     notes = []; notePages = [];
     notesEl.innerHTML = '';
@@ -590,7 +605,7 @@ export function board({ root, content, title = '', hintDelay = 6, manualActNav =
       if (wipe.t > 0.45 && !wipe.cut) { truncateTo(wipe.to); wipe.cut = true; }
       if (wipe.t > 0.9) wipe = null;
       T += dt; content.sim(dt, T);
-    } else if (!hold) {
+    } else if (!hold && !userPause) {
       T += dt; runQueue(); content.sim(dt, T);
     }
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);

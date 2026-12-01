@@ -8,13 +8,29 @@ import { bindHighFreqPointerMove } from '../../player/pointer_input.js';
 const GROUPS = [
   { title: '题型01 · 波的反射与折射',         keys: ['li1', 'l1_1', 'l1_2'] },
   { title: '题型02 · 波的衍射与条件',         keys: ['li2', 'l2_1', 'l2_2', 'l2_3', 'l2_4'] },
-  { title: '题型03 · 波的叠加问题',           keys: ['li3', 'l3_1', 'l3_2'] },
+  { title: '题型03 · 波的叠加问题',           keys: ['li3_extra', 'li3', 'l3_1', 'l3_2'] },
   { title: '题型04 & 05 · 波的干涉与图样',    keys: ['li4_extra', 'li4', 'l4_1', 'l4_2', 'li5', 'l5_1'] },
   { title: '题型06 · 多普勒效应及其应用',     keys: ['li6', 'l6_1', 'l6_2'] },
 ];
 
 // 课堂补充经典例题（独立维护，避免重跑 extract_lec13_problems.py 时覆盖）
 const EXTRA_PROBLEMS = [
+  {
+    key: 'li3_extra',
+    label: '补例',
+    group: '题型03 · 波的叠加问题',
+    stem: '驻波是指频率相同、传输方向相反的两列波沿着传输线传播时形成的一种分布状态。其中的一个波一般是另一个波的反射波。研究驻波的实验装置如图所示，左侧为一波源 $P$，右侧连接一固定挡板，波源产生的波沿 $3\\,\\mathrm{m}$ 长的绳子向右传播，到达挡板后被反射回来，反射的波会存在半波损失（反射波与入射波的起振方向相反）。现左侧波源从 $t=0$ 时刻开始振动，经过 $0.04\\,\\mathrm{s}$，波传播到了距离波源 $1\\,\\mathrm{m}$ 的 $M$ 点，则 $0.2\\,\\mathrm{s}$ 时波形图为（ ）',
+    options: [],
+    optionImages: [
+      { label: 'A', src: 'img/li3_extra_a.svg' },
+      { label: 'B', src: 'img/li3_extra_b.svg' },
+      { label: 'C', src: 'img/li3_extra_c.svg' },
+      { label: 'D', src: 'img/li3_extra_d.svg' },
+    ],
+    images: ['img/li3_extra_stem.svg'],
+    answer: 'A',
+    explain: '由 $t=0.04\\,\\mathrm{s}$ 时波传到 $x=1\\,\\mathrm{m}$ 处恰为一个完整波长，得 $\\lambda=1\\,\\mathrm{m}$、$T=0.04\\,\\mathrm{s}$、波速 $v=\\lambda/T=25\\,\\mathrm{m/s}$。$t=0.2\\,\\mathrm{s}=5T$ 时波总传播距离 $s=vt=5\\,\\mathrm{m}$：向右传 $3\\,\\mathrm{m}$ 到达固定挡板后反射向左传播 $2\\,\\mathrm{m}$（回到 $x=1\\,\\mathrm{m}$ 处）。故 $x\\in[0,1\\,\\mathrm{m}]$ 仅有入射波（1 个波长、振幅 $A$，先谷后峰）；$x\\in[1,3\\,\\mathrm{m}]$ 为入射波与半波损失反射波叠加，波长仍为 $1\\,\\mathrm{m}$（排除 C、D），且固定端反相反射使此刻两波恰同相加强，振幅叠加为 $2A$、先谷后峰（排除 B），选 A。',
+  },
   {
     key: 'li4_extra',
     label: '补例',
@@ -37,7 +53,7 @@ const QH_KEYS = new Set([
 ]);
 
 const BY_KEY = Object.fromEntries([...PROBLEMS, ...EXTRA_PROBLEMS].map(p => [p.key, p]));
-const SIM_KEYS = new Set(['l3_1', 'l3_2', 'li4_extra', 'l6_2']);
+const SIM_KEYS = new Set(['li3_extra', 'l3_1', 'l3_2', 'li4_extra', 'l6_2']);
 const C = { accent: '#B81D2C', ink: '#2E1519', ink3: '#97817C', blue: '#2563eb', gold: '#C27C0E', green: '#15803d', line: '#EFC0B8' };
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
 
@@ -48,6 +64,7 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
   let activeAct = -1, curKey = null, ansOpen = false, lastRendered = '';
 
   const simState = {
+    li3_extra: { t: 0.04, playing: false },
     l3_1: { t: 0, playing: false },
     l3_2: { t: 0, once: false, playing: false },
     li4_extra: { deg: 62, dLam: 2, showLines: false, fullCircle: false },
@@ -174,8 +191,10 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
     const longOpt = q.options.some(o => visibleLen(o) > (hasSim ? 22 : 42));
     const imgsHTML = q.images.length
       ? `<div class="lec13-imgs">${q.images.map(src => `<img src="${src}" alt="">`).join('')}</div>` : '';
-    const optsHTML = q.options.length
-      ? `<div class="lec13-opts ${longOpt ? 'single' : ''}">${q.options.map(o => `<div class="lec13-opt">${texHTML(o)}</div>`).join('')}</div>` : '';
+    const optsHTML = q.optionImages?.length
+      ? `<div class="lec13-opts">${q.optionImages.map(o => `<div class="lec13-opt lec13-opt-img"><span class="lec13-opt-lbl">${o.label}．</span><img src="${o.src}" alt="${o.label}"></div>`).join('')}</div>`
+      : q.options.length
+        ? `<div class="lec13-opts ${longOpt ? 'single' : ''}">${q.options.map(o => `<div class="lec13-opt">${texHTML(o)}</div>`).join('')}</div>` : '';
     cardEl.innerHTML = `
       <div class="lec13-stem">${texHTML(q.stem).replace(/\n/g, '<br>')}</div>
       ${imgsHTML}
@@ -191,7 +210,22 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
   }
 
   function buildSimControls(key) {
-    if (key === 'l3_1') {
+    if (key === 'li3_extra') {
+      simTitle.textContent = '互动验证台：固定挡板半波损失反射与驻波叠加（v = 25 m/s）';
+      const st = simState.li3_extra;
+      simCtrl.innerHTML = `
+        <button type="button" class="lec13-chip ${Math.abs(st.t) < 0.004 ? 'sel' : ''}" data-t="0">$t=0$</button>
+        <button type="button" class="lec13-chip ${Math.abs(st.t - 0.04) < 0.004 ? 'sel' : ''}" data-t="0.04">$0.04\\,\\mathrm{s}$ (到M)</button>
+        <button type="button" class="lec13-chip ${Math.abs(st.t - 0.12) < 0.004 ? 'sel' : ''}" data-t="0.12">$0.12\\,\\mathrm{s}$ (撞板)</button>
+        <button type="button" class="lec13-chip ${Math.abs(st.t - 0.20) < 0.004 ? 'sel' : ''}" data-t="0.20">$0.20\\,\\mathrm{s}$ (选A)</button>
+        <button type="button" class="lec13-chip" data-play="1">${st.playing ? '⏸ 暂停' : '▶ 连续传播'}</button>
+        <input class="lec13-slider" type="range" min="0" max="0.24" step="0.002" value="${st.t}">`;
+      simCtrl.querySelectorAll('button[data-t]').forEach(b => {
+        b.onclick = () => { st.playing = false; st.t = parseFloat(b.dataset.t); buildSimControls('li3_extra'); drawSim(); };
+      });
+      simCtrl.querySelector('[data-play]').onclick = () => { st.playing = !st.playing; buildSimControls('li3_extra'); };
+      simCtrl.querySelector('.lec13-slider').oninput = e => { st.playing = false; st.t = parseFloat(e.target.value); drawSim(); };
+    } else if (key === 'l3_1') {
       simTitle.textContent = '互动验证台：甲乙两列波相向平移叠加（v = 1 m/s）';
       const st = simState.l3_1;
       simCtrl.innerHTML = `
@@ -269,7 +303,67 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
     c.clearRect(0, 0, W, H);
     c.save();
 
-    if (curKey === 'l3_1') {
+    if (curKey === 'li3_extra') {
+      const t = simState.li3_extra.t;
+      const v = 25, lam = 1, Tper = 0.04, L = 3;
+      const s = v * t;
+      const x0 = 110, x1 = 1280, yc = 435, amp = 125;
+      const px = x => x0 + (x / L) * (x1 - x0);
+      // 坐标轴与右端固定挡板
+      c.strokeStyle = 'rgba(94,74,71,.35)'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(x0, yc); c.lineTo(x1, yc); c.stroke();
+      c.strokeStyle = C.ink; c.lineWidth = 5;
+      c.beginPath(); c.moveTo(x1, yc - 210); c.lineTo(x1, yc + 210); c.stroke();
+      c.lineWidth = 2.6;
+      for (let yy = yc - 196; yy <= yc + 206; yy += 22) {
+        c.beginPath(); c.moveTo(x1, yy); c.lineTo(x1 + 22, yy - 16); c.stroke();
+      }
+      // 反射波前竖虚线（t > 0.12s 时标出叠加区边界 x = 6 - vt）
+      const xRefFront = Math.max(0, 6 - s);
+      if (s > L) {
+        const rx = px(xRefFront);
+        c.save();
+        c.fillStyle = 'rgba(184,29,44,0.05)';
+        c.fillRect(rx, yc - 268, x1 - rx, 536);
+        c.strokeStyle = 'rgba(194,124,14,0.65)'; c.lineWidth = 2.8; c.setLineDash([10, 8]);
+        c.beginPath(); c.moveTo(rx, yc - 268); c.lineTo(rx, yc + 268); c.stroke();
+        c.setLineDash([]);
+        c.font = `700 22px ${FONT}`; c.textAlign = 'center'; c.fillStyle = C.gold;
+        c.fillText(`← 反射波前 x=${xRefFront.toFixed(2)}m`, Math.max(rx, x0 + 145), yc - 278);
+        c.restore();
+      }
+      const yInc = x => (x <= s ? Math.sin(TWO_PI * (t / Tper - x / lam)) : 0);
+      const yRef = x => (s > L && x >= 6 - s ? -Math.sin(TWO_PI * (t / Tper - (6 - x) / lam)) : 0);
+      const drawW = (fn, col, lw, dash = []) => {
+        c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash); c.beginPath();
+        for (let i = 0; i <= 300; i++) {
+          const xv = (i / 300) * L, X = px(xv), Y = yc - fn(xv) * amp;
+          i === 0 ? c.moveTo(X, Y) : c.lineTo(X, Y);
+        }
+        c.stroke(); c.setLineDash([]);
+      };
+      drawW(yInc, C.blue, 4, [10, 8]);
+      if (s > L) drawW(yRef, C.gold, 4, [10, 8]);
+      drawW(x => yInc(x) + yRef(x), C.accent, 6.5);
+      // 刻度点 P(0), M(1m), 2m, 挡板(3m)
+      for (const [xv, lbl] of [[0, 'P (0)'], [1, 'M (1 m)'], [2, '2 m'], [3, '挡板 (3 m)']]) {
+        const X = px(xv);
+        c.fillStyle = xv === 0 || xv === 1 ? C.accent : C.ink;
+        c.beginPath(); c.arc(X, yc, 8, 0, TWO_PI); c.fill();
+        c.font = `700 26px ${FONT}`; c.textAlign = 'center';
+        c.fillText(lbl, X, yc + 245);
+      }
+      c.font = `700 28px ${FONT}`; c.textAlign = 'left'; c.fillStyle = C.ink;
+      const refDist = Math.max(0, s - L);
+      c.fillText(`t = ${t.toFixed(3)} s (${(t / Tper).toFixed(2)}T) · 总路程 ${s.toFixed(2)} m${s > L ? `（反射回传 ${refDist.toFixed(2)} m）` : ''}`, 68, 62);
+      c.font = `600 22px ${FONT}`;
+      c.fillStyle = C.blue; c.fillText('--- 入射波（向右）', 68, 102);
+      c.fillStyle = C.gold; c.fillText('--- 反射波（半波损失向左）', 310, 102);
+      c.fillStyle = C.accent; c.fillText('━ 绳上合波', 625, 102);
+      simRead.innerHTML = s <= L
+        ? texHTML(`$t=${t.toFixed(2)}\\,\\mathrm{s}$ 时，入射波向右推进 $s=vt=${s.toFixed(2)}\\,\\mathrm{m}$，尚未到达右端固定挡板（$t=0.04\\,\\mathrm{s}$ 恰到 $M$ 点 $\\Rightarrow \\lambda=1\\,\\mathrm{m},\\ v=25\\,\\mathrm{m/s}$）。`)
+        : `${texHTML(`$t=${t.toFixed(2)}\\,\\mathrm{s}$ 时，反射波已从挡板向左传回 $${refDist.toFixed(2)}\\,\\mathrm{m}$：$[${xRefFront.toFixed(2)},\\,3\\,\\mathrm{m}]$ 为叠加区，`)}<b>${texHTML('波长仍为 $1\\,\\mathrm{m}$')}</b>${texHTML('；$t=0.20\\,\\mathrm{s}$ 时两波在 $[1,3\\,\\mathrm{m}]$ 恰同相叠加为 $2A$（先谷后峰，选 A）。')}`;
+    } else if (curKey === 'l3_1') {
       const t = simState.l3_1.t;
       const x0 = 110, x1 = 1310, yc = 420, amp = 175;
       const px = x => x0 + (x / 1.2) * (x1 - x0);
@@ -591,7 +685,11 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
     },
     sim(dt) {
       if (!layer || !layer.classList.contains('on')) return;
-      if (curKey === 'l3_1' && simState.l3_1.playing) {
+      if (curKey === 'li3_extra' && simState.li3_extra.playing) {
+        simState.li3_extra.t = (simState.li3_extra.t + dt * 0.045) % 0.24;
+        const sl = simCtrl.querySelector('.lec13-slider'); if (sl) sl.value = simState.li3_extra.t;
+        drawSim();
+      } else if (curKey === 'l3_1' && simState.l3_1.playing) {
         simState.l3_1.t = (simState.l3_1.t + dt * 0.25) % 0.9;
         const sl = simCtrl.querySelector('.lec13-slider'); if (sl) sl.value = simState.l3_1.t;
         drawSim();
@@ -622,9 +720,21 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
     },
     hideLayer() {
       if (layer) layer.classList.remove('on');
+      simState.li3_extra.playing = false;
       simState.l3_1.playing = false;
       simState.l3_2.playing = false;
       simState.l6_2.playing = false;
+    },
+    togglePause() {
+      if (!layer || !layer.classList.contains('on')) return false;
+      if (curKey === 'li3_extra' || curKey === 'l3_1' || curKey === 'l3_2' || curKey === 'l6_2') {
+        const st = simState[curKey];
+        st.playing = !st.playing;
+        buildSimControls(curKey);
+        api?.say(st.playing ? '▶ 继续' : '⏸ 已定格（双指继续）');
+        return true;
+      }
+      return false;
     },
     truncate() {},
   };

@@ -102,6 +102,16 @@
 .lec13-opt {
   padding: calc(11px * var(--qs)) calc(18px * var(--qs)); border-radius: 21px; background: #FDF6F0;
 }
+.lec13-opt-img {
+  display: flex; align-items: center; gap: 8px;
+  padding: calc(8px * var(--qs)) calc(14px * var(--qs));
+}
+.lec13-opt-lbl {
+  font-weight: 700; color: #2E1519; flex: none;
+}
+.lec13-opt-img img {
+  flex: 1; min-width: 0; max-height: calc(104px * var(--qs)); width: auto; height: auto; object-fit: contain;
+}
 .lec13-card.wide .lec13-opt {
   padding: calc(15px * var(--qs)) calc(24px * var(--qs)); border-radius: 24px;
 }

@@ -617,6 +617,14 @@ export function lec13DopplerBoard() {
         pushCfg(T);
       }
     },
+    togglePause(T) {
+      applyCfg(T);
+      st.paused = !st.paused;
+      if (st.paused) updateSirenSound(1, 300, false);
+      pushCfg(T);
+      api?.say(st.paused ? '⏸ 已定格（双指继续）' : '▶ 继续');
+      return true;
+    },
     hideLayer() {
       st.soundOn = false;
       updateSirenSound(1, 300, false);
