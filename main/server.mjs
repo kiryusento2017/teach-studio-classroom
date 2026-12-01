@@ -13,7 +13,7 @@ const PORT = Number(process.env.CLASSROOM_PORT || 8765);
 let activePort = PORT;
 
 // Windows 下 path.normalize 会生成反斜杠（lessons\demo_wave\index.html），统一转正斜杠后再判定注入，
-// 避免 Windows 便携版/安装版漏注随堂黑板（scratchboard.js）和退出按钮（desktop_controls.js）。
+// 避免 Windows 便携版/安装版漏注退出按钮（desktop_controls.js）；随堂黑板入口已按要求彻底屏蔽。
 export function toPosixRel(rel) {
   return String(rel).replaceAll('\\', '/').replace(/^\/+/, '');
 }
@@ -21,9 +21,6 @@ export function toPosixRel(rel) {
 export function injectLessonHtml(rel, html) {
   const relPosix = toPosixRel(rel);
   let out = html;
-  if (relPosix.startsWith('lessons/')) {
-    out = out.replace(/<\/body>/i, '<script type="module" src="/player/scratchboard.js"></script></body>');
-  }
   if (relPosix.startsWith('lessons/') || relPosix === 'player/index.html') {
     out = out.replace(/<\/body>/i, '<script type="module" src="/player/desktop_controls.js"></script></body>');
   }

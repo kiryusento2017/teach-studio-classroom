@@ -16,21 +16,21 @@
 .lec13-layer.on { display: block; }
 
 .lec13-tabs {
-  position: absolute; left: 108px; top: 82px;
+  position: absolute; left: 108px; top: 76px;
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-  max-width: 1716px;
+  max-width: 1720px;
   pointer-events: auto;
 }
 .lec13-group {
-  font-size: 24px; font-weight: 700; color: #8C2A2C;
-  padding: 10px 20px; border-radius: 21px; background: rgba(245,220,196,.7);
+  font-size: 23px; font-weight: 700; color: #8C2A2C;
+  padding: 9px 18px; border-radius: 21px; background: rgba(245,220,196,.62);
   margin-right: 6px;
 }
 .lec13-tab {
   display: inline-flex; align-items: center; gap: 7px;
-  border: 2px solid #EFC0B8; background: rgba(255,255,255,.92);
-  color: #5E4A47; font-size: 24px; font-weight: 600;
-  padding: 10px 24px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid #EFC0B8; background: rgba(255,255,255,.86);
+  color: #5E4A47; font-size: 23px; font-weight: 600;
+  padding: 9px 22px; border-radius: 999px; cursor: pointer;
   transition: transform .15s ease-out, background .18s, color .18s;
 }
 .lec13-tab:active { transform: scale(.96); }
@@ -45,79 +45,164 @@
   background: rgba(255,255,255,.24); color: #fff;
 }
 .lec13-tab.next-hint {
-  border: 3px dashed #B81D2C;
-  box-shadow: 0 0 0 4px rgba(184,29,44,.14);
+  border: 2.5px dashed #B81D2C;
+  box-shadow: 0 0 0 4px rgba(184,29,44,.12);
   animation: lec13NextPulse 1.4s ease-in-out infinite;
 }
 @keyframes lec13NextPulse {
-  0%, 100% { box-shadow: 0 0 0 2px rgba(184,29,44,.12); }
-  50% { box-shadow: 0 0 0 8px rgba(184,29,44,.28); }
+  0%, 100% { box-shadow: 0 0 0 2px rgba(184,29,44,.10); }
+  50% { box-shadow: 0 0 0 8px rgba(184,29,44,.24); }
 }
 
+/* 题目主区：对齐 DESIGN.md 暖纸无框通透基调，直接铺在 #FDF6F0 上，不套多余方框 */
 .lec13-card {
   --qs: 1;
-  position: absolute; left: 108px; top: 156px;
-  width: 920px; height: 786px; overflow-y: auto;
+  position: absolute; left: 108px; top: 146px;
+  width: 912px; height: 822px; overflow: hidden;
   box-sizing: border-box;
-  padding: calc(26px * var(--qs)) calc(34px * var(--qs)); border-radius: 39px;
-  background: rgba(255,255,255,.94);
-  border: 1.5px solid #EFC0B8;
-  box-shadow: 0 14px 38px rgba(94,27,34,.08);
+  padding: calc(10px * var(--qs)) calc(6px * var(--qs)) calc(10px * var(--qs));
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   pointer-events: auto;
+  transition: width .28s cubic-bezier(.22,1,.36,1);
 }
+.lec13-card.no-trans { transition: none !important; }
 .lec13-card.wide {
-  width: 1716px;
-  padding: calc(38px * var(--qs)) calc(52px * var(--qs));
+  width: 1720px;
+  padding: calc(12px * var(--qs)) calc(6px * var(--qs)) calc(10px * var(--qs));
 }
+
 .lec13-stem {
-  font-size: calc(27px * var(--qs)); line-height: 1.56; font-weight: 600; color: #2E1519;
+  font-size: calc(29px * var(--qs)); line-height: 1.50; font-weight: 600; color: #2E1519;
+  padding-bottom: calc(14px * var(--qs));
+  border-bottom: 1.5px solid rgba(184,29,44,.14);
 }
 .lec13-card.wide .lec13-stem {
-  font-size: calc(33px * var(--qs)); line-height: 1.62;
+  font-size: calc(41px * var(--qs)); line-height: 1.48;
+  padding-bottom: calc(18px * var(--qs));
+}
+.lec13-card.wide.text-only .lec13-stem {
+  font-size: calc(44px * var(--qs)); line-height: 1.52;
+  padding-bottom: calc(24px * var(--qs));
 }
 .lec13-stem .katex, .lec13-opts .katex, .lec13-ans .katex { font-size: 1.05em; }
+
+.lec13-body {
+  display: block;
+}
+
+/* 配图：去白框描边，全部白底线图与矢量图正片叠底融入暖纸底 */
 .lec13-imgs {
-  display: flex; flex-wrap: wrap; gap: 20px; align-items: center;
-  margin: calc(18px * var(--qs)) 0 calc(14px * var(--qs));
+  display: flex; flex-wrap: wrap; gap: 22px; align-items: center; justify-content: center;
+  margin: calc(18px * var(--qs)) 0 calc(16px * var(--qs));
 }
 .lec13-imgs img {
-  max-width: 100%; max-height: calc(195px * var(--qs)); width: auto; height: auto;
-  border-radius: 21px; border: 1px solid #F0DFD8; background: #fff; padding: 8px;
+  display: block;
+  max-width: 100%; height: calc(200px * var(--qs)); max-height: calc(235px * var(--qs)); width: auto;
+  object-fit: contain;
+  border: none; background: transparent; padding: 0; border-radius: 0;
+  mix-blend-mode: multiply;
+}
+.lec13-card.wide .lec13-imgs {
+  margin: calc(22px * var(--qs)) 0 calc(18px * var(--qs));
 }
 .lec13-card.wide .lec13-imgs img {
-  max-height: calc(265px * var(--qs));
+  height: calc(292px * var(--qs));
+  max-height: calc(360px * var(--qs));
 }
+
+/* 宽态智能分栏（常规/方图/竖图题）：左 ABCD 竖排 + 右巨型大图 */
+.lec13-card.wide.split-lr .lec13-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: calc(46px * var(--qs));
+  align-items: center;
+  margin-top: calc(24px * var(--qs));
+}
+.lec13-card.wide.split-lr .lec13-opts {
+  grid-column: 1; grid-row: 1;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin-top: 0;
+  font-size: calc(36px * var(--qs)); line-height: 1.46;
+}
+.lec13-card.wide.split-lr .lec13-opt {
+  padding: calc(15px * var(--qs)) calc(6px * var(--qs));
+  border-bottom: 1px solid rgba(184,29,44,.11);
+}
+.lec13-card.wide.split-lr .lec13-opt:last-child { border-bottom: none; }
+.lec13-card.wide.split-lr .lec13-imgs {
+  grid-column: 2; grid-row: 1;
+  margin: 0;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+}
+.lec13-card.wide.split-lr .lec13-imgs img {
+  height: calc(476px * var(--qs));
+  max-height: calc(520px * var(--qs));
+  width: auto;
+  max-width: 100%;
+}
+.lec13-card.wide.split-lr .lec13-imgs img.img-wide-fit {
+  width: 100%;
+  height: auto;
+  max-height: calc(476px * var(--qs));
+}
+
+/* 选项：去掉四块底色方框，用醒目朱红标号 + 深墨大字直铺暖纸底 */
 .lec13-opts {
   display: grid; grid-template-columns: 1fr 1fr;
-  gap: calc(12px * var(--qs)) calc(22px * var(--qs));
+  gap: calc(14px * var(--qs)) calc(28px * var(--qs));
   margin-top: calc(16px * var(--qs));
-  font-size: calc(24px * var(--qs)); line-height: 1.5; color: #3E2327;
+  font-size: calc(26px * var(--qs)); line-height: 1.48; color: #2E1519;
 }
 .lec13-card.wide .lec13-opts {
-  gap: calc(16px * var(--qs)) calc(30px * var(--qs));
+  gap: calc(18px * var(--qs)) calc(44px * var(--qs));
   margin-top: calc(22px * var(--qs));
-  font-size: calc(29px * var(--qs)); line-height: 1.55;
+  font-size: calc(35px * var(--qs)); line-height: 1.46;
+}
+.lec13-card.wide.text-only .lec13-opts {
+  gap: calc(24px * var(--qs)) calc(48px * var(--qs));
+  margin-top: calc(32px * var(--qs));
+  font-size: calc(38px * var(--qs)); line-height: 1.50;
 }
 .lec13-opts.single { grid-template-columns: 1fr; }
 .lec13-opt {
-  padding: calc(11px * var(--qs)) calc(18px * var(--qs)); border-radius: 21px; background: #FDF6F0;
+  display: flex; align-items: baseline; gap: calc(12px * var(--qs));
+  padding: calc(8px * var(--qs)) calc(4px * var(--qs));
+  background: transparent; border: none; border-radius: 0;
+}
+.lec13-opt-key {
+  font-weight: 800; color: #B81D2C; flex: none; min-width: 1.35em;
+}
+.lec13-opt-txt {
+  flex: 1; min-width: 0;
 }
 .lec13-opt-img {
-  display: flex; align-items: center; gap: 8px;
-  padding: calc(8px * var(--qs)) calc(14px * var(--qs));
+  display: flex; align-items: center; gap: calc(14px * var(--qs));
+  padding: calc(8px * var(--qs)) calc(6px * var(--qs));
+  background: transparent; border: none; border-radius: 0;
 }
 .lec13-opt-lbl {
-  font-weight: 700; color: #2E1519; flex: none;
+  font-weight: 800; color: #B81D2C; flex: none;
 }
 .lec13-opt-img img {
-  flex: 1; min-width: 0; max-height: calc(104px * var(--qs)); width: auto; height: auto; object-fit: contain;
+  flex: 1; min-width: 0; height: calc(102px * var(--qs)); max-height: calc(116px * var(--qs)); width: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
-.lec13-card.wide .lec13-opt {
-  padding: calc(15px * var(--qs)) calc(24px * var(--qs)); border-radius: 24px;
+.lec13-card.wide .lec13-opt-img {
+  padding: calc(8px * var(--qs)) calc(10px * var(--qs)); gap: 16px;
+}
+.lec13-card.wide .lec13-opt-img img {
+  height: calc(162px * var(--qs)); max-height: calc(184px * var(--qs));
 }
 
 .lec13-actions {
-  position: absolute; left: 108px; bottom: 36px;
+  position: absolute; left: 108px; bottom: 32px;
   display: flex; align-items: center; gap: 18px;
   pointer-events: auto;
 }
@@ -129,35 +214,79 @@
 }
 .lec13-ans-btn:active { transform: scale(.96); }
 .lec13-ans-btn.open { background: #B81D2C; color: #fff; }
-.lec13-hint-tip { font-size: 22px; color: #97817C; }
+.lec13-hint-tip { font-size: 21px; color: #97817C; }
 
+/* 答案与解析：去掉四边绿框，改用左侧翠绿竖条 + 极轻通透底纹 */
 .lec13-ans {
-  margin-top: calc(16px * var(--qs)); padding: calc(14px * var(--qs)) calc(20px * var(--qs)); border-radius: 24px;
-  background: rgba(21,128,61,.08); border: 1.5px solid rgba(21,128,61,.28);
-  font-size: calc(22px * var(--qs)); line-height: 1.52; color: #1E3A2A;
+  margin-top: calc(16px * var(--qs));
+  padding: calc(12px * var(--qs)) calc(20px * var(--qs));
+  border: none;
+  border-left: 4.5px solid #15803d;
+  border-radius: 0 18px 18px 0;
+  background: rgba(21,128,61,.06);
+  font-size: calc(22px * var(--qs)); line-height: 1.50; color: #1E3A2A;
   display: none;
 }
 .lec13-card.wide .lec13-ans {
-  margin-top: calc(20px * var(--qs)); padding: calc(18px * var(--qs)) calc(24px * var(--qs));
-  font-size: calc(25px * var(--qs)); line-height: 1.58;
+  margin-top: calc(20px * var(--qs));
+  padding: calc(15px * var(--qs)) calc(24px * var(--qs));
+  font-size: calc(29px * var(--qs)); line-height: 1.52;
 }
 .lec13-ans.open { display: block; }
 .lec13-ans b { color: #15803d; margin-right: 10px; }
 
-/* 重头题右侧交互验证台（练3-1、练3-2、练6-2） */
+/* 右侧互动验证台（默认收起到右侧边缘外，点击侧边把手动态滑出） */
 .lec13-sim {
-  position: absolute; left: 1052px; top: 156px;
-  width: 772px; height: 786px;
-  padding: 20px 24px; border-radius: 39px;
-  background: rgba(255,255,255,.94);
+  position: absolute; left: 1052px; top: 150px;
+  width: 800px; height: 800px;
+  padding: 20px 24px; border-radius: 36px;
+  background: rgba(255,255,255,.96);
   border: 1.5px solid #EFC0B8;
-  box-shadow: 0 14px 38px rgba(94,27,34,.08);
-  display: none; flex-direction: column; gap: 12px;
-  pointer-events: auto;
+  box-shadow: 0 14px 38px rgba(94,27,34,.10);
+  display: flex; flex-direction: column; gap: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(880px);
+  transition: transform .30s cubic-bezier(.22,1,.36,1), opacity .22s ease;
   overflow: hidden;
   box-sizing: border-box;
 }
-.lec13-sim.on { display: flex; }
+.lec13-sim.on.open {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.lec13-sim:not(.on) { display: none; }
+
+/* 右边缘动态抽屉把手（挂在 .bd-ui 层，压在 .bd-edge-right 之上并贴紧真实屏幕右边缘） */
+.lec13-sim-tab {
+  position: absolute; right: 0; top: 50%;
+  transform: translateY(-50%) scale(var(--s, 1));
+  transform-origin: 100% 50%;
+  width: 56px; padding: 18px 8px;
+  border: 1.5px solid #B81D2C; border-right: none;
+  border-radius: 18px 0 0 18px;
+  background: #B81D2C; color: #fff;
+  font: 700 20px/1.3 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: 1px;
+  cursor: pointer;
+  display: none; flex-direction: column; align-items: center; gap: 6px;
+  box-shadow: -4px 6px 20px rgba(184,29,44,.22);
+  pointer-events: auto;
+  z-index: 4;
+  transition: background .18s, color .18s, border-color .18s, transform .15s ease-out;
+}
+.lec13-sim-tab.show { display: flex; }
+.lec13-sim-tab:active { transform: translateY(-50%) scale(calc(var(--s, 1) * .96)); }
+.lec13-sim-tab.open {
+  background: rgba(255,255,255,.95);
+  color: #8C2A2C;
+  border-color: #EFC0B8;
+  box-shadow: -4px 6px 18px rgba(94,27,34,.10);
+}
+.lec13-sim-tab .arrow {
+  font-size: 18px; line-height: 1; opacity: .9;
+}
 .lec13-sim-title { font-size: 23px; font-weight: 700; color: #8C2A2C; flex: none; }
 .lec13-sim canvas {
   position: static !important;

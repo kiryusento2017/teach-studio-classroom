@@ -244,7 +244,6 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     simT: 0,
     hasTilted: false,
   };
-  let dragCam = null;
   let dragScreen = null;
 
   function pushP(T) {
@@ -1044,12 +1043,12 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
       ctx.fillText('青蓝凹陷：波谷　○ 零位不动：振动减弱', x + 18, y);
     }
 
-    // 右上角极淡手势提示（不干扰视线）
+    // 右上角极淡提示（仅按钮切换 3D，不干扰视线）
     ctx.globalAlpha = pState.hasTilted ? 0.35 : 0.62;
     ctx.fillStyle = C.ink3;
     ctx.font = `600 15px ${FONT}`;
     ctx.textAlign = 'right';
-    const degTxt = pState.pitch > 86 ? '俯视 · 上下拖可拨动 3D 横截面' : `3D 视角 ${Math.round(pState.pitch)}° · 可继续拨动`;
+    const degTxt = pState.pitch > 86 ? '俯视 · 点左下按钮切换 3D 横截面' : '3D 横截面 · 点左下按钮切回俯视';
     ctx.fillText(degTxt, 1364, y);
     ctx.restore();
   }
@@ -1093,8 +1092,8 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
       updateEnvelopes(cState.simT);
       return;
     }
-    // 相机平滑跟随目标角（手拖时紧跟，点击一键切视角时丝滑缓动）
-    const kCam = dragCam ? 1 : Math.min(1, dt * 8.5);
+    // 相机平滑跟随目标角（点击左下按钮切视角时丝滑缓动）
+    const kCam = Math.min(1, dt * 8.5);
     pState.pitch += (pState.targetPitch - pState.pitch) * kCam;
     pState.yaw   += (pState.targetYaw   - pState.yaw)   * kCam;
     if (!pState.pause) pState.simT += dt;
@@ -1105,63 +1104,30 @@ export function lec13InterfBoard({ part = 'pattern' } = {}) {
     applyP(T);
     // 避开顶栏、底部 4 颗按钮区与右侧板书区
     if (y >= 900 || y < 85 || x > 1390 || x < 120) return null;
-    // 俯视且开启强度屏时，按住屏条纹带可直接上下拖动调节屏距 L
+    // 俯视且开启强度屏时，按住屏条纹带可直接上下拖动调节屏距 L；波面其它区域滑动无反应（3D 仅由左下按钮切换）
     if (pState.showScreen && pState.pitch > 84) {
       const sy = STAGE_CY + pState.screenY;
       if (x >= STAGE_CX - SCREEN_HALF_W - 36 && x <= STAGE_CX + SCREEN_HALF_W + 36 && y >= sy - 22 && y <= sy + 52) {
         return 'screenY';
       }
     }
-    return 'cam3d';
+    return null;
   }
   function grab(h, x, y) {
     if (h === 'screenY') {
       dragScreen = { offsetY: (STAGE_CY + pState.screenY) - y };
-      return;
     }
-    if (h !== 'cam3d') return;
-    dragCam = {
-      x0: x, y0: y,
-      pitch0: pState.pitch,
-      yaw0: pState.yaw,
-      moved: false,
-    };
   }
   function drag(h, x, y) {
     if (h === 'screenY' && dragScreen) {
       pState.screenY = clamp((y + dragScreen.offsetY) - STAGE_CY, SCREEN_Y_MIN, SCREEN_Y_MAX);
-      return;
     }
-    if (h !== 'cam3d' || !dragCam) return;
-    const dx = x - dragCam.x0, dy = y - dragCam.y0;
-    if (Math.hypot(dx, dy) > 6) dragCam.moved = true;
-    // 向上推（dy < 0）或向下拉都可以直觉倾斜：向下拨拉平看横截面（dy > 0 → pitch 减小），向上推回正俯视
-    pState.targetPitch = clamp(dragCam.pitch0 - dy * 0.24, 12, 90);
-    pState.pitch = pState.targetPitch;
-    // 倾斜离开正俯视后允许左右微调旋转方位角
-    if (pState.pitch < 85) {
-      pState.targetYaw = clamp(dragCam.yaw0 + dx * 0.18, -62, 62);
-      pState.yaw = pState.targetYaw;
-    } else {
-      pState.targetYaw = 0;
-      pState.yaw = 0;
-    }
-    if (pState.pitch < 84) pState.hasTilted = true;
   }
   function release(h, T, cancelled = false) {
     if (h === 'screenY') {
       const was = Boolean(dragScreen);
       dragScreen = null;
       if (was && !cancelled) pushP(T);
-      return;
-    }
-    if (h !== 'cam3d' || !dragCam) return;
-    const wasMoved = dragCam.moved;
-    dragCam = null;
-    if (wasMoved && !cancelled) {
-      // 接近正俯视（>84°）自动磁吸回正 90°，手感更利落
-      if (pState.targetPitch > 84) { pState.targetPitch = 90; pState.targetYaw = 0; }
-      pushP(T);
     }
   }
 

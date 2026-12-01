@@ -210,11 +210,21 @@ export function lec13DopplerBoard() {
   setupStep('still');
 
   // ── WebAudio 真实警笛声（双音滑音警笛 × 实时多普勒频移 × 距离响度渐变）+ 音爆声 ──
-  const audio = { ctx: null, osc1: null, osc2: null, filt: null, gain: null };
+  // 响度对齐惠更斯大片 BGM，经软限幅压缩器输出，教室后排清晰洪亮且零破音
+  const audio = { ctx: null, comp: null, osc1: null, osc2: null, filt: null, gain: null };
   function ensureAC() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    if (!audio.ctx) audio.ctx = new AC();
+    if (!audio.ctx) {
+      audio.ctx = new AC();
+      audio.comp = audio.ctx.createDynamicsCompressor();
+      audio.comp.threshold.value = -4;
+      audio.comp.knee.value = 6;
+      audio.comp.ratio.value = 12;
+      audio.comp.attack.value = 0.003;
+      audio.comp.release.value = 0.15;
+      audio.comp.connect(audio.ctx.destination);
+    }
     if (audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {});
     return audio.ctx;
   }
@@ -227,14 +237,14 @@ export function lec13DopplerBoard() {
         audio.gain.gain.value = 0;
         audio.filt = ac.createBiquadFilter();
         audio.filt.type = 'lowpass';
-        audio.filt.frequency.value = 1750;
-        audio.filt.Q.value = 1.6;
+        audio.filt.frequency.value = 2100;
+        audio.filt.Q.value = 1.4;
         audio.filt.connect(audio.gain);
-        audio.gain.connect(ac.destination);
+        audio.gain.connect(audio.comp);
 
-        // 主警笛音（柔和锯齿）+ 轻谐波层（三角波），还原真实街头警笛质感不刺耳
-        const g1 = ac.createGain(); g1.gain.value = 0.55;
-        const g2 = ac.createGain(); g2.gain.value = 0.45;
+        // 主警笛音（柔和锯齿）+ 谐波层（三角波），还原真实街头警笛质感
+        const g1 = ac.createGain(); g1.gain.value = 0.62;
+        const g2 = ac.createGain(); g2.gain.value = 0.48;
         audio.osc1 = ac.createOscillator(); audio.osc1.type = 'sawtooth';
         audio.osc2 = ac.createOscillator(); audio.osc2.type = 'triangle';
         audio.osc1.connect(g1); g1.connect(audio.filt);
@@ -251,9 +261,9 @@ export function lec13DopplerBoard() {
         const f1 = clamp(baseHz * ratio, 180, 2200);
         audio.osc1.frequency.setTargetAtTime(f1, now, 0.022);
         audio.osc2.frequency.setTargetAtTime(f1 * 0.5, now, 0.022);
-        // 真实距离响度衰减：呼啸靠近越来越响，擦肩达到峰值，远去自然减弱
-        const proximity = 0.30 + 0.70 / (1 + (distPx / 260) * (distPx / 260));
-        const targetGain = want ? 0.095 * proximity : 0;
+        // 真实距离响度衰减：教室大屏全局洪亮清晰，擦肩达到澎湃峰值
+        const proximity = 0.48 + 0.52 / (1 + (distPx / 280) * (distPx / 280));
+        const targetGain = want ? 0.62 * proximity : 0;
         audio.gain.gain.setTargetAtTime(targetGain, now, 0.03);
       }
     } catch {}
@@ -263,14 +273,25 @@ export function lec13DopplerBoard() {
       if (!st.soundOn) return;
       const ac = ensureAC(); if (!ac) return;
       const now = ac.currentTime;
+      // 1) 重低音激波下潜
       const o = ac.createOscillator(), g = ac.createGain();
       o.type = 'sawtooth';
-      o.frequency.setValueAtTime(165, now);
-      o.frequency.exponentialRampToValueAtTime(34, now + 0.5);
-      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320;
-      g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
-      o.connect(lp); lp.connect(g); g.connect(ac.destination);
-      o.start(now); o.stop(now + 0.56);
+      o.frequency.setValueAtTime(185, now);
+      o.frequency.exponentialRampToValueAtTime(34, now + 0.55);
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 460;
+      g.gain.setValueAtTime(0.95, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.60);
+      o.connect(lp); lp.connect(g); g.connect(audio.comp);
+      o.start(now); o.stop(now + 0.62);
+      // 2) 短促冲击波脆响（白噪带通脉冲）
+      const bufLen = Math.floor(ac.sampleRate * 0.24);
+      const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.055));
+      const ns = ac.createBufferSource(); ns.buffer = buf;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 620; bp.Q.value = 0.9;
+      const ng = ac.createGain(); ng.gain.setValueAtTime(0.85, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      ns.connect(bp); bp.connect(ng); ng.connect(audio.comp);
+      ns.start(now); ns.stop(now + 0.25);
     } catch {}
   }
 

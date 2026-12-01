@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 process.env.CLASSROOM_NO_LISTEN = '1';
 const { toPosixRel, injectLessonHtml } = await import('../main/server.mjs');
 
-test('Windows 反斜杠路径与便携版环境均正常注入随堂黑板与退出按钮', () => {
+test('Windows 反斜杠路径与便携版环境均正常注入退出按钮且屏蔽随堂黑板入口', () => {
   const sample = '<html><body><div id="root"></div></body></html>';
   const prevDir = process.env.PORTABLE_EXECUTABLE_DIR;
   const prevFile = process.env.PORTABLE_EXECUTABLE_FILE;
@@ -13,11 +13,11 @@ test('Windows 反斜杠路径与便携版环境均正常注入随堂黑板与退
     process.env.PORTABLE_EXECUTABLE_FILE = 'D:\\Portable\\teach-studio.exe';
 
     const winLesson = injectLessonHtml('lessons\\demo_wave\\index.html', sample);
-    assert.match(winLesson, /\/player\/scratchboard\.js/);
+    assert.doesNotMatch(winLesson, /\/player\/scratchboard\.js/);
     assert.match(winLesson, /\/player\/desktop_controls\.js/);
 
     const macLesson = injectLessonHtml('lessons/phys_g2jc_lec7/index.html', sample);
-    assert.match(macLesson, /\/player\/scratchboard\.js/);
+    assert.doesNotMatch(macLesson, /\/player\/scratchboard\.js/);
     assert.match(macLesson, /\/player\/desktop_controls\.js/);
 
     const winHome = injectLessonHtml('player\\index.html', sample);

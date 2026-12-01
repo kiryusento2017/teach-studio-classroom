@@ -54,14 +54,16 @@ const QH_KEYS = new Set([
 
 const BY_KEY = Object.fromEntries([...PROBLEMS, ...EXTRA_PROBLEMS].map(p => [p.key, p]));
 const SIM_KEYS = new Set(['li3_extra', 'l3_1', 'l3_2', 'li4_extra', 'l6_2']);
+const WIDE_BANNER_KEYS = new Set(['l3_1', 'l3_2']);
+const LANDSCAPE_SPLIT_KEYS = new Set(['l2_1', 'l2_4', 'l4_1', 'li5']);
 const C = { accent: '#B81D2C', ink: '#2E1519', ink3: '#97817C', blue: '#2563eb', gold: '#C27C0E', green: '#15803d', line: '#EFC0B8' };
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
 
 export function lec13ProblemsBoard({ groups = null } = {}) {
   const ACTIVE = groups ? groups.map(i => GROUPS[i]) : GROUPS;
   let api = null;
-  let layer = null, tabsEl = null, cardEl = null, ansBtn = null, simBox = null, simTitle = null, simCv = null, simCtx = null, simCtrl = null, simRead = null;
-  let activeAct = -1, curKey = null, ansOpen = false, lastRendered = '';
+  let layer = null, tabsEl = null, cardEl = null, ansBtn = null, simBox = null, simTabBtn = null, simTitle = null, simCv = null, simCtx = null, simCtrl = null, simRead = null;
+  let activeAct = -1, curKey = null, ansOpen = false, simOpen = false, lastRendered = '';
 
   const simState = {
     li3_extra: { t: 0.04, playing: false },
@@ -81,17 +83,22 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
       .replace(/[$^{}_~]/g, '')
       .trim().length;
   }
+  function formatOptHTML(raw) {
+    const m = String(raw).match(/^\s*([A-D])[\.．、]\s*(.*)$/s);
+    if (!m) return `<div class="lec13-opt"><div class="lec13-opt-txt">${texHTML(raw)}</div></div>`;
+    return `<div class="lec13-opt"><span class="lec13-opt-key">${m[1]}.</span><div class="lec13-opt-txt">${texHTML(m[2])}</div></div>`;
+  }
   function fitCard() {
     if (!cardEl) return;
     let s = 1.0;
     cardEl.style.setProperty('--qs', '1');
-    while (s > 0.62 && cardEl.scrollHeight > cardEl.clientHeight + 2) {
-      s = +(s - 0.03).toFixed(2);
+    while (s > 0.54 && cardEl.scrollHeight > cardEl.clientHeight) {
+      s = +(s - 0.02).toFixed(2);
       cardEl.style.setProperty('--qs', String(s));
     }
   }
 
-  function mount({ stage }) {
+  function mount({ stage, ui }) {
     layer = document.createElement('div');
     layer.className = 'lec13-layer';
     layer.innerHTML = `
@@ -108,6 +115,12 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
         <span class="lec13-hint-tip">开左下「粉笔」可直接在题图与空白处圈画演算；点上方标签或按翻页笔切换题目</span>
       </div>`;
     stage.insertBefore(layer, stage.querySelector('.bd-ink'));
+    simTabBtn = document.createElement('button');
+    simTabBtn.className = 'lec13-sim-tab';
+    simTabBtn.type = 'button';
+    simTabBtn.setAttribute('aria-label', '展开互动验证台');
+    simTabBtn.innerHTML = '<span class="arrow">‹</span><span>互<br>动<br>验<br>证</span>';
+    (ui || stage).appendChild(simTabBtn);
     tabsEl = layer.querySelector('.lec13-tabs');
     cardEl = layer.querySelector('.lec13-card');
     simBox = layer.querySelector('.lec13-sim');
@@ -161,11 +174,61 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
         fitCard();
       }
     };
+    const syncSimDrawer = (instant = false) => {
+      const hasSim = Boolean(curKey && SIM_KEYS.has(curKey));
+      const open = hasSim && simOpen;
+      const q = curKey ? BY_KEY[curKey] : null;
+      const isTextOnly = Boolean(q && !q.images.length && !q.optionImages?.length);
+      const isSplitLR = Boolean(!open && q && q.images.length > 0 && !q.optionImages?.length && !WIDE_BANNER_KEYS.has(curKey));
+      if (instant) cardEl.classList.add('no-trans');
+      cardEl.classList.toggle('wide', !open);
+      cardEl.classList.toggle('split-lr', isSplitLR);
+      cardEl.classList.toggle('text-only', isTextOnly);
+      simBox.classList.toggle('on', hasSim);
+      simBox.classList.toggle('open', open);
+      if (simTabBtn) {
+        simTabBtn.classList.toggle('show', hasSim);
+        simTabBtn.classList.toggle('open', open);
+        simTabBtn.innerHTML = open
+          ? '<span class="arrow">›</span><span>收<br>起</span>'
+          : '<span class="arrow">‹</span><span>互<br>动<br>验<br>证</span>';
+      }
+      const optsEl = cardEl.querySelector('.lec13-opts');
+      if (q && optsEl && !q.optionImages?.length) {
+        const longOpt = isSplitLR || q.options.some(o => visibleLen(o) > (open ? 22 : 42));
+        optsEl.classList.toggle('single', longOpt);
+      }
+      if (instant) void cardEl.offsetWidth;
+      fitCard();
+      if (instant) {
+        void cardEl.offsetWidth;
+        cardEl.classList.remove('no-trans');
+      }
+      if (open) {
+        drawSim();
+      } else if (curKey && simState[curKey] && 'playing' in simState[curKey]) {
+        simState[curKey].playing = false;
+      }
+    };
+    cardEl.addEventListener('transitionend', e => {
+      if (e.target === cardEl && e.propertyName === 'width') fitCard();
+    });
+    document.fonts?.ready?.then(() => fitCard());
+    if (simTabBtn) {
+      simTabBtn.onclick = () => {
+        if (!curKey || !SIM_KEYS.has(curKey)) return;
+        simOpen = !simOpen;
+        syncSimDrawer(false);
+        // 卡片宽度过渡完毕后兜底补一次精确 fitCard
+        setTimeout(fitCard, 310);
+      };
+    }
+    layer._syncSimDrawer = syncSimDrawer;
   }
 
   function renderQuestion(aIdx, key) {
     if (!layer || !BY_KEY[key]) return;
-    activeAct = aIdx; curKey = key; ansOpen = false;
+    activeAct = aIdx; curKey = key; ansOpen = false; simOpen = false;
     ansBtn.classList.remove('open'); ansBtn.textContent = '显示答案与解析';
     const g = ACTIVE[aIdx];
     const q = BY_KEY[key];
@@ -187,26 +250,27 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
       };
     });
 
-    cardEl.classList.toggle('wide', !hasSim);
-    const longOpt = q.options.some(o => visibleLen(o) > (hasSim ? 22 : 42));
+    const isWideFit = LANDSCAPE_SPLIT_KEYS.has(key);
     const imgsHTML = q.images.length
-      ? `<div class="lec13-imgs">${q.images.map(src => `<img src="${src}" alt="">`).join('')}</div>` : '';
+      ? `<div class="lec13-imgs">${q.images.map(src => `<img src="${src}"${isWideFit ? ' class="img-wide-fit"' : ''} alt="">`).join('')}</div>` : '';
     const optsHTML = q.optionImages?.length
-      ? `<div class="lec13-opts">${q.optionImages.map(o => `<div class="lec13-opt lec13-opt-img"><span class="lec13-opt-lbl">${o.label}．</span><img src="${o.src}" alt="${o.label}"></div>`).join('')}</div>`
+      ? `<div class="lec13-opts">${q.optionImages.map(o => `<div class="lec13-opt lec13-opt-img"><span class="lec13-opt-lbl">${o.label}.</span><img src="${o.src}" alt="${o.label}"></div>`).join('')}</div>`
       : q.options.length
-        ? `<div class="lec13-opts ${longOpt ? 'single' : ''}">${q.options.map(o => `<div class="lec13-opt">${texHTML(o)}</div>`).join('')}</div>` : '';
+        ? `<div class="lec13-opts">${q.options.map(formatOptHTML).join('')}</div>` : '';
     cardEl.innerHTML = `
       <div class="lec13-stem">${texHTML(q.stem).replace(/\n/g, '<br>')}</div>
-      ${imgsHTML}
-      ${optsHTML}
+      <div class="lec13-body">
+        ${imgsHTML}
+        ${optsHTML}
+      </div>
       <div class="lec13-ans"><b>答案：${texHTML(q.answer)}</b>${texHTML(q.explain)}</div>`;
     cardEl.scrollTop = 0;
-    cardEl.querySelectorAll('img').forEach(im => im.addEventListener('load', fitCard, { once: true }));
-    fitCard();
+    cardEl.querySelectorAll('img').forEach(im => {
+      if (!im.complete) im.addEventListener('load', fitCard, { once: true });
+    });
 
-    simBox.classList.toggle('on', hasSim);
     if (hasSim) buildSimControls(key);
-    drawSim();
+    layer._syncSimDrawer?.(true);
   }
 
   function buildSimControls(key) {
@@ -705,6 +769,7 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
     },
     render(ctx, T, o) {
       if (!layer) return;
+      const wasOff = !layer.classList.contains('on');
       layer.classList.add('on');
       const v = api.view();
       const s = Math.min(innerWidth / 1920, innerHeight / 1080);
@@ -715,11 +780,19 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
       if (key && activeAct !== o.a) {
         lastRendered = `${o.a}:${key}`;
         renderQuestion(o.a, key);
+      } else if (wasOff) {
+        simOpen = false;
+        layer._syncSimDrawer?.(true);
       }
       void v;
     },
     hideLayer() {
-      if (layer) layer.classList.remove('on');
+      simOpen = false;
+      if (layer) {
+        layer.classList.remove('on');
+        layer._syncSimDrawer?.(true);
+      }
+      if (simTabBtn) simTabBtn.classList.remove('show');
       simState.li3_extra.playing = false;
       simState.l3_1.playing = false;
       simState.l3_2.playing = false;
@@ -736,6 +809,9 @@ export function lec13ProblemsBoard({ groups = null } = {}) {
       }
       return false;
     },
-    truncate() {},
+    truncate() {
+      simOpen = false;
+      if (layer) layer._syncSimDrawer?.(true);
+    },
   };
 }
